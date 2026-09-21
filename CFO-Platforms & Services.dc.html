@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+<script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+<script src="./cfo-config.js"></script>
+<style>
+  body { margin: 0; background: #FBFBFB; }
+  a { color: #006DCC; }
+  a:hover { color: #00589E; }
+  @keyframes overlayIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes sidebarIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }
+</style>
+</helmet>
+<div style="height:100vh;overflow:hidden;background:#FBFBFB;font-family:Montserrat,sans-serif;display:flex;flex-direction:column;gap:1px;align-items:stretch">
+  <x-import component-from-global-scope="CFOHeader" from="./CFOHeader.jsx" org="{{ org }}" user="{{ user }}" on-sidebar-click="{{ toggleSidebar }}" hint-size="100%,64px"></x-import>
+  <div style="display:flex;flex-direction:row;align-items:stretch;flex:1 1 auto;min-height:0">
+    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+      <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="platforms" sections="{{ navSections }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+    </sc-if>
+    <sc-if value="{{ showSidebarOverlay }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;inset:0;z-index:70;display:flex;flex-direction:row;align-items:stretch">
+        <div onClick="{{ closeSidebar }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+        <div style="position:relative;height:100%;animation:sidebarIn .2s ease">
+          <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="platforms" sections="{{ navSections }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+        </div>
+      </div>
+    </sc-if>
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;overflow-y:auto">
+      <div style="width:100%;max-width:1600px;box-sizing:border-box;padding:{{ contentPadding }}px;display:flex;flex-direction:column;gap:24px">
+
+        <div style="display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:wrap">
+          <a href="CFO-Overview.dc.html" style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Home</a>
+          <span style="font-size:14px;font-weight:400;line-height:16px;color:#878787">/</span>
+          <span style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Platforms &amp; Services</span>
+        </div>
+
+        <div style="max-width:640px;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:24px;font-weight:600;line-height:32px;color:#202020">Platforms &amp; Services</span>
+          <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">The platforms and services on Connect, grouped by publisher, and whether each one is connected to your organization.</span>
+        </div>
+
+        <div style="{{ segGroupStyle }}">
+          <button type="button" onClick="{{ showConnected }}" style="{{ segConnected }}">
+            <span>Connected</span>
+            <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:{{ connectedCountBg }};color:{{ connectedCountFg }};font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ connectedCount }}</span>
+          </button>
+          <button type="button" onClick="{{ showNotConnected }}" style="{{ segNotConnected }}">
+            <span>Not connected</span>
+            <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:{{ notConnectedCountBg }};color:{{ notConnectedCountFg }};font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ notConnectedCount }}</span>
+          </button>
+        </div>
+
+        <span style="font-size:14px;font-weight:400;line-height:24px;color:#4A4A4A;text-wrap:pretty">{{ tabIntro }}</span>
+
+        <sc-if value="{{ onConnectedView }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <sc-for list="{{ connectedPublishers }}" as="pub" hint-placeholder-count="3">
+            <div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:column">
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center;padding:20px 24px">
+                <img src="{{ pub.logo }}" alt="" style="width:48px;height:48px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:6px;box-sizing:border-box">
+                <div style="display:flex;flex-direction:column">
+                  <span style="font-size:16px;font-weight:700;line-height:24px;color:#202020">{{ pub.name }}</span>
+                  <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ pub.countLabel }}</span>
+                </div>
+              </div>
+              <sc-for list="{{ pub.platforms }}" as="plat" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:row;gap:16px;align-items:center;padding:16px 24px;border-top:1px solid #F0F0F0">
+                  <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+                    <span style="font-size:14px;font-weight:700;line-height:20px;color:#202020">{{ plat.name }}</span>
+                    <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ plat.note }}</span>
+                  </div>
+                  <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="success" hint-size="88px,22px">Connected</x-import>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ onNotConnectedView }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <sc-for list="{{ notConnectedPublishers }}" as="pub" hint-placeholder-count="3">
+            <div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:column">
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center;padding:20px 24px">
+                <img src="{{ pub.logo }}" alt="" style="width:48px;height:48px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:6px;box-sizing:border-box">
+                <div style="display:flex;flex-direction:column">
+                  <span style="font-size:16px;font-weight:700;line-height:24px;color:#202020">{{ pub.name }}</span>
+                  <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ pub.countLabel }}</span>
+                </div>
+              </div>
+              <sc-for list="{{ pub.platforms }}" as="plat" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:row;gap:16px;align-items:center;padding:16px 24px;border-top:1px solid #F0F0F0">
+                  <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+                    <span style="font-size:14px;font-weight:700;line-height:20px;color:#202020">{{ plat.name }}</span>
+                    <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ plat.note }}</span>
+                  </div>
+                  <div style="flex-shrink:0;display:flex;flex-direction:row;gap:12px;align-items:center">
+                    <span style="font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">Not connected</span>
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="sm" hint-size="88px,32px">Connect</x-import>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { sidebarOpen: false, view: 'connected' };
+  componentDidMount() {
+    this.onResize = () => this.setState({ vw: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+    this.onResize();
+  }
+  componentWillUnmount() {
+    if (this.onResize) window.removeEventListener('resize', this.onResize);
+  }
+  renderVals() {
+    const isDesktop = (this.state.vw || window.innerWidth) >= 1024;
+    const isMobile = (this.state.vw || window.innerWidth) < 768;
+    const C = window.CFO || {};
+    const org = C.org || {};
+    const user = C.user || {};
+    const view = this.state.view;
+
+    const connectedPublishers = [
+      { name: 'Wiley', logo: 'assets/logos/org-square-wiley.svg', countLabel: '2 platforms', platforms: [
+        { name: 'Wiley Online Library', note: 'Connected since March 2024.' },
+        { name: 'Wiley Gateway', note: 'Connected since June 2024.' }
+      ] },
+      { name: 'American Society of Microbiology', logo: 'assets/logos/org-square-asm.svg', countLabel: '1 platform', platforms: [
+        { name: 'ASM Journals', note: 'Connected since January 2025.' }
+      ] },
+      { name: 'CABI', logo: 'assets/logos/org-square-cabi.svg', countLabel: '1 platform', platforms: [
+        { name: 'CABI Digital Library', note: 'Connected since May 2024.' }
+      ] },
+      { name: 'Sage', logo: 'assets/logos/org-square-sage.svg', countLabel: '2 platforms', platforms: [
+        { name: 'Sage Journals', note: 'Connected since August 2025.' },
+        { name: 'Sage Research Methods', note: 'Connected since August 2025.' }
+      ] }
+    ];
+
+    const notConnectedPublishers = [
+      { name: 'MAG', logo: 'assets/logos/org-square-mag.svg', countLabel: '1 platform', platforms: [
+        { name: 'MAG Digital Library', note: 'No subscription on record.' }
+      ] },
+      { name: 'SCUP', logo: 'assets/logos/org-square-scup.svg', countLabel: '1 platform', platforms: [
+        { name: 'SCUP Journals', note: 'Open to your users as individuals.' }
+      ] },
+      { name: 'IEEE', logo: 'assets/logos/org-square-ieee.svg', countLabel: '1 platform', platforms: [
+        { name: 'IEEE Xplore', note: 'No subscription on record.' }
+      ] },
+      { name: 'ACS', logo: 'assets/logos/org-square-acs.svg', countLabel: '1 platform', platforms: [
+        { name: 'ACS Publications', note: 'Open to your users as individuals.' }
+      ] }
+    ];
+
+    const connectedCount = connectedPublishers.reduce((n, p) => n + p.platforms.length, 0);
+    const notConnectedCount = notConnectedPublishers.reduce((n, p) => n + p.platforms.length, 0);
+
+    const segBtn = (active) => ({
+      display: 'inline-flex', gap: '8px', alignItems: 'center', height: '40px', padding: '0 4px', border: 'none',
+      borderBottom: active ? '2px solid #006DCC' : '2px solid transparent', background: 'transparent', cursor: 'pointer',
+      fontFamily: 'Montserrat,sans-serif', fontSize: '14px', fontWeight: active ? '600' : '500',
+      color: active ? '#202020' : '#4A4A4A'
+    });
+    const styleStr = (o) => Object.entries(o).map(([k, v]) => k.replace(/[A-Z]/g, m => '-' + m.toLowerCase()) + ':' + v).join(';');
+
+    return {
+      isDesktop, showSidebarOverlay: !isDesktop && this.state.sidebarOpen,
+      toggleSidebar: () => this.setState(s => ({ sidebarOpen: !s.sidebarOpen })),
+      closeSidebar: () => this.setState({ sidebarOpen: false }),
+      contentPadding: isMobile ? 16 : 24,
+      navSections: C.navSectionsV2, footerTooltip: C.footerTooltip, org, user,
+
+      segGroupStyle: 'display:flex;flex-direction:row;gap:24px;align-items:center;border-bottom:1px solid #E2E2E2',
+      showConnected: () => this.setState({ view: 'connected' }),
+      showNotConnected: () => this.setState({ view: 'not-connected' }),
+      segConnected: styleStr(segBtn(view === 'connected')),
+      segNotConnected: styleStr(segBtn(view === 'not-connected')),
+      connectedCount, notConnectedCount,
+      connectedCountBg: view === 'connected' ? '#D2EFF7' : '#F0F0F0',
+      connectedCountFg: view === 'connected' ? '#006DCC' : '#4A4A4A',
+      notConnectedCountBg: view === 'not-connected' ? '#D2EFF7' : '#F0F0F0',
+      notConnectedCountFg: view === 'not-connected' ? '#006DCC' : '#4A4A4A',
+
+      onConnectedView: view === 'connected',
+      onNotConnectedView: view === 'not-connected',
+      tabIntro: view === 'connected'
+        ? 'This is the list of platforms that support "Connect for Organizations" and your Organization has a representation in.'
+        : 'This is the list of platforms that support "Connect for Organizations" but your Organization doesn’t have a representation in.',
+
+      connectedPublishers, notConnectedPublishers
+    };
+  }
+}
+
+</script>
+</body>
+</html>

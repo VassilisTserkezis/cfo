@@ -1,0 +1,39 @@
+/* CONNECT spacing, radius, shadow tokens — from app-themes grid + shadow. */
+:root {
+  /* ---- Spacing scale (base unit = 4px) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-18: 72px;
+  --space-24: 96px;
+
+  /* ---- Corner radii ---- */
+  --radius-small: 4px;
+  --radius-default: 8px;   /* buttons, inputs, auth cards */
+  --radius-rounder: 24px;  /* dashboard card bottom corners */
+  --radius-pill: 999px;
+
+  /* ---- Shadows ---- */
+  --shadow-card: 0px 5px 12px rgba(203, 203, 203, 0.05), 0px 2px 2px rgba(194, 194, 194, 0.15);
+  --shadow-drop: 0px 5px 10px rgba(0, 0, 0, 0.15);
+
+  /* ---- Breakpoints (reference) ---- */
+  --bp-xs: 480px;
+  --bp-sm: 768px;
+  --bp-md: 1024px;
+  --bp-lg: 1366px;
+  --bp-xl: 1599px;
+  --max-content: 1440px;
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1); /* @kind other */
+  --dur-fast: 0.2s; /* @kind other */
+  --dur: 0.3s; /* @kind other */
+}

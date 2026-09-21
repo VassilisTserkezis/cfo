@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+<script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+<script src="./cfo-config.js"></script>
+<style>
+  body { margin: 0; background: #FBFBFB; }
+  a { color: #006DCC; }
+  a:hover { color: #00589E; }
+  @keyframes drawerIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @keyframes toastIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sidebarIn { from { transform: translateX(-100%); } to { transform: none; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</helmet>
+<div style="height:100vh;overflow:hidden;background:#FBFBFB;font-family:Montserrat,sans-serif;display:flex;flex-direction:column;gap:1px;align-items:stretch">
+  <x-import component-from-global-scope="CFOHeader" from="./CFOHeader.jsx" org="{{ org }}" user="{{ user }}" on-sidebar-click="{{ toggleSidebar }}" hint-size="100%,64px"></x-import>
+  <div style="display:flex;flex-direction:row;align-items:stretch;flex:1 1 auto;min-height:0">
+    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+      <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="settings" sections="{{ navSectionsV2 }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+    </sc-if>
+    <sc-if value="{{ showSidebarOverlay }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;inset:0;z-index:70;display:flex;flex-direction:row;align-items:stretch">
+        <div onClick="{{ closeSidebar }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+        <div style="position:relative;height:100%;animation:sidebarIn .2s ease">
+          <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="settings" sections="{{ navSectionsV2 }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+        </div>
+      </div>
+    </sc-if>
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;overflow-y:auto">
+      <div style="width:100%;max-width:1600px;box-sizing:border-box;padding:{{ contentPadding }}px;display:flex;flex-direction:column;gap:24px">
+
+        <div style="{{ crumbRowStyle }}">
+          <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:wrap">
+            <a href="CFO-Overview.dc.html" style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Home</a>
+            <span style="font-size:14px;font-weight:400;line-height:16px;color:#878787">/</span>
+            <a href="#" style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Organization Settings</a>
+            <span style="font-size:14px;font-weight:400;line-height:16px;color:#878787">/</span>
+            <span style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">{{ crumb }}</span>
+          </div>
+          <sc-if value="{{ showHeaderAddBtn }}" hint-placeholder-val="{{ true }}">
+            <div style="flex-shrink:0;display:flex;flex-direction:row;gap:8px;justify-content:flex-end;align-items:center">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" on-click="{{ openAssign }}" style="{{ addBtnMountStyle }}" hint-size="150px,40px">+ Add admins</x-import>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="max-width:600px;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:24px;font-weight:600;line-height:32px;color:#202020">Organization Settings</span>
+          <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">Configure settings that control how your organization is represented and accessed</span>
+        </div>
+
+        <div style="{{ segGroupStyle }}">
+          <button type="button" onClick="{{ showAdmins }}" style="{{ segAdmins }}">Admins</button>
+          <button type="button" onClick="{{ showOrg }}" style="{{ segOrg }}">Branding &amp; Contacts</button>
+        </div>
+
+        <sc-if value="{{ onAdminsView }}" hint-placeholder-val="{{ true }}">
+        <div style="box-sizing:border-box;border-radius:8px;overflow:hidden;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:column;gap:16px;padding:16px 0 24px">
+
+          <sc-if value="{{ showAdminTabs }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:0 24px;display:flex;flex-direction:row;gap:24px;align-items:stretch;border-bottom:1px solid #F0F0F0">
+            <button type="button" onClick="{{ showAdministrators }}" style="{{ tabAdministrators }}">Administrators</button>
+            <button type="button" onClick="{{ showRequests }}" style="{{ tabRequests }}">
+              <span>Requests</span>
+              <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:#FDDDBB;color:#202020;font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ reqCount }}</span>
+            </button>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ chipsLayout }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:8px 24px 20px;display:flex;flex-direction:column;gap:20px;border-bottom:1px solid #F0F0F0">
+            <div style="display:flex;flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap">
+              <div style="position:relative;flex:1 1 320px;min-width:0;max-width:560px"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.SearchInput" type="text" placeholder="Search admins by name or email" value="{{ adminQuery }}" onChange="{{ onAdminQuery }}" hint-size="100%,44px"></x-import><sc-if value="{{ adminQueryFilled }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Clear search" onClick="{{ clearAdminQuery }}" style="position:absolute;top:50%;right:10px;transform:translateY(-50%);width:24px;height:24px;border:0;padding:0;border-radius:4px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 18 }}" color="#4A4A4A" hint-size="18px,18px"></x-import></button></sc-if></div>
+              <div style="flex-shrink:0;margin-left:auto"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" on-click="{{ openAssign }}" hint-size="164px,48px">+ Add admins</x-import></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap">
+                <sc-for list="{{ adminChips }}" as="chip" hint-placeholder-count="2">
+                  <button type="button" onClick="{{ chip.onClick }}" aria-pressed="{{ chip.active }}" style="{{ chip.style }}">
+                    <span>{{ chip.label }}</span>
+                    <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:{{ chip.countBg }};color:{{ chip.countColor }};font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ chip.count }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ onAdministrators }}" hint-placeholder-val="{{ true }}">
+            <div style="padding:0 24px;display:flex;flex-direction:column;gap:8px">
+              <div style="{{ adminsSearchRowStyle }}">
+                <span style="flex:1 1 auto;font-size:16px;font-weight:500;line-height:24px;color:#202020">{{ adminCount }} Admins</span>
+                <sc-if value="{{ showAdminTabs }}" hint-placeholder-val="{{ true }}">
+                <div style="position:relative;{{ adminsSearchBoxStyle }}"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.SearchInput" type="text" placeholder="Search admins by name or email" value="{{ adminQuery }}" onChange="{{ onAdminQuery }}" hint-size="100%,44px"></x-import><sc-if value="{{ adminQueryFilled }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Clear search" onClick="{{ clearAdminQuery }}" style="position:absolute;top:50%;right:10px;transform:translateY(-50%);width:24px;height:24px;border:0;padding:0;border-radius:4px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 18 }}" color="#4A4A4A" hint-size="18px,18px"></x-import></button></sc-if></div>
+                </sc-if>
+              </div>
+              <sc-if value="{{ selCount }}" hint-placeholder-val="{{ false }}">
+                <div style="box-sizing:border-box;padding:16px 24px;background:#F2FBFC;display:flex;flex-direction:row;gap:16px;align-items:center">
+                  <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:400;line-height:24px;color:#202020">{{ selLabel }} <a href="#" onClick="{{ clearSelection }}" style="font-weight:500;color:#006DCC;text-decoration:underline">Clear</a></span>
+                  <button type="button" onClick="{{ revokeSelected }}" style="flex-shrink:0;height:40px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:#D83527;color:#FFFFFF;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;cursor:pointer;transition:background .2s ease" style-hover="background:#B62B1F">Revoke rights</button>
+                </div>
+              </sc-if>
+              <div style="overflow-x:{{ tableOverflowX }}">
+              <div style="{{ tableMinWidth }}display:grid;grid-template-columns:32px minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,1.3fr) 32px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #E2E2E2">
+                <input type="checkbox" aria-label="Select all" checked="{{ allSelected }}" ref="{{ selectAllRef }}" onChange="{{ toggleAll }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                <button type="button" onClick="{{ admSortByName }}" title="Sort by name" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>User</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ admSortNameArrow }}</span></button>
+                <button type="button" onClick="{{ admSortByRights }}" title="Sort by assigned rights" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Assigned rights</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ admSortRightsArrow }}</span></button>
+                <button type="button" onClick="{{ admSortByStatus }}" title="Sort by status" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Status</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ admSortStatusArrow }}</span></button>
+                <span></span>
+              </div>
+              <sc-for list="{{ admins }}" as="row" hint-placeholder-count="5">
+                <div style="{{ tableMinWidth }}display:grid;grid-template-columns:32px minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,1.3fr) 32px;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #F0F0F0;background:{{ row.rowBg }};transition:background .2s ease">
+                  <input type="checkbox" aria-label="Select row" checked="{{ row.selected }}" onChange="{{ row.onSelect }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                  <div style="display:flex;flex-direction:row;gap:4px;align-items:center;min-width:0">
+                    <span style="flex-shrink:0;display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountCircleSharp" size="40" hint-size="40px,40px"></x-import></span>
+                    <div style="{{ row.idStyle }}" onClick="{{ row.onReveal }}" title="{{ row.revealHint }}">
+                      <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.name }}</span>
+                      <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.email }}</span>
+                    </div>
+                  </div>
+                  <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020">{{ row.rights }}</span>
+                  <div title="{{ row.inheritedNote }}" style="min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start">
+                              <span style="display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ row.tone }}" hint-size="90px,20px">{{ row.status }}</x-import></span>
+                              <sc-if value="{{ row.subLine }}" hint-placeholder-val="{{ false }}">
+                                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ row.subLine }}</span>
+                              </sc-if>
+                            </div>
+                  <button type="button" aria-label="Row actions" onClick="{{ row.onDetails }}" style="width:32px;height:32px;justify-self:end;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="more_horiz" paths="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import>
+                  </button>
+                </div>
+              </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ onRequests }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:0 24px;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+                <span style="flex:1 1 auto;font-size:16px;font-weight:500;line-height:24px;color:#202020">{{ reqCountLabel }}</span>
+              </div>
+              <sc-if value="{{ reqSelCount }}" hint-placeholder-val="{{ false }}">
+                <div style="box-sizing:border-box;padding:16px 24px;background:#F2FBFC;display:flex;flex-direction:row;gap:16px;align-items:center">
+                  <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:400;line-height:24px;color:#202020">{{ reqSelLabel }} <a href="#" onClick="{{ clearReqSelection }}" style="font-weight:500;color:#006DCC;text-decoration:underline">Clear</a></span>
+                  <div style="flex-shrink:0;display:flex;flex-direction:row;gap:8px;align-items:center">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" muted="{{ true }}" on-click="{{ rejectSelected }}" hint-size="100px,40px">Reject</x-import>
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" on-click="{{ approveSelected }}" hint-size="100px,40px">Approve</x-import>
+                  </div>
+                </div>
+              </sc-if>
+              <div style="overflow-x:{{ tableOverflowX }}">
+              <div style="{{ tableMinWidth }}display:grid;grid-template-columns:32px minmax(0,2.2fr) minmax(0,1fr) 200px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #E2E2E2">
+                <input type="checkbox" aria-label="Select all requests" checked="{{ reqAllSelected }}" ref="{{ reqSelectAllRef }}" onChange="{{ toggleAllRequests }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                <button type="button" onClick="{{ reqSortByName }}" title="Sort by name" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>User</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ reqSortNameArrow }}</span></button>
+                <button type="button" onClick="{{ reqSortByRequested }}" title="Sort by submission date" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Last submitted</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ reqSortRequestedArrow }}</span></button>
+                <span></span>
+              </div>
+              <sc-if value="{{ noAdminRequests }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:56px 0 64px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center">
+                  <span style="font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;color:#202020">No requests to review</span>
+                  <span style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;text-wrap:pretty">Requests for admin rights land here as soon as people start asking for access.</span>
+                </div>
+              </sc-if>
+              <sc-for list="{{ requests }}" as="row" hint-placeholder-count="3">
+                <div style="{{ tableMinWidth }}display:grid;grid-template-columns:32px minmax(0,2.2fr) minmax(0,1fr) 200px;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #F0F0F0;background:{{ row.rowBg }};transition:background .2s ease">
+                  <input type="checkbox" aria-label="Select request" checked="{{ row.selected }}" onChange="{{ row.onSelect }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                  <div style="display:flex;flex-direction:row;gap:4px;align-items:center;min-width:0">
+                    <span style="flex-shrink:0;display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountCircleSharp" size="40" hint-size="40px,40px"></x-import></span>
+                    <div style="{{ row.idStyle }}" onClick="{{ row.onReveal }}" title="{{ row.revealHint }}">
+                      <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.name }}</span>
+                      <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.email }}</span>
+                    </div>
+                  </div>
+                  <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020">{{ row.requested }}</span>
+                  <div style="justify-self:end;display:flex;flex-direction:row;gap:8px;align-items:center">
+                    <a href="#" onClick="{{ row.onRespond }}" style="font-size:14px;font-weight:500;line-height:20px;color:#006DCC;text-decoration:underline">Respond</a>
+                  </div>
+                </div>
+              </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ onOrgView }}" hint-placeholder-val="{{ false }}">
+          <div style="box-sizing:border-box;padding:32px 24px;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:16px;font-weight:500;line-height:24px;color:#202020">Branding &amp; Contacts</span>
+            <span style="font-size:14px;font-weight:400;line-height:22px;color:#4A4A4A">Name, location, logo and the details other platforms see. Not part of this prototype yet.</span>
+          </div>
+        </sc-if>
+  </div>
+  <div style="position:fixed;right:24px;bottom:24px;z-index:80;width:400px;max-width:calc(100vw - 48px);display:flex;flex-direction:column;gap:12px;align-items:stretch;pointer-events:none">
+    <sc-for list="{{ toasts }}" as="toast" hint-placeholder-count="0">
+      <div style="{{ toast.style }}">
+        <span style="flex-shrink:0;display:inline-flex;margin-top:1px;color:{{ toast.color }}"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="{{ toast.icon }}" paths="{{ toast.paths }}" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+        <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020;text-wrap:pretty">{{ toast.title }}</span>
+          <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;text-wrap:pretty">{{ toast.text }}</span>
+          <sc-if value="{{ toast.undoable }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ toast.onUndo }}" style="align-self:flex-start;margin-top:4px;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:600;line-height:20px;color:#006DCC;text-decoration:underline;cursor:pointer" style-hover="color:#00589E">Undo</button>
+          </sc-if>
+        </div>
+        <button type="button" onClick="{{ toast.onClose }}" aria-label="Dismiss" style="flex-shrink:0;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#878787;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="16" custom-color="currentColor" hint-size="16px,16px"></x-import>
+        </button>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ assignOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeAssign }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div style="position:relative;width:500px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">Assign admin permissions</span>
+          <button type="button" onClick="{{ closeAssign }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+          <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">Grant admin permissions to a member of your organization by email.</span>
+          <div style="position:relative">
+            <label for="assign-email" style="{{ assignLabelStyle }}">Email</label>
+            <input id="assign-email" type="email" value="{{ assignEmail }}" onInput="{{ onAssignInput }}" onFocus="{{ onAssignFocus }}" onBlur="{{ onAssignBlur }}" placeholder="{{ assignPlaceholder }}" style="{{ assignInputStyle }}">
+          </div>
+        </div>
+        <div style="flex-shrink:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:row;gap:8px;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <button type="button" disabled="{{ assignDisabled }}" onClick="{{ submitAssign }}" style="{{ assignBtnStyle }}">Assign</button>
+          <button type="button" onClick="{{ closeAssign }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #878787;border-radius:4px;background:#FFFFFF;color:#202020;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ detailsOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeDetails }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div style="position:relative;width:500px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">Details</span>
+          <button type="button" onClick="{{ closeDetails }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+          <div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start">
+            <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+                <span style="flex-shrink:0;display:inline-flex;color:#4A4A4A"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="person" paths="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+                <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">{{ detailsName }}</span>
+              </div>
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+                <span style="flex-shrink:0;display:inline-flex;color:#4A4A4A"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="mail" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+                <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ detailsEmail }}</span>
+              </div>
+              <sc-if value="{{ detailsMasked }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ revealDetails }}" style="align-self:flex-start;margin-left:32px;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:13px;font-weight:500;line-height:20px;color:#006DCC;text-decoration:underline;cursor:pointer">Reveal for 6 seconds</button>
+              </sc-if>
+            </div>
+            <span style="flex-shrink:0;display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountCircleSharp" size="40" hint-size="40px,40px"></x-import></span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">Assigned rights</span>
+            <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020">{{ detailsRights }}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">Status</span>
+            <span style="display:inline-flex;align-self:flex-start"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ detailsTone }}" hint-size="72px,20px">{{ detailsStatus }}</x-import></span>
+            <span style="font-size:14px;font-weight:400;line-height:22px;color:#202020;text-wrap:pretty">{{ detailsStatusNote }}</span>
+          </div>
+        </div>
+        <div style="flex-shrink:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:row;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <button type="button" onClick="{{ revokeRights }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:#D83527;color:#FFFFFF;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#B62B1F">Revoke rights</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ drawerOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeDrawer }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div style="position:relative;width:500px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">Respond</span>
+          <button type="button" onClick="{{ closeDrawer }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+          <div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start">
+            <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+                <span style="flex-shrink:0;display:inline-flex;color:#4A4A4A"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="person" paths="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+                <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">{{ drawerName }}</span>
+              </div>
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+                <span style="flex-shrink:0;display:inline-flex;color:#4A4A4A"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="mail" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+                <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ drawerEmail }}</span>
+              </div>
+            </div>
+            <span style="flex-shrink:0;display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountCircleSharp" size="40" hint-size="40px,40px"></x-import></span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:16px;font-weight:600;line-height:24px;color:#202020">Request history</span>
+            <div style="display:flex;flex-direction:column">
+              <sc-for list="{{ drawerHistory }}" as="event" hint-placeholder-count="2">
+                <div style="display:grid;grid-template-columns:24px 1fr;gap:12px">
+                  <div style="display:flex;flex-direction:column;align-items:center">
+                    <span style="width:10px;height:10px;margin-top:7px;border-radius:999px;background:{{ event.dot }}"></span>
+                    <sc-if value="{{ event.line }}" hint-placeholder-val="{{ true }}">
+                      <span style="flex:1;width:1px;background:#E2E2E2"></span>
+                    </sc-if>
+                  </div>
+                  <div style="padding-bottom:16px;display:flex;flex-direction:column;gap:2px">
+                    <span style="font-size:14px;font-weight:500;line-height:24px;color:#202020">{{ event.label }}</span>
+                    <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ event.when }}</span>
+                    <sc-if value="{{ event.message }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:13px;font-weight:400;line-height:20px;color:#202020;font-style:italic;text-wrap:pretty">"{{ event.message }}"</span>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="flex-shrink:0;box-sizing:border-box;height:96px;padding:24px;display:flex;flex-direction:row;gap:8px;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" on-click="{{ approveRequest }}" hint-size="109px,48px">Approve</x-import>
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="lg" on-click="{{ declineRequest }}" hint-size="109px,48px">Reject</x-import>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:90;display:flex;flex-direction:row;justify-content:center;align-items:center;padding:24px">
+      <div onClick="{{ closeConfirm }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div style="position:relative;width:520px;max-width:100%;box-sizing:border-box;background:#FFFFFF;border-radius:8px;box-shadow:0 4px 24px rgba(32,32,32,.2);display:flex;flex-direction:column;align-items:stretch;overflow:hidden">
+        <div style="box-sizing:border-box;padding:24px 24px 8px">
+          <span style="font-size:18px;font-weight:600;line-height:26px;color:#202020;text-wrap:pretty">{{ confirmTitle }}</span>
+        </div>
+        <div style="box-sizing:border-box;padding:0 24px 24px;display:flex;flex-direction:column;gap:12px;align-items:stretch">
+          <span style="font-size:14px;font-weight:400;line-height:22px;color:#4A4A4A;text-wrap:pretty">{{ confirmBody }}</span>
+          <sc-if value="{{ confirmFinal }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:14px;font-weight:600;line-height:22px;color:#202020">This action can’t be undone.</span>
+          </sc-if>
+          <sc-if value="{{ confirmNote }}" hint-placeholder-val="{{ false }}">
+            <div style="box-sizing:border-box;padding:12px 16px;border-radius:4px;background:#FFF6E5;display:flex;flex-direction:column;gap:6px;align-items:stretch">
+              <span style="font-size:14px;font-weight:400;line-height:22px;color:#202020;text-wrap:pretty">{{ confirmNote }}</span>
+            </div>
+          </sc-if>
+        </div>
+        <div style="box-sizing:border-box;padding:16px 24px 24px;display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:flex-end">
+          <button type="button" onClick="{{ closeConfirm }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #878787;border-radius:4px;background:#FFFFFF;color:#202020;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">Cancel</button>
+          <button type="button" onClick="{{ runConfirm }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:#D83527;color:#FFFFFF;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#B62B1F">{{ confirmCta }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</div>
+</div></x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1024},&quot;adminsLayout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Tabs&quot;,&quot;Chips&quot;],&quot;default&quot;:&quot;Chips&quot;,&quot;tsType&quot;:&quot;'Tabs' | 'Chips'&quot;,&quot;section&quot;:&quot;Admins view&quot;},&quot;decisionsEmpty&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Empty states&quot;}}">
+const SEG_BASE = {
+  height: 40, padding: '0 16px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+  fontFamily: 'Montserrat, sans-serif', fontSize: 14, fontWeight: 500, lineHeight: '20px',
+  background: '#FFFFFF', border: '1px solid #E2E2E2', cursor: 'pointer', transition: 'all .2s ease'
+}
+const TAB_BASE = {
+  display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 4px 12px', background: 'transparent',
+  border: 'none', borderBottom: '2px solid transparent', marginBottom: '-1px',
+  fontFamily: 'Montserrat, sans-serif', fontSize: 16, fontWeight: 500, lineHeight: '24px',
+  color: '#4A4A4A', cursor: 'pointer', transition: 'color .2s ease, border-color .2s ease'
+}
+
+let TOAST_ID = 0
+const TOAST_TONE = { success: '#36B260', info: '#009BD1', warning: '#FFBD26', error: '#D83527' }
+const TOAST_ICON = { success: 'check_circle', info: 'info', warning: 'warning', error: 'error' }
+const TOAST_PATH = {
+  success: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+  info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+  warning: 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z',
+  error: 'M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'
+}
+
+const REQUESTS = [
+  { name: 'McGrath Liam', email: 'l.mcgrath@stclements.edu', rights: 'Admin management', requested: '04/19/2026', history: [
+    { label: 'Sent reminder (by Liam McGrath)', when: '05/22/2026 , 09:54' },
+    { label: 'Request submitted (by Liam McGrath)', when: '04/19/2026 , 13:27', message: 'I recently took over administration for the Faculty of Medicine and need admin rights to manage our members and manage new members.' }
+  ] },
+  { name: 'Nakamura Yuki', email: 'y.nakamura@stclements.edu', rights: 'Usage & reports', requested: '04/16/2026', history: [
+    { label: 'Request submitted (by Yuki Nakamura)', when: '04/16/2026 , 11:08' }
+  ] },
+  { name: 'Abadi Salim', email: 's.abadi@stclements.edu', rights: 'All areas', requested: '04/11/2026', history: [
+    { label: 'Sent reminder (by Salim Abadi)', when: '05/04/2026 , 08:31' },
+    { label: 'Request submitted (by Salim Abadi)', when: '04/11/2026 , 16:02' }
+  ] }
+]
+
+const DATE_MS = (v) => {
+  const m = String(v || '').match(/(\d{2})\/(\d{2})\/(\d{4})/)
+  return m ? new Date(+m[3], +m[1] - 1, +m[2]).getTime() : 0
+}
+const LOW = (v) => String(v == null ? '' : v).toLowerCase()
+const NUM = (v) => -(Number(v) || 0)
+const ADM_SORT = { name: (r) => LOW(r.name), rights: (r) => -DATE_MS(r.rights), status: (r) => LOW(r.status), lastLogin: (r) => -DATE_MS(r.lastLogin) }
+const REQ_SORT = { name: (r) => LOW(r.name), requested: (r) => -DATE_MS(r.requested) }
+const SORT_APPLY = (rows, map, key, rev) => {
+  const fn = map[key]
+  if (!fn) return rows
+  const out = rows.slice().sort((a, b) => {
+    const x = fn(a), y = fn(b)
+    return x < y ? -1 : x > y ? 1 : 0
+  })
+  return rev ? out.reverse() : out
+}
+
+class Component extends DCLogic {
+  sortBy(keyProp, revProp, key, extra) {
+    this.setState(st => Object.assign({},
+      st[keyProp] === key ? { [revProp]: !st[revProp] } : { [keyProp]: key, [revProp]: false },
+      extra || {}))
+  }
+
+  arrow(keyProp, revProp, key) {
+    return this.state[keyProp] === key ? (this.state[revProp] ? '\u2191' : '\u2193') : ''
+  }
+
+  sortHeads(prefix, keyProp, revProp, keys, extra) {
+    const out = {}
+    keys.forEach(k => {
+      const cap = k.charAt(0).toUpperCase() + k.slice(1)
+      out[prefix + 'SortBy' + cap] = () => this.sortBy(keyProp, revProp, k, extra)
+      out[prefix + 'Sort' + cap + 'Arrow'] = this.arrow(keyProp, revProp, k)
+    })
+    return out
+  }
+  state = { reqResolved: [], sortKey: 'name', sortRev: false, reqSortKey: 'requested', reqSortRev: false, selected: [], reqSelected: [], toasts: [], assign: false, assignEmail: '', assignFocus: false, drawer: null, details: null, sidebarOpen: false, vw: (typeof window !== 'undefined' ? window.innerWidth : 1440), view: (typeof location !== 'undefined' && location.hash === '#organization') ? 'org' : 'admins', tab: (typeof location !== 'undefined' && location.hash === '#requests') ? 'requests' : 'administrators', confirm: null };
+
+  componentDidMount() {
+    this.onResize = () => this.setState({ vw: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+    if (window.CFO && window.CFO.privacy) this.unsubPrivacy = window.CFO.privacy.subscribe(() => this.forceUpdate())
+    const h = typeof location !== 'undefined' ? location.hash : ''
+    if (h === '#admins') this.setState({ view: 'admins', tab: 'administrators' })
+    if (h === '#admin-requests' || h === '#requests') this.setState({ view: 'admins', tab: 'requests' })
+    if (h === '#organization' || h === '#org') this.setState({ view: 'org' })
+    this.publishCounts()
+  }
+
+  componentDidUpdate() { this.publishCounts() }
+
+  /* Overview's "Admin requests" card reads this count. */
+  publishCounts() {
+    if (!window.CFO || !window.CFO.counts) return
+    const open = this.props.decisionsEmpty === true ? 0 : REQUESTS.filter(r => this.state.reqResolved.indexOf(r.email) === -1).length
+    window.CFO.counts.set('adminRequests', open)
+  }
+
+  componentWillUnmount() {
+    if (this.onResize) window.removeEventListener('resize', this.onResize);
+  }
+
+  seg(id, pos, vertical) {
+    const active = this.state.view === id
+    if (vertical) {
+      return {
+        width: '100%', boxSizing: 'border-box', textAlign: 'left', display: 'flex', alignItems: 'center',
+        padding: active ? '13px 15px' : '14px 16px', margin: active ? 4 : 0,
+        fontFamily: 'Montserrat, sans-serif', fontSize: 14, fontWeight: 500, lineHeight: '20px',
+        color: active ? '#006DCC' : '#202020', background: '#FFFFFF', cursor: 'pointer',
+        border: active ? '1px solid #006DCC' : 'none',
+        borderBottom: !active && pos !== 'last' ? '1px solid #E2E2E2' : (active ? '1px solid #006DCC' : 'none'),
+        borderRadius: active ? 4 : 0, transition: 'all .2s ease'
+      }
+    }
+    return Object.assign({}, SEG_BASE, {
+      color: active ? '#006DCC' : '#202020',
+      borderColor: active ? '#006DCC' : '#E2E2E2',
+      position: 'relative',
+      zIndex: active ? 1 : 0,
+      marginLeft: pos === 'first' ? 0 : -1,
+      borderRadius: pos === 'first' ? '4px 0 0 4px' : pos === 'last' ? '0 4px 4px 0' : 0
+    })
+  }
+  tab(id) {
+    const active = this.state.tab === id
+    return Object.assign({}, TAB_BASE, {
+      color: active ? '#006DCC' : '#4A4A4A',
+      borderBottomColor: active ? '#006DCC' : 'transparent'
+    })
+  }
+
+  toast(t) {
+    const id = ++TOAST_ID
+    this.setState(s => ({ toasts: s.toasts.concat([Object.assign({ id }, t)]) }))
+    setTimeout(() => this.dismiss(id), 7000)
+  }
+  dismiss(id) {
+    this.setState(s => ({ toasts: s.toasts.filter(t => t.id !== id) }))
+  }
+
+  askConfirm(cfg) { this.setState({ confirm: cfg }) }
+
+  shellVals() {
+    const c = this.state.confirm || {}
+    return {
+      onAdminsView: this.state.view === 'admins',
+      onOrgView: this.state.view === 'org',
+      crumb: this.state.view === 'org' ? 'Branding & Contacts' : 'Administrators',
+      confirmOpen: !!this.state.confirm,
+      confirmTitle: c.title || '',
+      confirmBody: c.body || '',
+      confirmNote: c.note || '',
+      confirmFinal: !!c.final,
+      confirmCta: c.cta || 'Delete',
+      closeConfirm: () => this.setState({ confirm: null }),
+      runConfirm: () => {
+        const cur = this.state.confirm
+        this.setState({ confirm: null })
+        if (cur && cur.run) cur.run()
+      }
+    }
+  }
+
+  renderVals() {
+    const isDesktop = this.state.vw >= 1024
+    const isMobile = this.state.vw < 768
+    const vertical = isMobile
+    const C = window.CFO || {}
+    const orgName = (C.org && C.org.name) || ''
+    const OPEN_REQS = this.props.decisionsEmpty === true ? [] : REQUESTS.filter(r => this.state.reqResolved.indexOf(r.email) === -1)
+    const d = this.state.drawer || {}
+    const dt = this.state.details || {}
+    const floated = this.state.assignFocus || this.state.assignEmail.length > 0
+    const valid = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(this.state.assignEmail.trim())
+    const SHELL = this.shellVals()
+    /* Presentation masking: display-only; search still matches the real values. */
+    const PRIV = (window.CFO && window.CFO.privacy) || { on: false, isRevealed: () => false, reveal: () => {}, name: v => v, email: v => v }
+    const admins = [
+      { name: 'Chen Lee', email: 'lee.chen@stclements.edu', rights: '02/03/2026, 10:15', status: 'Active', tone: 'success', lastLogin: '04/19/2026, 13:27' },
+      { name: 'Osei Amara', email: 'a.osei@stclements.edu', rights: '01/22/2026, 14:48', status: 'Active', tone: 'success', lastLogin: '04/18/2026, 09:12' },
+      { name: 'Kelleher Ruth', email: 'r.kelleher@stclements.edu', rights: '04/12/2026, 08:57', status: 'Pending registration', tone: 'warning', lastLogin: '—' },
+      { name: 'Ferreira Tomás', email: 't.ferreira@stclements.edu', rights: '11/30/2025, 16:22', status: 'Active', tone: 'success', lastLogin: '04/17/2026, 16:40' },
+      { name: 'Raghunathan Priya', email: 'p.raghunathan@stclements.edu', rights: '03/05/2026, 09:41', status: 'Active', tone: 'success', lastLogin: '04/15/2026, 11:03' }
+    ].filter(a => {
+      const q = (this.state.adminQuery || '').trim().toLowerCase()
+      if (!q) return true
+      return a.name.toLowerCase().indexOf(q) !== -1 || a.email.toLowerCase().indexOf(q) !== -1
+    })
+    return Object.assign({}, SHELL, {
+      orgName,
+      ...this.sortHeads('adm', 'sortKey', 'sortRev', ['name', 'rights', 'status'], { selected: [] }),
+      ...this.sortHeads('req', 'reqSortKey', 'reqSortRev', ['name', 'requested'], { reqSelected: [] }),
+      adminCount: admins.length,
+      adminQuery: this.state.adminQuery || '',
+      adminQueryFilled: !!(this.state.adminQuery || ''),
+      clearAdminQuery: () => this.setState({ adminQuery: '', selected: [] }),
+      onAdminQuery: (e) => this.setState({ adminQuery: (e && e.target ? e.target.value : e) || '', selected: [] }),
+      admins: SORT_APPLY(admins, ADM_SORT, this.state.sortKey, this.state.sortRev).map(r => {
+        const sel = this.state.selected.indexOf(r.email) !== -1
+        const hidden = PRIV.on && !PRIV.isRevealed(r.email)
+        return Object.assign({}, r, {
+          name: PRIV.name(r.name, r.email),
+          email: PRIV.email(r.email, r.email),
+          idStyle: 'min-width:0;display:flex;flex-direction:column' + (hidden ? ';cursor:pointer' : ''),
+          revealHint: hidden ? 'Click to reveal for 6 seconds' : '',
+          onReveal: () => PRIV.reveal(r.email),
+          rights: String(r.rights ?? '').split(',')[0],
+          selected: sel,
+          rowBg: sel ? '#F2FBFC' : 'transparent',
+          onSelect: () => this.setState(s => ({
+            selected: sel ? s.selected.filter(e => e !== r.email) : s.selected.concat([r.email])
+          })),
+          onDetails: () => this.setState({ details: r })
+        })
+      }),
+      selCount: this.state.selected.length,
+      selLabel: this.state.selected.length + ' selected.',
+      allSelected: admins.length > 0 && this.state.selected.length === admins.length,
+      selectAllRef: (el) => { if (el) el.indeterminate = this.state.selected.length > 0 && this.state.selected.length < admins.length },
+      toggleAll: () => this.setState(s => ({ selected: s.selected.length === admins.length ? [] : admins.map(a => a.email) })),
+      clearSelection: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ selected: [] }) },
+      revokeSelected: () => {
+        const n = this.state.selected.length
+        this.askConfirm({
+          title: 'Revoke admin rights',
+          final: true,
+          body: 'They lose access to these settings immediately. Their personal CONNECT account is not affected, and you can assign the rights again later.',
+          cta: n === 1 ? 'Revoke rights' : 'Revoke ' + n + ' admins',
+          run: () => {
+            this.setState({ selected: [] })
+            this.toast({ severity: 'success', title: 'Admin rights revoked', text: 'The admins no longer have admin access to your organization.' })
+          }
+        })
+      },
+      detailsOpen: !!this.state.details,
+      detailsName: PRIV.name(dt.name ?? '', dt.email),
+      detailsEmail: PRIV.email(dt.email ?? '', dt.email),
+      detailsMasked: PRIV.on && !!dt.email && !PRIV.isRevealed(dt.email),
+      revealDetails: () => PRIV.reveal(dt.email),
+      detailsRights: String(dt.rights ?? '').split(',')[0],
+      detailsStatus: dt.status ?? '',
+      detailsTone: dt.tone ?? 'success',
+      detailsStatusNote: dt.status === 'Pending registration'
+        ? 'User place holder account was created and admin permissions are assigned to, but the user has not completed registration.'
+        : 'User exists, in normal state, and can log in.',
+      detailsLastLogin: dt.lastLogin ?? '',
+      closeDetails: () => this.setState({ details: null }),
+      toasts: this.state.toasts.map(t => ({
+        id: t.id, title: t.title, text: t.text, undoable: !!t.undoable,
+        color: TOAST_TONE[t.severity] || TOAST_TONE.info,
+        icon: TOAST_ICON[t.severity] || TOAST_ICON.info,
+        paths: TOAST_PATH[t.severity] || TOAST_PATH.info,
+        onClose: () => this.dismiss(t.id),
+        onUndo: () => { this.dismiss(t.id); if (t.onUndoAction) t.onUndoAction(); this.toast({ severity: 'info', title: 'Action undone', text: t.undoText || 'Nothing was changed.' }) },
+        style: {
+          pointerEvents: 'auto', boxSizing: 'border-box', display: 'flex', flexDirection: 'row', gap: 12,
+          alignItems: 'flex-start', padding: '16px', background: '#FFFFFF',
+          border: '1px solid #E2E2E2', borderTop: '4px solid ' + (TOAST_TONE[t.severity] || TOAST_TONE.info),
+          borderRadius: 8, boxShadow: '0 2px 2px rgba(194,194,194,.15), 0 5px 12px rgba(203,203,203,.05)',
+          animation: 'toastIn .25s ease'
+        }
+      })),
+      approveRequest: () => {
+        const r = this.state.drawer || {}
+        this.setState(st => ({ drawer: null, reqResolved: st.reqResolved.concat([r.email]) }))
+        this.toast({ severity: 'success', title: 'Requests approved', text: 'The admin rights have been granted.', undoable: true, undoText: 'The requests are pending again.', onUndoAction: () => this.setState(st => ({ reqResolved: st.reqResolved.filter(e => e !== r.email) })) })
+      },
+      declineRequest: () => {
+        const r = this.state.drawer || {}
+        this.setState(st => ({ drawer: null, reqResolved: st.reqResolved.concat([r.email]) }))
+        this.toast({ severity: 'info', title: 'Requests rejected', text: 'The requests were rejected.', undoable: true, undoText: 'The requests are pending again.', onUndoAction: () => this.setState(st => ({ reqResolved: st.reqResolved.filter(e => e !== r.email) })) })
+      },
+      revokeRights: () => {
+        const r = this.state.details || {}
+        this.askConfirm({
+          title: 'Revoke admin rights',
+          final: true,
+          body: 'This admin loses access to these settings immediately. Their personal CONNECT account is not affected, and you can assign the rights again later.',
+          cta: 'Revoke rights',
+          run: () => {
+            this.setState({ details: null })
+            this.toast({ severity: 'success', title: 'Admin rights revoked', text: 'The admins no longer have admin access to your organization.' })
+          }
+        })
+      },
+      submitAssign: () => {
+        const email = this.state.assignEmail.trim()
+        this.setState({ assign: false })
+        this.toast({ severity: 'success', title: 'Admins added', text: 'The admin rights have been assigned.' })
+      },
+      assignOpen: this.state.assign,
+      openAssign: () => this.setState({ assign: true, assignEmail: '', assignFocus: false }),
+      closeAssign: () => this.setState({ assign: false }),
+      assignEmail: this.state.assignEmail,
+      onAssignInput: (e) => this.setState({ assignEmail: e.target.value }),
+      onAssignFocus: () => this.setState({ assignFocus: true }),
+      onAssignBlur: () => this.setState({ assignFocus: false }),
+      assignPlaceholder: floated ? '' : 'Email',
+      assignLabelStyle: {
+        position: 'absolute', top: -8, left: 12, padding: '0 4px', background: '#FFFFFF',
+        fontFamily: 'Montserrat, sans-serif', fontSize: 12, fontWeight: 400, lineHeight: '16px',
+        color: this.state.assignFocus ? '#202020' : '#4A4A4A',
+        opacity: floated ? 1 : 0, transition: 'opacity .2s ease'
+      },
+      assignInputStyle: {
+        boxSizing: 'border-box', width: '100%', height: 48, padding: '0 12px',
+        border: '1px solid ' + (this.state.assignFocus ? '#202020' : '#878787'),
+        borderWidth: this.state.assignFocus ? 2 : 1,
+        borderRadius: 4, background: '#FFFFFF', outline: 'none',
+        fontFamily: 'Montserrat, sans-serif', fontSize: 16, fontWeight: 400, lineHeight: '24px', color: '#202020',
+        transition: 'border-color .2s ease'
+      },
+      assignDisabled: !valid,
+      assignBtnStyle: {
+        height: 48, padding: '0 24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        border: 'none', borderRadius: 4,
+        background: valid ? '#006DCC' : '#F0F0F0', color: valid ? '#FFFFFF' : '#878787',
+        fontFamily: 'Montserrat, sans-serif', fontSize: 16, fontWeight: 500, lineHeight: '24px',
+        cursor: valid ? 'pointer' : 'default', transition: 'background .2s ease, color .2s ease'
+      },
+      isDesktop: isDesktop,
+      showSidebarOverlay: !isDesktop && this.state.sidebarOpen,
+      sidebarOpen: this.state.sidebarOpen,
+      toggleSidebar: () => this.setState(s => ({ sidebarOpen: !s.sidebarOpen })),
+      closeSidebar: () => this.setState({ sidebarOpen: false }),
+      contentPadding: isMobile ? 16 : 24,
+      crumbRowStyle: { display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 16, alignItems: isMobile ? 'stretch' : 'flex-start', minHeight: 40 },
+      addBtnMountStyle: isMobile ? 'width:100%' : '',
+      segGroupStyle: {
+        display: 'flex', flexDirection: vertical ? 'column' : 'row', alignItems: vertical ? 'stretch' : 'center',
+        border: vertical ? '1px solid #E2E2E2' : 'none', borderRadius: vertical ? 8 : 0,
+        overflow: vertical ? 'hidden' : 'visible', background: vertical ? '#FFFFFF' : 'transparent'
+      },
+      adminsSearchRowStyle: isMobile ? 'display:flex;flex-direction:column;gap:12px;align-items:stretch' : 'display:flex;flex-direction:row;gap:16px;align-items:center',
+      adminsSearchBoxStyle: 'flex-shrink:0;width:' + (isMobile ? '100%' : '320px') + ';max-width:' + (isMobile ? 'none' : '45%'),
+      tableOverflowX: isMobile ? 'auto' : 'visible',
+      tableMinWidth: isMobile ? 'min-width:600px;' : '',
+      showAdmins: () => this.setState({ view: 'admins' }),
+      showOrg: () => this.setState({ view: 'org' }),
+      segAdmins: this.seg('admins', 'first', vertical),
+      segOrg: this.seg('org', 'last', vertical),
+      showAdminTabs: this.props.adminsLayout !== 'Chips',
+      showHeaderAddBtn: this.state.view === 'admins' && this.props.adminsLayout !== 'Chips',
+      chipsLayout: this.props.adminsLayout === 'Chips',
+      adminChips: [
+        { label: 'All admins', count: admins.length, active: this.state.tab === 'administrators', urgent: false, onClick: () => this.setState({ tab: 'administrators', reqSelected: [] }) },
+        { label: 'Requested admin rights', count: OPEN_REQS.length, active: this.state.tab === 'requests', urgent: OPEN_REQS.length > 0, onClick: () => this.setState(st => ({ tab: st.tab === 'requests' ? 'administrators' : 'requests', selected: [], reqSelected: [] })) }
+      ].map(c => {
+        const base = {
+          flexShrink: 0, height: 36, padding: '0 14px', display: 'inline-flex', gap: 8, alignItems: 'center',
+          justifyContent: 'center', borderRadius: 18,
+          border: '1px solid ' + (c.active ? '#006DCC' : '#E2E2E2'),
+          background: c.active ? '#F2FBFC' : '#FFFFFF',
+          color: c.active ? '#006DCC' : '#202020',
+          fontFamily: 'Montserrat, sans-serif', fontSize: 14, fontWeight: 500, lineHeight: '20px',
+          cursor: 'pointer', transition: 'all .2s ease'
+        }
+        return {
+          label: c.label, count: String(c.count), active: c.active, onClick: c.onClick,
+          style: base,
+          countBg: c.urgent && !c.active ? '#F0932B' : c.active ? '#FFFFFF' : '#F0F0F0',
+          countColor: c.urgent && !c.active ? '#FFFFFF' : c.active ? '#006DCC' : '#4A4A4A'
+        }
+      }),
+      showAdministrators: () => this.setState({ tab: 'administrators' }),
+      showRequests: () => this.setState({ tab: 'requests' }),
+      tabAdministrators: this.tab('administrators'),
+      tabRequests: this.tab('requests'),
+      onAdministrators: this.state.tab === 'administrators',
+      onRequests: this.state.tab === 'requests',
+      reqCount: OPEN_REQS.length,
+      noAdminRequests: OPEN_REQS.length === 0,
+      reqCountLabel: OPEN_REQS.length + (OPEN_REQS.length === 1 ? ' Request' : ' Requests') + ' for admin rights',
+      requests: SORT_APPLY(OPEN_REQS, REQ_SORT, this.state.reqSortKey, this.state.reqSortRev).map(r => {
+        const sel = this.state.reqSelected.indexOf(r.email) !== -1
+        const hidden = PRIV.on && !PRIV.isRevealed(r.email)
+        return Object.assign({}, r, {
+          name: PRIV.name(r.name, r.email),
+          email: PRIV.email(r.email, r.email),
+          idStyle: 'min-width:0;display:flex;flex-direction:column' + (hidden ? ';cursor:pointer' : ''),
+          revealHint: hidden ? 'Click to reveal for 6 seconds' : '',
+          onReveal: () => PRIV.reveal(r.email),
+          selected: sel,
+          rowBg: sel ? '#F2FBFC' : 'transparent',
+          onSelect: () => this.setState(s => ({
+            reqSelected: sel ? s.reqSelected.filter(e => e !== r.email) : s.reqSelected.concat([r.email])
+          })),
+          onRespond: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ drawer: r }) }
+        })
+      }),
+      reqSelCount: this.state.reqSelected.length,
+      reqSelLabel: this.state.reqSelected.length + ' selected.',
+      reqAllSelected: OPEN_REQS.length > 0 && this.state.reqSelected.length === OPEN_REQS.length,
+      reqSelectAllRef: (el) => { if (el) el.indeterminate = this.state.reqSelected.length > 0 && this.state.reqSelected.length < OPEN_REQS.length },
+      toggleAllRequests: () => this.setState(s => ({ reqSelected: s.reqSelected.length === OPEN_REQS.length ? [] : OPEN_REQS.map(r => r.email) })),
+      clearReqSelection: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ reqSelected: [] }) },
+      approveSelected: () => {
+        const picked = this.state.reqSelected.slice()
+        this.setState(st => ({ reqSelected: [], reqResolved: st.reqResolved.concat(picked) }))
+        this.toast({ severity: 'success', title: 'Requests approved', text: 'The admin rights have been granted.', undoable: true, undoText: 'The requests are pending again.', onUndoAction: () => this.setState(st => ({ reqResolved: st.reqResolved.filter(e => picked.indexOf(e) === -1) })) })
+      },
+      rejectSelected: () => {
+        const picked = this.state.reqSelected.slice()
+        this.setState(st => ({ reqSelected: [], reqResolved: st.reqResolved.concat(picked) }))
+        this.toast({ severity: 'info', title: 'Requests rejected', text: 'The requests were rejected.', undoable: true, undoText: 'The requests are pending again.', onUndoAction: () => this.setState(st => ({ reqResolved: st.reqResolved.filter(e => picked.indexOf(e) === -1) })) })
+      },
+      drawerOpen: !!this.state.drawer,
+      drawerName: d.name ?? '',
+      drawerEmail: d.email ?? '',
+      drawerRequested: d.requested ?? '',
+      drawerHistory: (d.history ?? []).map((h, i) => ({ ...h, dot: i === 0 ? '#006DCC' : '#C7C7C7', line: i < (d.history ?? []).length - 1 })),
+      closeDrawer: () => this.setState({ drawer: null }),
+      org: C.org,
+      user: C.user,
+      footerTooltip: C.footerTooltip,
+      navSectionsV2: C.navSectionsV2
+    })
+  }
+}
+
+
+</script>
+</body>
+</html>

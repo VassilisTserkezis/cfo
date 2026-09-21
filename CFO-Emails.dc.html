@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+<script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+<style>
+  body { margin: 0; background: #FBFBFB; font-family: Montserrat, sans-serif; }
+  a { color: #006DCC; }
+  a:hover { color: #00589E; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:#FBFBFB;display:flex;flex-direction:column;align-items:center;gap:0">
+
+  <div style="width:100%;box-sizing:border-box;padding:24px 16px 0;display:flex;flex-direction:column;gap:8px;align-items:center">
+    <div style="width:100%;max-width:832px;display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:12px;font-weight:600;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:#878787">CFO emails</span>
+      <span style="font-size:12px;font-weight:500;line-height:16px;color:#878787">·</span>
+      <span style="font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">{{ emailLabel }}</span>
+    </div>
+  </div>
+
+  <div style="width:100%;max-width:{{ frameWidth }};box-sizing:border-box;padding:32px 16px;display:flex;flex-direction:row;gap:10px;justify-content:center;align-items:flex-start">
+    <div style="flex:1 1 auto;max-width:576px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:24px;align-items:stretch">
+
+      <div style="box-sizing:border-box;border-radius:24px;background:#FFFFFF;padding:32px 24px;display:flex;flex-direction:column;gap:32px;align-items:center">
+        <div style="align-self:stretch;display:flex;flex-direction:column;gap:32px;align-items:flex-start">
+
+          <div style="align-self:stretch;display:flex;flex-direction:column;gap:20px;align-items:flex-start">
+            <sc-if value="{{ cfoContent }}" hint-placeholder-val="{{ true }}">
+              <img src="assets/logos/cfo-default.svg" alt="CONNECT for Organizations" style="width:156px;height:48px;flex-shrink:0;object-fit:contain;object-position:left center;display:block">
+            </sc-if>
+            <sc-if value="{{ connectContent }}" hint-placeholder-val="{{ true }}">
+              <img src="assets/logos/connect-default.svg" alt="CONNECT" style="width:154px;height:19.712px;flex-shrink:0;object-fit:contain;object-position:left center;display:block">
+            </sc-if>
+          </div>
+
+          <sc-if value="{{ isCampusRequest }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self:stretch;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+            <span style="align-self:stretch;font-size:24px;font-weight:700;line-height:32px;color:#353535;text-wrap:pretty">Membership request</span>
+
+            <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535">Hi {Admin first name},</span>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty"><strong style="font-weight:700;word-break:break-word">{user-email@domain}</strong> has requested campus content access as a member of the following Institution</span>
+
+              <div style="align-self:stretch;box-sizing:border-box;border-radius:4px;background:#FBFBFB;box-shadow:inset 0 0 0 1px #F0F0F0;padding:16px;display:flex;flex-direction:row;gap:8px;align-items:center">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountBalance" size="24" custom-color="#6C6C6C" hint-size="24px,24px"></x-import>
+                <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:24px;color:#202020">{Institution name}</span>
+              </div>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">We haven't verified this person's relationship to your institution. Please confirm they are a member before approving their access.</span>
+
+              <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+                <span style="align-self:stretch;font-size:18px;font-weight:500;line-height:32px;color:#353535;text-wrap:pretty">Click or paste this link into your browser: <a href="#" style="color:#006DCC;font-weight:500;word-break:break-word">{url and link}</a></span>
+                <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">If you don't recognize the sender, please ignore this email.</span>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ isMembershipGranted }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self:stretch;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+            <span style="align-self:stretch;font-size:24px;font-weight:700;line-height:32px;color:#353535;text-wrap:pretty">Membership verified</span>
+
+            <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535">Hi {User first name},</span>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">Your membership has been verified for the following Institution</span>
+
+              <div style="align-self:stretch;box-sizing:border-box;border-radius:4px;background:#FBFBFB;box-shadow:inset 0 0 0 1px #F0F0F0;padding:16px;display:flex;flex-direction:row;gap:8px;align-items:center">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountBalance" size="24" custom-color="#6C6C6C" hint-size="24px,24px"></x-import>
+                <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:24px;color:#202020">{Institution name}</span>
+              </div>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">You now have access to the content and services this institution subscribes to, across all connected platforms. You can review your memberships any time in your <a href="#" style="color:#006DCC;font-weight:500">CONNECT account</a>.</span>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ isVerifyMembership }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self:stretch;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+            <span style="align-self:stretch;font-size:24px;font-weight:700;line-height:32px;color:#353535;text-wrap:pretty">Verify your membership</span>
+
+            <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;word-break:break-word">Hi {user-email@domain.com},</span>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">You have been added as a member of the following Institution</span>
+
+              <div style="align-self:stretch;box-sizing:border-box;border-radius:4px;background:#FBFBFB;box-shadow:inset 0 0 0 1px #F0F0F0;padding:16px;display:flex;flex-direction:row;gap:8px;align-items:center">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountBalance" size="24" custom-color="#6C6C6C" hint-size="24px,24px"></x-import>
+                <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:24px;color:#202020">{Institution name}</span>
+              </div>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">To verify your membership, create a CONNECT account with this email address. Your membership is confirmed as soon as you register, giving you access to the content and services your institution subscribes to across all connected platforms.</span>
+
+              <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+                <span style="align-self:stretch;font-size:18px;font-weight:500;line-height:32px;color:#353535;text-wrap:pretty">Click or paste this link into your browser: <a href="#" style="color:#006DCC;font-weight:500;word-break:break-word">{url and link}</a></span>
+                <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">If you don't recognize the sender, please ignore this email.</span>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ isAdminInvitation }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self:stretch;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+            <span style="align-self:stretch;font-size:24px;font-weight:700;line-height:32px;color:#353535;text-wrap:pretty">Admin invitation</span>
+
+            <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;word-break:break-word">Hi {user-email@domain.com},</span>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">You are invited to become an admin for the following Organization</span>
+
+              <div style="align-self:stretch;box-sizing:border-box;border-radius:4px;background:#FBFBFB;box-shadow:inset 0 0 0 1px #F0F0F0;padding:16px;display:flex;flex-direction:row;gap:8px;align-items:center">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="CorporateFare" size="24" custom-color="#6C6C6C" hint-size="24px,24px"></x-import>
+                <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:24px;color:#202020">{Org name}</span>
+              </div>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">To accept the invitation, you first need to create a CONNECT account with this email address. Once your account is ready, your admin rights are applied automatically.</span>
+
+              <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+                <span style="align-self:stretch;font-size:18px;font-weight:500;line-height:32px;color:#353535;text-wrap:pretty">Click or paste this link into your browser: <a href="#" style="color:#006DCC;font-weight:500;word-break:break-word">{url and link}</a></span>
+                <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">If you don't recognize the sender, please ignore this email.</span>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ isRightsRejected }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self:stretch;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+            <span style="align-self:stretch;font-size:24px;font-weight:700;line-height:32px;color:#353535;text-wrap:pretty">Access request rejected</span>
+
+            <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535">Hi {User first name},</span>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">Your access request has been rejected for the following Organization</span>
+
+              <div style="align-self:stretch;box-sizing:border-box;border-radius:4px;background:#FBFBFB;box-shadow:inset 0 0 0 1px #F0F0F0;padding:16px;display:flex;flex-direction:row;gap:8px;align-items:center">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="CorporateFare" size="24" custom-color="#6C6C6C" hint-size="24px,24px"></x-import>
+                <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:24px;color:#202020">{Org name}</span>
+              </div>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">If you think this was done by mistake, contact your organization's admin.</span>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ isRightsAssigned }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self:stretch;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+            <span style="align-self:stretch;font-size:24px;font-weight:700;line-height:32px;color:#353535;text-wrap:pretty">Access provided</span>
+
+            <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535">Hi {Admin first name},</span>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">You are provided admin rights for the following Organization</span>
+
+              <div style="align-self:stretch;box-sizing:border-box;border-radius:4px;background:#FBFBFB;box-shadow:inset 0 0 0 1px #F0F0F0;padding:16px;display:flex;flex-direction:row;gap:8px;align-items:center">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="CorporateFare" size="24" custom-color="#6C6C6C" hint-size="24px,24px"></x-import>
+                <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:24px;color:#202020">{Org name}</span>
+              </div>
+
+              <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+                <span style="align-self:stretch;font-size:18px;font-weight:500;line-height:32px;color:#353535;text-wrap:pretty">Click or paste this link into your browser: <a href="#" style="color:#006DCC;font-weight:500;word-break:break-word">{url and link}</a></span>
+                <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">If you don't recognize the sender, please ignore this email.</span>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ isAdminRequest }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self:stretch;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+            <span style="align-self:stretch;font-size:24px;font-weight:700;line-height:32px;color:#353535;text-wrap:pretty">Admin request</span>
+
+            <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535">Hi {Admin first name},</span>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty"><strong style="font-weight:700;word-break:break-word">{user-email@domain}</strong> has requested admin rights for the following Organization</span>
+
+              <div style="align-self:stretch;box-sizing:border-box;border-radius:4px;background:#FBFBFB;box-shadow:inset 0 0 0 1px #F0F0F0;padding:16px;display:flex;flex-direction:column;gap:24px;align-items:flex-start">
+                <div style="align-self:stretch;display:flex;flex-direction:row;gap:8px;align-items:center">
+                  <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="CorporateFare" size="24" custom-color="#6C6C6C" hint-size="24px,24px"></x-import>
+                  <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:24px;color:#202020">{Org name}</span>
+                </div>
+                <div style="align-self:stretch;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+                  <span style="align-self:stretch;font-size:14px;font-weight:600;line-height:20px;color:#353535">Requester's message</span>
+                  <span style="align-self:stretch;font-size:14px;font-weight:400;font-style:italic;line-height:20px;color:#353535;text-wrap:pretty">{Requester's message}</span>
+                </div>
+              </div>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">This request isn't verified — please confirm they should have admin access before approving.</span>
+
+              <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+                <span style="align-self:stretch;font-size:18px;font-weight:500;line-height:32px;color:#353535;text-wrap:pretty">Click or paste this link into your browser: <a href="#" style="color:#006DCC;font-weight:500;word-break:break-word">{url and link}</a></span>
+                <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">If you don't recognize the sender, please ignore this email.</span>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ isTemplate }}" hint-placeholder-val="{{ true }}">
+          <div style="align-self:stretch;display:flex;flex-direction:column;gap:16px;align-items:flex-start">
+            <span style="align-self:stretch;font-size:24px;font-weight:700;line-height:32px;color:#353535;text-wrap:pretty">{Title}</span>
+
+            <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+
+              <sc-if value="{{ greetByName }}" hint-placeholder-val="{{ true }}">
+                <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535">Hi {Admin first name},</span>
+              </sc-if>
+              <sc-if value="{{ greetByEmail }}" hint-placeholder-val="{{ false }}">
+                <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;word-break:break-word">Hi {user-email@domain.com},</span>
+              </sc-if>
+
+              <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">Paragraph1 lorem ipsum</span>
+
+              <sc-if value="{{ showOrgItem }}" hint-placeholder-val="{{ true }}">
+                <div style="align-self:stretch;box-sizing:border-box;border-radius:4px;background:#FBFBFB;box-shadow:inset 0 0 0 1px #F0F0F0;padding:16px;display:flex;flex-direction:column;gap:24px;justify-content:center;align-items:flex-start">
+                  <div style="align-self:stretch;display:flex;flex-direction:row;gap:8px;align-items:center">
+                    <sc-if value="{{ isOrganization }}" hint-placeholder-val="{{ true }}">
+                      <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="CorporateFare" size="24" custom-color="#6C6C6C" hint-size="24px,24px"></x-import>
+                    </sc-if>
+                    <sc-if value="{{ isInstitution }}" hint-placeholder-val="{{ false }}">
+                      <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountBalance" size="24" custom-color="#6C6C6C" hint-size="24px,24px"></x-import>
+                    </sc-if>
+                    <sc-if value="{{ isOrganization }}" hint-placeholder-val="{{ true }}">
+                      <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:24px;color:#202020">{Org name}</span>
+                    </sc-if>
+                    <sc-if value="{{ isInstitution }}" hint-placeholder-val="{{ false }}">
+                      <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:24px;color:#202020">{Institution name}</span>
+                    </sc-if>
+                  </div>
+                  <sc-if value="{{ showTagDescription }}" hint-placeholder-val="{{ true }}">
+                    <span style="align-self:stretch;font-size:14px;font-weight:500;line-height:16px;color:#353535">Tag/Description</span>
+                  </sc-if>
+                  <sc-if value="{{ showRequesterMessage }}" hint-placeholder-val="{{ true }}">
+                    <div style="align-self:stretch;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+                      <span style="align-self:stretch;font-size:14px;font-weight:600;line-height:20px;color:#353535">Requester's message</span>
+                      <span style="align-self:stretch;font-size:14px;font-weight:400;font-style:italic;line-height:20px;color:#353535;text-wrap:pretty">{Requester's message}</span>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ showParagraph2 }}" hint-placeholder-val="{{ true }}">
+                <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">Paragraph2 lorem ipsum</span>
+              </sc-if>
+
+              <sc-if value="{{ showLinkGroup }}" hint-placeholder-val="{{ true }}">
+                <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+                  <span style="align-self:stretch;font-size:18px;font-weight:500;line-height:32px;color:#353535;text-wrap:pretty">Click or paste this link into your browser: <a href="#" style="color:#006DCC;font-weight:500;word-break:break-word">{url and link}</a></span>
+                  <sc-if value="{{ showIgnoreLine }}" hint-placeholder-val="{{ true }}">
+                    <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">If you don't recognize the sender, please ignore this email.</span>
+                  </sc-if>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ showParagraph3 }}" hint-placeholder-val="{{ true }}">
+                <span style="align-self:stretch;font-size:18px;font-weight:400;line-height:32px;color:#353535;text-wrap:pretty">Paragraph3 lorem ipsum</span>
+              </sc-if>
+
+            </div>
+          </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+        <div style="align-self:stretch;display:flex;flex-direction:row;gap:8px;justify-content:flex-start;align-items:center">
+          <sc-if value="{{ cfoContent }}" hint-placeholder-val="{{ true }}">
+            <span style="font-size:12px;font-weight:500;line-height:16px;color:#6C6C6C">— CONNECT for Organizations —</span>
+          </sc-if>
+          <sc-if value="{{ connectOnlySignoff }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:12px;font-weight:500;line-height:16px;color:#6C6C6C">— CONNECT —</span>
+          </sc-if>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;email&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;Template&quot;, &quot;Non-CONNECT user: admin invitation&quot;, &quot;Non-CONNECT user: verify membership&quot;, &quot;Admin: admin request&quot;, &quot;Admin: campus content request&quot;, &quot;User: admin rights assigned&quot;, &quot;User: admin rights rejected&quot;, &quot;User: membership granted&quot;], &quot;default&quot;: &quot;Template&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Email&quot; },
+  &quot;width&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;Desktop&quot;, &quot;Mobile&quot;], &quot;default&quot;: &quot;Desktop&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;View&quot; },
+  &quot;cfoContent&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Content scope (Template)&quot; },
+  &quot;connectContent&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Content scope (Template)&quot; },
+  &quot;greeting&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;Admin first name&quot;, &quot;User email&quot;], &quot;default&quot;: &quot;Admin first name&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Recipient&quot; }
+}">
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const email = p.email ?? "Template";
+    const isTemplate = email === "Template";
+    // Per-email content scope: [cfoContent, connectContent]
+    const scope = {
+      "Admin: admin request": [true, false],
+      "User: admin rights assigned": [true, false],
+      "User: admin rights rejected": [true, false],
+      "Non-CONNECT user: admin invitation": [true, false],
+      "Non-CONNECT user: verify membership": [false, true],
+      "Admin: campus content request": [false, true],
+      "User: membership granted": [false, true],
+    }[email];
+    // Built emails own their scope; the Template exposes it as tweaks.
+    const cfoContent = scope ? scope[0] : (p.cfoContent ?? true);
+    const connectContent = scope ? scope[1] : (p.connectContent ?? true);
+    // Institution (account_balance) belongs to CONNECT membership emails;
+    // Organization (corporate_fare) to CFO admin emails.
+    const orgType = connectContent && !cfoContent ? "Institution" : "Organization";
+    // CONNECT-only emails go to non-CONNECT recipients — we only know their email
+    const greeting = cfoContent ? (p.greeting ?? "Admin first name") : "User email";
+    const width = p.width ?? "Desktop";
+    return {
+      frameWidth: width === "Mobile" ? "420px" : "832px",
+      emailLabel: email,
+      isTemplate,
+      isAdminRequest: email === "Admin: admin request",
+      isRightsAssigned: email === "User: admin rights assigned",
+      isRightsRejected: email === "User: admin rights rejected",
+      isAdminInvitation: email === "Non-CONNECT user: admin invitation",
+      isVerifyMembership: email === "Non-CONNECT user: verify membership",
+      isCampusRequest: email === "Admin: campus content request",
+      isMembershipGranted: email === "User: membership granted",
+      cfoContent,
+      connectContent,
+      connectOnlySignoff: connectContent && !cfoContent,
+      greetByName: greeting === "Admin first name",
+      greetByEmail: greeting === "User email",
+      showOrgItem: p.showOrgItem ?? true,
+      isOrganization: (p.showOrgItem ?? true) && orgType === "Organization",
+      isInstitution: (p.showOrgItem ?? true) && orgType === "Institution",
+      showTagDescription: p.showTagDescription ?? true,
+      showRequesterMessage: p.showRequesterMessage ?? true,
+      showParagraph2: p.showParagraph2 ?? true,
+      showParagraph3: p.showParagraph3 ?? true,
+      showLinkGroup: p.showLinkGroup ?? true,
+      showIgnoreLine: (p.showLinkGroup ?? true) && (p.showIgnoreLine ?? true),
+    };
+  }
+}
+
+</script>
+</body>
+</html>

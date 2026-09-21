@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<script src="cfo-config.js"></script>
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+<script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Montserrat, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #FBFBFB; }
+  a { color: #006DCC; text-decoration: none; }
+  a:hover { color: #00589E; }
+  @keyframes drawerIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @keyframes scrimIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes dcShimmer { 0% { opacity: .55; } 50% { opacity: 1; } 100% { opacity: .55; } }
+  @keyframes toastIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  header.cn-cfo .cn-cfo__logo { background: transparent !important; border-radius: 0 !important; }
+  header.cn-cfo .cn-cfo__logo img { object-fit: contain !important; }
+</style>
+</helmet>
+
+<div data-screen-label="My organizations" style="min-height: 100vh; background: #FBFBFB; display: flex; flex-direction: column; font-family: Montserrat, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+
+  <x-import component-from-global-scope="CFOHeader" from="./CFOHeader.jsx" show-sidebar-button="{{ false }}" org="{{ headerOrg }}" user="{{ headerUser }}" user-menu="{{ headerMenu }}" hint-size="100%,64px"></x-import>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: {{ contentPadding }}px; align-items: stretch; box-sizing: border-box;">
+
+    <div style="display: flex; flex-direction: row; gap: 16px; align-items: flex-start; justify-content: space-between;">
+      <nav aria-label="Breadcrumb" style="display: flex; flex-direction: row; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; line-height: 16px; color: #4A4A4A;">
+        <a href="#" style="color: #4A4A4A; text-decoration: underline;">Home</a>
+        <span style="color: #878787;">/</span>
+        <span style="color: #878787; text-decoration: underline;">My organizations</span>
+      </nav>
+      <sc-if value="{{ buttonModeTabs }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ openClaim }}" style="flex-shrink: 0; white-space: nowrap; height: 48px; border-radius: 4px; background: #FFFFFF; border: 1px solid #006DCC; display: flex; align-items: center; justify-content: center; padding: 0 24px; box-sizing: border-box; font-family: inherit; font-size: 16px; font-weight: 600; line-height: 24px; color: #006DCC; cursor: pointer; transition: all .2s ease;" style-hover="background: #F2FBFC; border-color: #00589E; color: #00589E">Claim admin rights</button>
+      </sc-if>
+    </div>
+
+    <div style="max-width: 660px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 500; line-height: 32px; color: #202020;">My organizations</h1>
+      <p style="margin: 0; font-size: 14px; font-weight: 400; line-height: 24px; color: #202020; text-wrap: pretty;">Are you a librarian? Claim admin rights to institutional organizations, and manage how users access scholarly content across subscriptions, review active services, and monitor institutional usage. <a href="#" style="font-weight: 400;">Learn more</a></p>
+    </div>
+
+    <sc-if value="{{ searchModeTabs }}" hint-placeholder-val="{{ true }}">
+    <div style="position: relative; width: 100%; max-width: 560px; flex-shrink: 0;">
+      <label style="width: 100%; height: 44px; border-radius: 4px; background: #FFFFFF; border: 1px solid #E2E2E2; display: flex; flex-direction: row; gap: 12px; padding: 10px 16px; align-items: center; box-sizing: border-box; transition: all .2s ease;" style-hover="background: #F2FBFC; border-color: #48BEE7" style-focus-within="background: #F2FBFC; border-color: #48BEE7">
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="search" size="{{ 16 }}" color="#4A4A4A" hint-size="16px,16px"></x-import>
+        <input type="text" value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onQueryKeyDown }}" placeholder="Claim admin rights" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 500; line-height: 24px; color: #202020;">
+        <sc-if value="{{ queryFilled }}" hint-placeholder-val="{{ false }}">
+          <button type="button" aria-label="Clear search" onClick="{{ closeSuggest }}" style="width: 20px; height: 20px; flex-shrink: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 16 }}" color="#4A4A4A" hint-size="16px,16px"></x-import>
+          </button>
+        </sc-if>
+      </label>
+      <sc-if value="{{ suggestOpen }}" hint-placeholder-val="{{ false }}">
+        <div role="listbox" style="position: absolute; top: 48px; left: 0; right: 0; z-index: 20; max-height: 320px; overflow-y: auto; border-radius: 8px; background: #FFFFFF; border: 1px solid #E2E2E2; box-shadow: var(--shadow-drop); display: flex; flex-direction: column; padding: 4px; box-sizing: border-box;">
+          <div style="padding: 8px 12px 4px; font-size: 12px; font-weight: 500; line-height: 16px; color: #4A4A4A;">{{ suggestLabel }}</div>
+          <sc-for list="{{ suggestions }}" as="s" hint-placeholder-count="4">
+            <div role="option" onClick="{{ s.inspect }}" style="display: flex; flex-direction: row; gap: 12px; padding: 10px 12px; border-radius: 4px; align-items: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0">
+              <sc-if value="{{ s.logo }}" hint-placeholder-val="{{ false }}">
+                <div role="img" style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 4px; background-image: url({{ s.logo }}); background-size: contain; background-position: center; background-repeat: no-repeat;"></div>
+              </sc-if>
+              <sc-if value="{{ s.fallback }}" hint-placeholder-val="{{ true }}">
+                <div style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; line-height: 16px; color: #202020; background: {{ s.tint }};">{{ s.initials }}</div>
+              </sc-if>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+                <span style="font-size: 14px; font-weight: 500; line-height: 20px; color: #202020; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ s.name }}</span>
+                <span style="font-size: 12px; font-weight: 400; line-height: 16px; color: #4A4A4A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ s.location }}</span>
+              </div>
+              <sc-if value="{{ s.claimable }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ s.inspect }}" style="flex-shrink: 0; white-space: nowrap; height: 32px; border-radius: 4px; background: #FFFFFF; border: 1px solid #BABABA; display: flex; align-items: center; justify-content: center; padding: 8px 12px; box-sizing: border-box; font-family: inherit; font-size: 12px; font-weight: 500; line-height: 16px; color: #006DCC; cursor: pointer; transition: background .2s ease;" style-hover="background: #F2FBFC">Claim rights</button>
+              </sc-if>
+              <sc-if value="{{ s.stateLabel }}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ s.stateTone }}" hint-size="auto,22px">{{ s.stateLabel }}</x-import>
+              </sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noSuggestions }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 12px; font-size: 14px; font-weight: 400; line-height: 24px; color: #4A4A4A;">No supported organization matches that name. <a href="#">Request to add one</a></div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+    </sc-if>
+    <section style="border-radius: 8px; background: #FFFFFF; box-shadow: 0px 2px 2px 0px rgba(194,194,194,0.15), 0px 5px 12px 0px rgba(203,203,203,0.05); display: flex; flex-direction: column; padding: 24px; box-sizing: border-box;">
+
+      <sc-if value="{{ tabsLayout }}" hint-placeholder-val="{{ true }}">
+      <div role="tablist" style="display: flex; flex-direction: row; gap: 8px; align-items: stretch; border-bottom: 1px solid #E2E2E2; margin-bottom: 24px;">
+        <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="2">
+          <button type="button" role="tab" onClick="{{ tab.select }}" style="{{ tab.style }}">
+            {{ tab.label }}
+            <span style="min-width: 20px; height: 20px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; box-sizing: border-box; font-size: 12px; font-weight: 600; line-height: 16px; background: {{ tab.countBg }}; color: {{ tab.countColor }};">{{ tab.count }}</span>
+          </button>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ searchModeChips }}" hint-placeholder-val="{{ false }}">
+      <div style="position: relative; width: 100%; max-width: 560px; flex-shrink: 0; margin-bottom: 20px;">
+        <label style="width: 100%; height: 44px; border-radius: 4px; background: #FFFFFF; border: 1px solid #E2E2E2; display: flex; flex-direction: row; gap: 12px; padding: 10px 16px; align-items: center; box-sizing: border-box; transition: all .2s ease;" style-hover="background: #F2FBFC; border-color: #48BEE7" style-focus-within="background: #F2FBFC; border-color: #48BEE7">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="search" size="{{ 16 }}" color="#4A4A4A" hint-size="16px,16px"></x-import>
+          <input type="text" value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onQueryKeyDown }}" placeholder="Claim admin rights" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 500; line-height: 24px; color: #202020;">
+          <sc-if value="{{ queryFilled }}" hint-placeholder-val="{{ false }}">
+            <button type="button" aria-label="Clear search" onClick="{{ closeSuggest }}" style="width: 20px; height: 20px; flex-shrink: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 16 }}" color="#4A4A4A" hint-size="16px,16px"></x-import>
+            </button>
+          </sc-if>
+        </label>
+        <sc-if value="{{ suggestOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="listbox" style="position: absolute; top: 48px; left: 0; right: 0; z-index: 20; max-height: 320px; overflow-y: auto; border-radius: 8px; background: #FFFFFF; border: 1px solid #E2E2E2; box-shadow: var(--shadow-drop); display: flex; flex-direction: column; padding: 4px; box-sizing: border-box;">
+            <div style="padding: 8px 12px 4px; font-size: 12px; font-weight: 500; line-height: 16px; color: #4A4A4A;">{{ suggestLabel }}</div>
+            <sc-for list="{{ suggestions }}" as="s" hint-placeholder-count="4">
+              <div role="option" onClick="{{ s.inspect }}" style="display: flex; flex-direction: row; gap: 12px; padding: 10px 12px; border-radius: 4px; align-items: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0">
+                <sc-if value="{{ s.logo }}" hint-placeholder-val="{{ false }}">
+                  <div role="img" style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 4px; background-image: url({{ s.logo }}); background-size: contain; background-position: center; background-repeat: no-repeat;"></div>
+                </sc-if>
+                <sc-if value="{{ s.fallback }}" hint-placeholder-val="{{ true }}">
+                  <div style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; line-height: 16px; color: #202020; background: {{ s.tint }};">{{ s.initials }}</div>
+                </sc-if>
+                <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+                  <span style="font-size: 14px; font-weight: 500; line-height: 20px; color: #202020; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ s.name }}</span>
+                  <span style="font-size: 12px; font-weight: 400; line-height: 16px; color: #4A4A4A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ s.location }}</span>
+                </div>
+                <sc-if value="{{ s.claimable }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" onClick="{{ s.inspect }}" style="flex-shrink: 0; white-space: nowrap; height: 32px; border-radius: 4px; background: #FFFFFF; border: 1px solid #BABABA; display: flex; align-items: center; justify-content: center; padding: 8px 12px; box-sizing: border-box; font-family: inherit; font-size: 12px; font-weight: 500; line-height: 16px; color: #006DCC; cursor: pointer; transition: background .2s ease;" style-hover="background: #F2FBFC">Claim rights</button>
+                </sc-if>
+                <sc-if value="{{ s.stateLabel }}" hint-placeholder-val="{{ false }}">
+                  <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ s.stateTone }}" hint-size="auto,22px">{{ s.stateLabel }}</x-import>
+                </sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noSuggestions }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 12px; font-size: 14px; font-weight: 400; line-height: 24px; color: #4A4A4A;">No supported organization matches that name. <a href="#">Request to add one</a></div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      </sc-if>
+
+      <sc-if value="{{ buttonModeChips }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: row; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 20px;">
+        <label style="flex: 1; min-width: 240px; max-width: 560px; height: 48px; border-radius: 4px; background: #FFFFFF; border: 1px solid #E2E2E2; display: flex; flex-direction: row; gap: 12px; padding: 10px 16px; align-items: center; box-sizing: border-box; transition: all .2s ease;" style-hover="background: #F2FBFC; border-color: #48BEE7" style-focus-within="background: #F2FBFC; border-color: #48BEE7">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="search" size="{{ 18 }}" color="#878787" hint-size="18px,18px"></x-import>
+          <input type="text" value="{{ adminQuery }}" onChange="{{ onAdminQuery }}" placeholder="{{ adminSearchPlaceholder }}" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 16px; font-weight: 400; line-height: 24px; color: #202020;">
+          <sc-if value="{{ adminQueryFilled }}" hint-placeholder-val="{{ false }}">
+            <button type="button" aria-label="Clear search" onClick="{{ clearAdminQuery }}" style="width: 24px; height: 24px; flex-shrink: 0; border: 0; padding: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 18 }}" color="#4A4A4A" hint-size="18px,18px"></x-import></button>
+          </sc-if>
+        </label>
+        <button type="button" onClick="{{ openClaim }}" style="flex-shrink: 0; white-space: nowrap; height: 48px; border-radius: 4px; background: #FFFFFF; border: 1px solid #006DCC; display: flex; align-items: center; justify-content: center; padding: 0 24px; box-sizing: border-box; font-family: inherit; font-size: 16px; font-weight: 600; line-height: 24px; color: #006DCC; cursor: pointer; transition: all .2s ease;" style-hover="background: #F2FBFC; border-color: #00589E; color: #00589E">Claim admin rights</button>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ chipsLayout }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: row; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 24px;">
+        <sc-for list="{{ chips }}" as="chip" hint-placeholder-count="2">
+          <button type="button" aria-pressed="{{ chip.active }}" onClick="{{ chip.select }}" style="{{ chip.style }}">
+            <span>{{ chip.label }}</span>
+            <span style="min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: {{ chip.countBg }}; color: {{ chip.countColor }}; font-size: 11px; font-weight: 600; line-height: 20px; text-align: center;">{{ chip.count }}</span>
+          </button>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ adminTabSelected }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: row; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px;">
+          <div style="font-size: 16px; font-weight: 600; line-height: 24px; color: #202020;">{{ countLabel }}</div>
+          <sc-if value="{{ buttonModeTabs }}" hint-placeholder-val="{{ false }}">
+            <label style="flex: 1; min-width: 240px; max-width: 420px; height: 48px; border-radius: 4px; background: #FFFFFF; border: 1px solid #E2E2E2; display: flex; flex-direction: row; gap: 12px; padding: 10px 16px; align-items: center; box-sizing: border-box; transition: all .2s ease;" style-hover="background: #F2FBFC; border-color: #48BEE7" style-focus-within="background: #F2FBFC; border-color: #48BEE7">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="search" size="{{ 18 }}" color="#878787" hint-size="18px,18px"></x-import>
+              <input type="text" value="{{ adminQuery }}" onChange="{{ onAdminQuery }}" placeholder="{{ adminSearchPlaceholder }}" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 16px; font-weight: 400; line-height: 24px; color: #202020;">
+          <sc-if value="{{ adminQueryFilled }}" hint-placeholder-val="{{ false }}">
+            <button type="button" aria-label="Clear search" onClick="{{ clearAdminQuery }}" style="width: 24px; height: 24px; flex-shrink: 0; border: 0; padding: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 18 }}" color="#4A4A4A" hint-size="18px,18px"></x-import></button>
+          </sc-if>
+            </label>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isAdminTab }}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div style="overflow-x: {{ tableOverflowX }};">
+        <div role="table" style="{{ tableMinWidth }}display: flex; flex-direction: column;">
+          <div role="row" style="display: grid; grid-template-columns: minmax(220px, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 96px; gap: 16px; align-items: center; padding: 0 0 12px; border-bottom: 1px solid #E2E2E2;">
+            <span style="font-size: 14px; font-weight: 600; line-height: 24px; color: #202020;">Organization</span>
+            <span style="font-size: 14px; font-weight: 600; line-height: 24px; color: #202020;">Assigned rights</span>
+            <span style="display: inline-flex; gap: 6px; align-items: center; font-size: 14px; font-weight: 600; line-height: 24px; color: #202020;">Last visited <span style="font-weight: 500; color: #4A4A4A;">↓</span></span>
+            <span></span>
+          </div>
+          <sc-for list="{{ rows }}" as="row" hint-placeholder-count="3">
+            <div role="row" style="display: grid; grid-template-columns: minmax(220px, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 96px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid #E2E2E2;">
+              <div style="display: flex; flex-direction: row; gap: 16px; align-items: center; min-width: 0;">
+                <sc-if value="{{ row.logo }}" hint-placeholder-val="{{ false }}">
+                  <div role="img" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 4px; background-image: url({{ row.logo }}); background-size: contain; background-position: center; background-repeat: no-repeat;"></div>
+                </sc-if>
+                <sc-if value="{{ row.fallback }}" hint-placeholder-val="{{ true }}">
+                  <div style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; line-height: 20px; color: #202020; background: {{ row.tint }};">{{ row.initials }}</div>
+                </sc-if>
+                <div style="display: flex; flex-direction: column; min-width: 0;">
+                  <span style="font-size: 16px; font-weight: 500; line-height: 24px; color: #202020;">{{ row.name }}</span>
+                  <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #4A4A4A;">{{ row.location }}</span>
+                </div>
+              </div>
+              <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #202020;">{{ row.assigned }}</span>
+              <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #202020;">{{ row.lastVisited }}</span>
+              <a href="CFO-Overview.dc.html" style="justify-self: end; font-size: 14px; font-weight: 500; line-height: 24px; text-decoration: underline;">Manage</a>
+            </div>
+          </sc-for>
+        </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ isRequestsTab }}" hint-placeholder-val="{{ false }}">
+      <div style="overflow-x: {{ tableOverflowX }};">
+      <div role="table" style="{{ tableMinWidth }}display: flex; flex-direction: column;">
+        <div role="row" style="display: grid; grid-template-columns: minmax(220px, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 56px; gap: 16px; align-items: center; padding: 0 0 12px; border-bottom: 1px solid #E2E2E2;">
+          <span style="font-size: 14px; font-weight: 600; line-height: 24px; color: #202020;">Organization</span>
+          <span style="font-size: 14px; font-weight: 600; line-height: 24px; color: #202020;">Status</span>
+          <span style="display: inline-flex; gap: 6px; align-items: center; font-size: 14px; font-weight: 600; line-height: 24px; color: #202020;">Latest submission <span style="font-weight: 500; color: #4A4A4A;">↓</span></span>
+          <span></span>
+        </div>
+
+        <sc-for list="{{ requests }}" as="req" hint-placeholder-count="4">
+          <div role="row" style="display: grid; grid-template-columns: minmax(220px, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 56px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid #E2E2E2;">
+            <div style="display: flex; flex-direction: row; gap: 16px; align-items: center; min-width: 0;">
+              <sc-if value="{{ req.logo }}" hint-placeholder-val="{{ false }}">
+                <div role="img" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 4px; background-image: url({{ req.logo }}); background-size: contain; background-position: center; background-repeat: no-repeat;"></div>
+              </sc-if>
+              <sc-if value="{{ req.fallback }}" hint-placeholder-val="{{ true }}">
+                <div style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; line-height: 20px; color: #202020; background: {{ req.tint }};">{{ req.initials }}</div>
+                </sc-if>
+              <div style="display: flex; flex-direction: column; min-width: 0;">
+                <span style="font-size: 16px; font-weight: 500; line-height: 24px; color: #202020;">{{ req.name }}</span>
+                <sc-if value="{{ req.location }}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #4A4A4A;">{{ req.location }}</span>
+                </sc-if>
+              </div>
+            </div>
+
+            <div>
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ req.statusTone }}" hint-size="auto,22px">{{ req.status }}</x-import>
+            </div>
+
+            <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #202020;">{{ req.latestAction }}</span>
+
+            <button type="button" aria-label="View request details" onClick="{{ req.open }}" style="justify-self: end; width: 32px; height: 32px; border: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="more_horiz" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+            </button>
+          </div>
+        </sc-for>
+      </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 48px 0; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="account_balance" variant="twotone" size="{{ 40 }}" color="#4A4A4A" hint-size="40px,40px"></x-import>
+          <span style="font-size: 16px; font-weight: 600; line-height: 24px; color: #202020;">{{ emptyTitle }}</span>
+          <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #4A4A4A; text-align: center;">{{ emptyMessage }}</span>
+        </div>
+      </sc-if>
+
+    </section>
+  </main>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; right: 24px; bottom: 24px; z-index: 80; width: 400px; max-width: calc(100vw - 48px); box-sizing: border-box; display: flex; flex-direction: row; gap: 12px; align-items: flex-start; padding: 16px; background: #FFFFFF; border: 1px solid #E2E2E2; border-top: 4px solid #36B260; border-radius: 8px; box-shadow: 0px 2px 2px 0px rgba(194,194,194,0.15), 0px 5px 12px 0px rgba(203,203,203,0.05); animation: toastIn .25s ease;">
+      <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" size="{{ 20 }}" color="#36B260" hint-size="20px,20px"></x-import>
+      <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 400; line-height: 20px; color: #202020; text-wrap: pretty;">{{ toast }}</span>
+      <button type="button" aria-label="Dismiss" onClick="{{ clearToast }}" style="width: 24px; height: 24px; flex-shrink: 0; border: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0">
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 16 }}" color="#878787" hint-size="16px,16px"></x-import>
+      </button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ inspect }}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: row; justify-content: flex-end;">
+    <div onClick="{{ closeInspect }}" style="position: absolute; inset: 0; background: rgba(32,32,32,0.32); animation: scrimIn .2s ease;"></div>
+    <aside role="dialog" aria-label="Request admin rights" style="position: relative; width: 100%; max-width: 500px; height: 100%; background: #FFFFFF; box-shadow: var(--shadow-drop); display: flex; flex-direction: column; animation: drawerIn .24s ease; overflow: hidden;">
+      <div style="flex-shrink: 0; height: 56px; box-sizing: border-box; padding: 8px 24px; border-bottom: 1px solid #F0F0F0; display: flex; flex-direction: row; gap: 8px; justify-content: space-between; align-items: center;">
+        <sc-if value="{{ inspect.canBack }}" hint-placeholder-val="{{ true }}">
+          <button type="button" aria-label="Back" onClick="{{ inspect.back }}" style="width: 40px; height: 40px; margin-left: -8px; flex-shrink: 0; border: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" size="{{ 20 }}" color="#202020" hint-size="20px,20px"></x-import>
+          </button>
+        </sc-if>
+        <span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 24px; color: #202020;">{{ inspect.title }}</span>
+        <button type="button" aria-label="Close" onClick="{{ closeInspect }}" style="width: 40px; height: 40px; flex-shrink: 0; border: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 24 }}" color="#202020" hint-size="24px,24px"></x-import>
+        </button>
+      </div>
+      <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; padding: 24px;">
+        <div style="display: flex; flex-direction: row; gap: 16px; align-items: flex-start;">
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; flex-direction: row; gap: 12px; align-items: center;">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+              <span style="font-size: 14px; font-weight: 600; line-height: 20px; color: #202020;">{{ inspect.name }}</span>
+            </div>
+            <sc-if value="{{ inspect.location }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: row; gap: 12px; align-items: center;">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+              <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #202020;">{{ inspect.location }}</span>
+            </div>
+            </sc-if>
+            <div style="display: flex; flex-direction: row; gap: 12px; align-items: center;">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+              <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #202020;">{{ inspect.adminsLabel }}</span>
+            </div>
+          </div>
+          <sc-if value="{{ inspect.logo }}" hint-placeholder-val="{{ false }}">
+            <div role="img" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 4px; background-image: url({{ inspect.logo }}); background-size: contain; background-position: center; background-repeat: no-repeat;"></div>
+          </sc-if>
+          <sc-if value="{{ inspect.fallback }}" hint-placeholder-val="{{ true }}">
+            <div style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; line-height: 24px; color: #202020; background: {{ inspect.tint }};">{{ inspect.initials }}</div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ inspect.notice }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 4px; box-sizing: border-box; padding: 12px 16px; display: flex; flex-direction: row; gap: 12px; align-items: flex-start; background: {{ inspect.noticeBg }}; border: 1px solid {{ inspect.noticeBorder }};">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="{{ inspect.noticeIcon }}" size="{{ 18 }}" color="{{ inspect.noticeColor }}" hint-size="18px,18px"></x-import>
+            <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 400; line-height: 22px; color: #202020; text-wrap: pretty;">{{ inspect.notice }}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ inspect.canRequest }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label style="font-size: 14px; font-weight: 500; line-height: 24px; color: #202020;">Message to admins <span style="color: #878787; font-weight: 400;">(optional)</span></label>
+          <textarea value="{{ inspect.message }}" onChange="{{ inspect.onMessage }}" placeholder="Up to 500 characters" maxLength="{{ 500 }}" rows="3" style="resize: vertical; box-sizing: border-box; width: 100%; border-radius: 4px; border: 1px solid #878787; padding: 12px; font-family: inherit; font-size: 14px; font-weight: 400; line-height: 22px; color: #202020; outline: none;"></textarea>
+          <span style="font-size: 12px; font-weight: 400; line-height: 18px; color: #878787;">Let the admins know who you are and why you need access.</span>
+        </div>
+        </sc-if>
+        <sc-if value="{{ inspect.canRequest }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ inspect.request }}" style="align-self: flex-start; height: 48px; border-radius: 4px; background: #006DCC; border: 0; display: flex; align-items: center; justify-content: center; padding: 0 24px; box-sizing: border-box; font-family: inherit; font-size: 16px; font-weight: 500; line-height: 24px; color: #FFFFFF; cursor: pointer; transition: background .2s ease;" style-hover="background: #00589E">{{ inspect.requestLabel }}</button>
+        </sc-if>
+        <sc-if value="{{ inspect.canRequest }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #202020; text-wrap: pretty;">The following existing admins will be notified and respond to your request.</span>
+          <sc-for list="{{ inspect.admins }}" as="a" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: row; gap: 12px; align-items: center;">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" size="{{ 18 }}" color="#4A4A4A" hint-size="18px,18px"></x-import>
+              <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #202020;">{{ a.email }}</span>
+            </div>
+          </sc-for>
+        </div>
+        </sc-if>
+        <sc-if value="{{ inspect.manageable }}" hint-placeholder-val="{{ false }}">
+          <a href="CFO-Overview.dc.html" style="align-self: flex-start; height: 48px; border-radius: 4px; background: #006DCC; display: flex; align-items: center; justify-content: center; padding: 0 24px; box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 24px; color: #FFFFFF; transition: background .2s ease;" style-hover="background: #00589E; color: #FFFFFF">Manage organization</a>
+        </sc-if>
+      </div>
+    </aside>
+  </div>
+  </sc-if>
+  <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: row; justify-content: flex-end;">
+    <div onClick="{{ closeDrawer }}" style="position: absolute; inset: 0; background: rgba(32,32,32,0.32); animation: scrimIn .2s ease;"></div>
+    <aside role="dialog" aria-label="Request details" style="position: relative; width: 100%; max-width: 500px; height: 100%; background: #FFFFFF; box-shadow: var(--shadow-drop); display: flex; flex-direction: column; animation: drawerIn .24s ease; overflow: hidden;">
+
+      <div style="flex-shrink: 0; border-bottom: 1px solid #E2E2E2; display: flex; flex-direction: row; gap: 16px; padding: 24px; align-items: center;">
+        <span style="flex: 1; font-size: 20px; font-weight: 700; line-height: 24px; color: #202020;">Details</span>
+        <button type="button" aria-label="Close" onClick="{{ closeDrawer }}" style="width: 32px; height: 32px; flex-shrink: 0; border: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+        </button>
+      </div>
+
+      <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; padding: 24px;">
+
+        <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 16px;">
+          <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0;">
+            <div style="display: flex; flex-direction: row; gap: 12px; align-items: center;">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="apartment" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+              <span style="font-size: 14px; font-weight: 600; line-height: 20px; color: #202020;">{{ drawer.name }}</span>
+            </div>
+            <sc-if value="{{ drawer.location }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: row; gap: 12px; align-items: center;">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="location_on" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+                <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #4A4A4A;">{{ drawer.location }}</span>
+              </div>
+            </sc-if>
+            <div style="display: flex; flex-direction: row; gap: 12px; align-items: center;">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="admin_panel_settings" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+              <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #4A4A4A;">{{ drawer.adminsLabel }}</span>
+            </div>
+            <div style="display: flex; flex-direction: row; gap: 12px; align-items: center; min-width: 0;">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="email" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+              <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #202020; overflow: hidden; text-overflow: ellipsis;">{{ drawer.contact }}</span>
+            </div>
+          </div>
+          <sc-if value="{{ drawer.logo }}" hint-placeholder-val="{{ false }}">
+            <div role="img" style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 4px; background-image: url({{ drawer.logo }}); background-size: contain; background-position: center; background-repeat: no-repeat;"></div>
+          </sc-if>
+          <sc-if value="{{ drawer.fallback }}" hint-placeholder-val="{{ true }}">
+            <div style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; line-height: 24px; color: #202020; background: {{ drawer.tint }};">{{ drawer.initials }}</div>
+          </sc-if>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <span style="font-size: 16px; font-weight: 600; line-height: 24px; color: #202020;">Status</span>
+          <div style="display: flex; align-self: flex-start;"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ drawer.statusTone }}" hint-size="auto,22px">{{ drawer.status }}</x-import></div>
+          <span style="font-size: 14px; font-weight: 400; line-height: 24px; color: #4A4A4A; text-wrap: pretty;">{{ drawer.statusNote }}</span>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <sc-for list="{{ drawer.responders }}" as="p" hint-placeholder-count="2">
+              <div style="display: flex; flex-direction: row; gap: 12px; align-items: center;">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="email" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+                <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 400; line-height: 24px; color: #202020; overflow: hidden; text-overflow: ellipsis;">{{ p.email }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <span style="font-size: 16px; font-weight: 600; line-height: 24px; color: #202020;">Request history</span>
+          <div style="display: flex; flex-direction: column;">
+            <sc-for list="{{ drawer.history }}" as="h" hint-placeholder-count="2">
+              <div style="display: grid; grid-template-columns: 24px 1fr; gap: 12px;">
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                  <span style="width: 10px; height: 10px; margin-top: 7px; border-radius: 999px; background: {{ h.dot }};"></span>
+                  <sc-if value="{{ h.line }}" hint-placeholder-val="{{ true }}">
+                    <span style="flex: 1; width: 1px; background: #E2E2E2;"></span>
+                  </sc-if>
+                </div>
+                <div style="min-width: 0; padding-bottom: 16px; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere;">
+                  <span style="font-size: 14px; font-weight: 500; line-height: 24px; color: #202020;">{{ h.label }}</span>
+                  <span style="font-size: 12px; font-weight: 400; line-height: 16px; color: #4A4A4A;">{{ h.date }}</span>
+                  <sc-if value="{{ h.message }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 13px; font-weight: 400; line-height: 20px; color: #202020; font-style: italic; text-wrap: pretty;">"{{ h.message }}"</span>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="flex-shrink: 0; border-top: 1px solid #E2E2E2; background: #FBFBFB; display: flex; flex-direction: row; gap: 8px; padding: 16px 24px; align-items: center; box-sizing: border-box;">
+        <sc-if value="{{ drawer.canRemind }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ drawer.remind }}" style="height: 40px; border-radius: 4px; background: #006DCC; border: 0; display: flex; flex-direction: row; gap: 4px; padding: 12px 24px; justify-content: center; align-items: center; box-sizing: border-box; font-family: inherit; font-size: 14px; font-weight: 500; line-height: 16px; color: #FFFFFF; cursor: pointer; transition: background .2s ease;" style-hover="background: #00589E">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="email" size="{{ 16 }}" color="#FFFFFF" hint-size="16px,16px"></x-import>
+            Send reminder
+          </button>
+          <button type="button" onClick="{{ drawer.cancel }}" style="height: 40px; border-radius: 4px; background: #FFFFFF; border: 1px solid var(--error); display: flex; flex-direction: row; gap: 4px; padding: 12px 24px; justify-content: center; align-items: center; box-sizing: border-box; font-family: inherit; font-size: 14px; font-weight: 500; line-height: 16px; color: var(--error); cursor: pointer; transition: background .2s ease;" style-hover="background: var(--error-light)">Cancel request</button>
+        </sc-if>
+        <sc-if value="{{ drawer.canRemove }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ drawer.reopen }}" style="height: 40px; border-radius: 4px; background: #006DCC; border: 0; display: flex; flex-direction: row; gap: 4px; padding: 12px 24px; justify-content: center; align-items: center; box-sizing: border-box; font-family: inherit; font-size: 14px; font-weight: 500; line-height: 16px; color: #FFFFFF; cursor: pointer; transition: background .2s ease;" style-hover="background: #00589E">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" size="{{ 16 }}" color="#FFFFFF" hint-size="16px,16px"></x-import>
+            Reopen request
+          </button>
+          <button type="button" onClick="{{ drawer.remove }}" style="height: 40px; border-radius: 4px; background: #FFFFFF; border: 1px solid #878787; display: flex; flex-direction: row; gap: 4px; padding: 12px 24px; justify-content: center; align-items: center; box-sizing: border-box; font-family: inherit; font-size: 14px; font-weight: 500; line-height: 16px; color: #202020; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0">Dismiss</button>
+        </sc-if>
+      </div>
+
+    </aside>
+  </div>
+  </sc-if>
+  <sc-if value="{{ claimOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; z-index: 44; display: flex; flex-direction: row; justify-content: flex-end;">
+    <div onClick="{{ closeClaim }}" style="position: absolute; inset: 0; background: rgba(32,32,32,0.32); animation: scrimIn .2s ease;"></div>
+    <aside role="dialog" aria-label="Claim admin rights" style="position: relative; width: 100%; max-width: 500px; height: 100%; background: #FFFFFF; box-shadow: var(--shadow-drop); display: flex; flex-direction: column; animation: drawerIn .24s ease; overflow: hidden;">
+      <div style="flex-shrink: 0; height: 56px; box-sizing: border-box; padding: 8px 24px; border-bottom: 1px solid #F0F0F0; display: flex; flex-direction: row; gap: 8px; justify-content: space-between; align-items: center;">
+        <span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 24px; color: #202020;">Admin rights</span>
+        <button type="button" aria-label="Close" onClick="{{ closeClaim }}" style="width: 40px; height: 40px; flex-shrink: 0; border: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 24 }}" color="#202020" hint-size="24px,24px"></x-import>
+        </button>
+      </div>
+      <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 16px;">
+        <p style="margin: 0; font-size: 14px; font-weight: 400; line-height: 24px; color: #202020; text-wrap: pretty;">Find the institutional organization you work for and request admin rights from its current admins.</p>
+        <label style="width: 100%; height: 48px; border-radius: 4px; background: #FFFFFF; border: 1px solid #878787; display: flex; flex-direction: row; gap: 12px; padding: 10px 16px; align-items: center; box-sizing: border-box; transition: all .2s ease;" style-focus-within="border-color: #202020">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="search" size="{{ 18 }}" color="#878787" hint-size="18px,18px"></x-import>
+          <input type="text" value="{{ claimQuery }}" onChange="{{ onClaimQuery }}" onKeyDown="{{ onClaimKeyDown }}" placeholder="Search organizations by name or location" autoFocus="{{ true }}" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 16px; font-weight: 400; line-height: 24px; color: #202020;">
+          <sc-if value="{{ claimQueryFilled }}" hint-placeholder-val="{{ false }}">
+            <button type="button" aria-label="Clear search" onClick="{{ clearClaimQuery }}" style="width: 24px; height: 24px; flex-shrink: 0; border: 0; padding: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 18 }}" color="#4A4A4A" hint-size="18px,18px"></x-import></button>
+          </sc-if>
+        </label>
+        <sc-if value="{{ claimHint }}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 12px; font-weight: 400; line-height: 18px; color: #878787;">{{ claimHint }}</span>
+        </sc-if>
+      </div>
+      <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 0 24px 24px; box-sizing: border-box;">
+        <sc-for list="{{ claimResults }}" as="s" hint-placeholder-count="5">
+          <div onClick="{{ s.inspect }}" style="display: flex; flex-direction: row; gap: 12px; padding: 14px 0; border-bottom: 1px solid #F0F0F0; align-items: center; cursor: pointer;">
+            <sc-if value="{{ s.logo }}" hint-placeholder-val="{{ false }}">
+              <div role="img" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 4px; background-image: url({{ s.logo }}); background-size: contain; background-position: center; background-repeat: no-repeat;"></div>
+            </sc-if>
+            <sc-if value="{{ s.fallback }}" hint-placeholder-val="{{ true }}">
+              <div style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; line-height: 16px; color: #202020; background: {{ s.tint }};">{{ s.initials }}</div>
+            </sc-if>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+              <span style="font-size: 14px; font-weight: 500; line-height: 20px; color: #202020; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ s.name }}</span>
+              <span style="font-size: 12px; font-weight: 400; line-height: 16px; color: #4A4A4A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ s.location }}</span>
+            </div>
+            <sc-if value="{{ s.claimable }}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{ s.inspect }}" style="flex-shrink: 0; white-space: nowrap; height: 32px; border-radius: 4px; background: #FFFFFF; border: 1px solid #BABABA; display: flex; align-items: center; justify-content: center; padding: 8px 12px; box-sizing: border-box; font-family: inherit; font-size: 12px; font-weight: 500; line-height: 16px; color: #006DCC; cursor: pointer; transition: background .2s ease;" style-hover="background: #F2FBFC">Claim rights</button>
+            </sc-if>
+            <sc-if value="{{ s.stateLabel }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ s.stateTone }}" hint-size="auto,22px">{{ s.stateLabel }}</x-import>
+            </sc-if>
+          </div>
+        </sc-for>
+        <sc-if value="{{ claimLoading }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ claimSkeletons }}" as="k" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: row; gap: 12px; padding: 14px 0; border-bottom: 1px solid #F0F0F0; align-items: center; animation: dcShimmer 1.4s ease-in-out infinite;">
+              <div style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 4px; background: #F0F0F0;"></div>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;">
+                <div style="width: 60%; height: 12px; border-radius: 4px; background: #F0F0F0;"></div>
+                <div style="width: 35%; height: 10px; border-radius: 4px; background: #F5F5F5;"></div>
+              </div>
+              <div style="width: 84px; height: 28px; flex-shrink: 0; border-radius: 4px; background: #F0F0F0;"></div>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{ claimNoResults }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 16px 0; font-size: 14px; font-weight: 400; line-height: 24px; color: #4A4A4A; text-wrap: pretty;">No supported organization matches that name. <a href="#">Request to add one</a></div>
+        </sc-if>
+      </div>
+    </aside>
+  </div>
+  </sc-if>
+  <sc-if value="{{ searchDrawerOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; z-index: 46; display: flex; flex-direction: row; justify-content: flex-end;">
+    <div onClick="{{ closeSearchDrawer }}" style="position: absolute; inset: 0; background: rgba(32,32,32,0.32); animation: scrimIn .2s ease;"></div>
+    <aside role="dialog" aria-label="Search results" style="position: relative; width: 100%; max-width: 500px; height: 100%; background: #FFFFFF; box-shadow: var(--shadow-drop); display: flex; flex-direction: column; animation: drawerIn .24s ease; overflow: hidden;">
+      <div style="flex-shrink: 0; border-bottom: 1px solid #E2E2E2; display: flex; flex-direction: row; gap: 16px; padding: 24px; align-items: center;">
+        <span style="flex: 1; font-size: 20px; font-weight: 700; line-height: 24px; color: #202020;">Search results</span>
+        <button type="button" aria-label="Close" onClick="{{ closeSearchDrawer }}" style="width: 32px; height: 32px; flex-shrink: 0; border: 0; border-radius: 4px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease;" style-hover="background: #F0F0F0">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 20 }}" color="#4A4A4A" hint-size="20px,20px"></x-import>
+        </button>
+      </div>
+      <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 8px 24px; box-sizing: border-box;">
+        <sc-for list="{{ searchResults }}" as="s" hint-placeholder-count="6">
+          <div onClick="{{ s.inspect }}" style="display: flex; flex-direction: row; gap: 12px; padding: 16px 0; border-bottom: 1px solid #F0F0F0; align-items: center; cursor: pointer;">
+            <sc-if value="{{ s.logo }}" hint-placeholder-val="{{ false }}">
+              <div role="img" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 4px; background-image: url({{ s.logo }}); background-size: contain; background-position: center; background-repeat: no-repeat;"></div>
+            </sc-if>
+            <sc-if value="{{ s.fallback }}" hint-placeholder-val="{{ true }}">
+              <div style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; line-height: 16px; color: #202020; background: {{ s.tint }};">{{ s.initials }}</div>
+            </sc-if>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+              <span style="font-size: 14px; font-weight: 500; line-height: 20px; color: #202020; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ s.name }}</span>
+              <span style="font-size: 12px; font-weight: 400; line-height: 16px; color: #4A4A4A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ s.location }}</span>
+            </div>
+            <sc-if value="{{ s.claimable }}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{ s.inspect }}" style="flex-shrink: 0; white-space: nowrap; height: 32px; border-radius: 4px; background: #FFFFFF; border: 1px solid #BABABA; display: flex; align-items: center; justify-content: center; padding: 8px 12px; box-sizing: border-box; font-family: inherit; font-size: 12px; font-weight: 500; line-height: 16px; color: #006DCC; cursor: pointer; transition: background .2s ease;" style-hover="background: #F2FBFC">Claim rights</button>
+            </sc-if>
+            <sc-if value="{{ s.stateLabel }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ s.stateTone }}" hint-size="auto,22px">{{ s.stateLabel }}</x-import>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </aside>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showEmptyAdminRights&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Admin rights tab&quot;},&quot;rightsSwitch&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Tabs&quot;,&quot;Chips&quot;],&quot;default&quot;:&quot;Chips&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Layout&quot;},&quot;claimRights&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Search&quot;,&quot;Button&quot;],&quot;default&quot;:&quot;Button&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Layout&quot;}}">
+const CLOCK = "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z";
+const ERROR_ICON = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z";
+const INFO_ICON = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z";
+const WARN_ICON = "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z";
+
+const STATE_LABELS = { "You are an admin": "Admin rights", "Request pending": "Pending response", "Request rejected": "Rejected" };
+const STATE_TONES = { "You are an admin": "neutral", "Request pending": "info", "Request rejected": "error" };
+
+function orgDomain(name) {
+  return name.toLowerCase().replace(/[^a-z]+/g, "").slice(0, 12) + ".edu";
+}
+function maskEmail(email) {
+  const [local, domain] = String(email).split("@");
+  if (!domain) return email;
+  return local.slice(0, 3) + "*****@" + domain;
+}
+function maskedAdmins(org) {
+  const domain = orgDomain(org.name);
+  const n = org.adminCount || 3;
+  const out = [];
+  for (let i = 1; i <= n; i++) out.push({ email: "adm" + i + "*****@" + domain });
+  return out;
+}
+
+class Component extends DCLogic {
+  state = {
+    tab: "Admin rights",
+    query: "",
+    inspectName: null,
+    requestMsg: "",
+    openId: null,
+    toast: "",
+    suggestOpen: false,
+    searchDrawerOpen: false,
+    claimOpen: false,
+    claimQuery: "",
+    claimShowAll: false,
+    adminQuery: "",
+    accountOpen: false,
+    requests: [
+      {
+        id: "r1", initials: "CL", tint: "#FFBD26", name: "Cape Lansing Campus", location: "Cape Town, South Africa",
+        status: "Pending response", latestAction: "04/19/2026, 13:27", contact: "library@capelansing.ac.za",
+        responders: [
+          { initials: "TM", name: "Thandi Mokoena", email: "t.mokoena@capelansing.ac.za", role: "Owner" },
+          { initials: "PV", name: "Pieter van Wyk", email: "p.vanwyk@capelansing.ac.za", role: "Admin" }
+        ],
+        history: [
+          { label: "Request submitted", date: "04/19/2026, 13:27" },
+          { label: "Request submitted", date: "04/11/2026, 09:04" }
+        ]
+      },
+      {
+        id: "r2", logo: "assets/logos/org-square-institution-3.png", name: "Canadian Northgate University", location: "",
+        status: "Rejected", latestAction: "04/19/2026, 13:27", contact: "admin@northgate.ca",
+        responders: [
+          { initials: "AN", name: "Organization owner", email: "admin@northgate.ca", role: "Owner" }
+        ],
+        history: [
+          { label: "Request rejected", date: "04/19/2026, 13:27" },
+          { label: "Request submitted", date: "04/12/2026, 10:41" }
+        ]
+      }
+    ]
+  };
+
+  supported() {
+    return [
+      { logo: "assets/logos/org-square-institution-1.png", name: "Saint Clements University", location: "Cambridge, United Kingdom", state: "You are an admin" },
+      { logo: "assets/logos/org-square-institution-2.png", name: "Veldhoven Research Institution", location: "Veldhoven, Netherlands", state: "You are an admin" },
+      { initials: "CL", tint: "#FFBD26", name: "Cape Lansing Campus", location: "Cape Town, South Africa", state: "Request pending" },
+      { logo: "assets/logos/org-square-institution-3.png", name: "Canadian Northgate University", location: "", state: "Request rejected" },
+      { initials: "WM", tint: "#F474AE", name: "Westmoor Institute of Technology", location: "Leeds, United Kingdom" },
+      { initials: "GP", tint: "#36B260", name: "Gateway Polytechnic", location: "Auckland, New Zealand" },
+      { logo: "assets/logos/org-square-institution-5.png", name: "Marlowe College", location: "Oxford, United Kingdom", state: "You are an admin" },
+      { initials: "AR", tint: "#2781A1", name: "Aurora Research Hospital", location: "Toronto, Canada" },
+      { initials: "LB", tint: "#FE8F1F", name: "Lindenbrook Public Library", location: "", state: "You are an admin" },
+      { initials: "MU", tint: "#8DD439", name: "Marchetti University", location: "Bologna, Italy" },
+      { initials: "HB", tint: "#F35143", name: "Harborview Business School", location: "" },
+      { initials: "SP", tint: "#FFBD26", name: "Silvermoor Polytechnic", location: "Adelaide, Australia" },
+      { initials: "QC", tint: "#48BEE7", name: "Quarrington College", location: "Bristol, United Kingdom" },
+      { initials: "EI", tint: "#F474AE", name: "Eastmere Institute", location: "Lisbon, Portugal" },
+      { initials: "BR", tint: "#2781A1", name: "Brightwell Research Center", location: "Austin, United States" }
+    ];
+  }
+
+  fetchClaim(active) {
+    clearTimeout(this._claimTimer);
+    if (!active) { this.setState({ claimLoading: false }); return; }
+    this.setState({ claimLoading: true });
+    this._claimTimer = setTimeout(() => this.setState({ claimLoading: false }), 650);
+  }
+
+  claim(org, message) {
+    this.setState(s => {
+      const existing = s.requests.find(r => r.name === org.name);
+      const entry = {
+        id: existing ? existing.id : "n" + Date.now(),
+        initials: org.initials || org.name.slice(0, 2).toUpperCase(),
+        tint: org.tint || "#48BEE7",
+        logo: org.logo,
+        name: org.name,
+        location: org.location,
+        status: "Pending response",
+        latestAction: "08/24/2026, 09:14",
+        contact: "admin@" + org.name.toLowerCase().replace(/[^a-z]+/g, "") + ".edu",
+        responders: [{ initials: "AD", name: "Organization owner", email: "owner@" + org.name.toLowerCase().replace(/[^a-z]+/g, "") + ".edu", role: "Owner" }],
+        message: message || null,
+        history: [{ label: "Request submitted", date: "08/24/2026, 09:14", message: message || null }].concat(existing ? existing.history : [])
+      };
+      return {
+        suggestOpen: false,
+        searchDrawerOpen: false,
+        claimOpen: false,
+        claimQuery: "",
+        claimShowAll: false,
+        query: "",
+        requestMsg: "",
+        tab: "Requests",
+        toast: "Admin rights requested for " + org.name + ".",
+        requests: existing ? s.requests.map(r => r.id === existing.id ? entry : r) : [entry].concat(s.requests)
+      };
+    });
+  }
+
+  adminRows() {
+    return [
+      { logo: "assets/logos/org-square-institution-1.png", name: "Saint Clements University", location: "Cambridge, United Kingdom", assigned: "04/19/2026", lastVisited: "04/19/2026" },
+      { logo: "assets/logos/org-square-institution-2.png", name: "Veldhoven Research Institution", location: "Veldhoven, Netherlands", assigned: "04/19/2026", lastVisited: "04/19/2026" },
+      { logo: "assets/logos/org-square-institution-5.png", name: "Marlowe College", location: "Oxford, United Kingdom", assigned: "04/19/2026", lastVisited: "04/19/2026" },
+      { initials: "LB", tint: "#FE8F1F", name: "Lindenbrook Public Library", location: "", assigned: "04/19/2026", lastVisited: "04/19/2026" }
+    ];
+  }
+
+  act(id, kind) {
+    this.setState(s => {
+      if (kind === "remind") {
+        return {
+          openId: id,
+          toast: "Reminder sent to the organization admins.",
+          requests: s.requests.map(r => r.id === id ? {
+            ...r,
+            latestAction: "08/24/2026, 09:02",
+            history: [{ label: "Request submitted", date: "08/24/2026, 09:02" }].concat(r.history)
+          } : r)
+        };
+      }
+      if (kind === "reopen") {
+        return {
+          openId: id,
+          toast: "Request reopened and resubmitted to the organization admins.",
+          requests: s.requests.map(r => r.id === id ? {
+            ...r,
+            status: "Pending response",
+            latestAction: "08/24/2026, 09:14",
+            history: [{ label: "Request submitted", date: "08/24/2026, 09:14" }].concat(r.history)
+          } : r)
+        };
+      }
+      return {
+        openId: null,
+        toast: kind === "cancel" ? "Request cancelled." : "Request dismissed from your list.",
+        requests: s.requests.filter(r => r.id !== id)
+      };
+    });
+  }
+
+  decorate(r) {
+    const rejected = r.status === "Rejected";
+    return {
+      ...r,
+      logo: r.logo || null,
+      fallback: !r.logo,
+      statusBg: rejected ? "var(--error-light)" : "#D2EFF7",
+      statusIcon: rejected ? ERROR_ICON : CLOCK,
+      statusIconColor: rejected ? "var(--error)" : "#006DCC",
+      statusTone: rejected ? "error" : "info",
+      rejected
+    };
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    if (this.state.toast && this.state.toast !== prevState.toast) {
+      const shown = this.state.toast;
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => {
+        if (this.state.toast === shown) this.setState({ toast: "" });
+      }, 7000);
+    }
+  }
+
+  componentDidMount() {
+    this.onResize = () => this.setState({ vw: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+    this.onResize();
+  }
+
+  componentWillUnmount() { clearTimeout(this._toastTimer); if (this.onResize) window.removeEventListener('resize', this.onResize); }
+
+  renderVals() {
+    const isMobile = (this.state.vw || window.innerWidth) < 768
+    const q = this.state.query.trim().toLowerCase();
+
+    const buttonMode = (this.props.claimRights || "Search") === "Button";
+    const aq = this.state.adminQuery.trim().toLowerCase();
+    const rows = this.adminRows()
+      .filter(r => !buttonMode || !aq || r.name.toLowerCase().includes(aq) || (r.location || "").toLowerCase().includes(aq))
+      .map(r => ({ ...r, logo: r.logo || null, fallback: !r.logo }));
+
+    const requests = this.state.requests.map(r => ({
+      ...this.decorate(r),
+      open: () => this.setState({ openId: r.id, toast: "" })
+    }));
+
+    const raw = this.state.requests.find(r => r.id === this.state.openId);
+    let drawer = null;
+    if (raw) {
+      const d = this.decorate(raw);
+      const n = raw.responders.length;
+      drawer = {
+        ...d,
+        contact: maskEmail(d.contact),
+        adminsLabel: n + (n === 1 ? " admin" : " admins"),
+        statusNote: d.rejected ? "This organization declined your claim. You can reopen it or dismiss it from your list." : "Awaiting a decision from the admins below.",
+        respondersLabel: d.rejected ? "Reviewed by" : "Waiting on a response from",
+        history: raw.history.map((h, i) => ({
+          ...h,
+          dot: i === 0 ? (d.rejected ? "var(--error)" : "#006DCC") : "#BABABA",
+          line: i < raw.history.length - 1
+        })),
+        responders: raw.responders.map(p => ({ ...p, email: maskEmail(p.email) })),
+        canRemind: !d.rejected,
+        canRemove: d.rejected,
+        remind: () => this.setState({ openId: null, inspectName: raw.name, requestMsg: "", toast: "" }),
+        cancel: () => this.act(raw.id, "cancel"),
+        reopen: () => this.setState({ openId: null, inspectName: raw.name, requestMsg: "", toast: "" }),
+        remove: () => this.act(raw.id, "remove")
+      };
+    }
+
+    const isAdminTab = this.state.tab === "Admin rights";
+    const forceAdminEmpty = !!this.props.showEmptyAdminRights;
+    const visible = isAdminTab ? (forceAdminEmpty ? [] : rows) : requests;
+
+    const chipsLayout = (this.props.rightsSwitch || "Tabs") === "Chips";
+    const chips = [
+      { label: "My admin rights", key: "Admin rights", count: forceAdminEmpty ? 0 : rows.length, urgent: false },
+      { label: "My requests", key: "Requests", count: this.state.requests.length, urgent: this.state.requests.length > 0 }
+    ].map(t => {
+      const active = t.key === this.state.tab;
+      return {
+        label: t.label,
+        count: String(t.count),
+        active,
+        select: () => this.setState({ tab: t.key, openId: null, toast: "" }),
+        style: {
+          flexShrink: 0, height: 36, padding: '0 14px', display: 'inline-flex', gap: 8, alignItems: 'center',
+          justifyContent: 'center', borderRadius: 18,
+          border: '1px solid ' + (active ? '#006DCC' : '#E2E2E2'),
+          background: active ? '#F2FBFC' : '#FFFFFF',
+          color: active ? '#006DCC' : '#202020',
+          fontFamily: 'Montserrat, sans-serif', fontSize: 14, fontWeight: 500, lineHeight: '20px',
+          cursor: 'pointer', transition: 'all .2s ease'
+        },
+        countBg: t.urgent && !active ? '#F0932B' : active ? '#FFFFFF' : '#F0F0F0',
+        countColor: t.urgent && !active ? '#FFFFFF' : active ? '#006DCC' : '#4A4A4A'
+      };
+    });
+
+    const tabs = [
+      { label: "My admin rights", key: "Admin rights", count: forceAdminEmpty ? 0 : rows.length, urgent: false },
+      { label: "My requests", key: "Requests", count: this.state.requests.length, urgent: this.state.requests.length > 0 }
+    ].map(t => {
+      const active = t.key === this.state.tab;
+      return {
+        label: t.label,
+        count: String(t.count),
+        active,
+        select: () => this.setState({ tab: t.key, openId: null, toast: "" }),
+        style: {
+          flexShrink: 0, background: 'transparent', border: 0,
+          borderBottom: '2px solid ' + (active ? '#006DCC' : 'transparent'),
+          marginBottom: -1, padding: '8px 16px 12px', display: 'inline-flex', gap: 8, alignItems: 'center',
+          fontFamily: 'Montserrat, sans-serif', fontSize: 14, fontWeight: 500, lineHeight: '20px',
+          color: active ? '#006DCC' : '#202020',
+          cursor: 'pointer', transition: 'all .2s ease'
+        },
+        countBg: t.urgent && !active ? '#F0932B' : active ? '#F2FBFC' : '#F0F0F0',
+        countColor: t.urgent && !active ? '#FFFFFF' : active ? '#006DCC' : '#4A4A4A'
+      };
+    });
+
+    const decorateSupported = o => ({
+      ...o,
+      logo: o.logo || null,
+      fallback: !o.logo,
+      stateLabel: o.state ? STATE_LABELS[o.state] : null,
+      stateTone: o.state ? STATE_TONES[o.state] : "neutral",
+      claimable: !o.state,
+      inspect: () => this.setState(s => ({
+        inspectName: o.name,
+        inspectFrom: s.claimOpen ? "claim" : s.searchDrawerOpen ? "searchDrawer" : s.suggestOpen ? "suggest" : null,
+        suggestOpen: false, searchDrawerOpen: false, claimOpen: false, toast: "", requestMsg: ""
+      }))
+    });
+
+    const cq = this.state.claimQuery.trim().toLowerCase();
+    const claimList = cq
+      ? this.supported().filter(o => o.name.toLowerCase().includes(cq) || o.location.toLowerCase().includes(cq))
+      : (this.state.claimShowAll ? this.supported() : []);
+    const claimLoading = !!this.state.claimLoading;
+    const claimResults = claimLoading ? [] : claimList.map(decorateSupported);
+
+    const suggestions = this.supported()
+      .filter(o => !q || o.name.toLowerCase().includes(q) || o.location.toLowerCase().includes(q))
+      .map(decorateSupported);
+
+    const searchResults = this.supported()
+      .filter(o => !q || o.name.toLowerCase().includes(q) || o.location.toLowerCase().includes(q))
+      .map(decorateSupported);
+
+    const io = this.supported().find(o => o.name === this.state.inspectName);
+    let inspect = null;
+    if (io) {
+      const isAdmin = io.state === "You are an admin";
+      const pending = io.state === "Request pending";
+      const rejected = io.state === "Request rejected";
+      inspect = {
+        name: io.name,
+        location: io.location,
+        logo: io.logo || null,
+        fallback: !io.logo,
+        tint: io.tint || "#48BEE7",
+        initials: io.initials || io.name.slice(0, 2).toUpperCase(),
+        adminsLabel: (io.adminCount || 3) + " Admins",
+        admins: maskedAdmins(io),
+        notice: isAdmin
+          ? "You already have admin rights for this organization."
+          : pending
+            ? "Your admin request for this organization is pending. You can send a reminder if the admins take a while to respond."
+            : rejected
+              ? "Your admin request for this organization was rejected. You can reopen the case and submit a new request."
+              : null,
+        noticeBg: rejected ? "#FFF4E5" : "#F2FBFC",
+        noticeBorder: rejected ? "#FDDDBB" : "#D2EFF7",
+        noticeIcon: rejected ? WARN_ICON : INFO_ICON,
+        noticeColor: rejected ? "#FE8F1F" : "#009BD1",
+        canRequest: !isAdmin,
+        manageable: isAdmin,
+        message: this.state.requestMsg,
+        onMessage: (e) => this.setState({ requestMsg: e.target.value }),
+        title: "Admin rights",
+        canBack: !!this.state.inspectFrom,
+        back: () => this.setState(s => ({
+          inspectName: null,
+          requestMsg: "",
+          inspectFrom: null,
+          claimOpen: s.inspectFrom === "claim",
+          searchDrawerOpen: s.inspectFrom === "searchDrawer",
+          suggestOpen: s.inspectFrom === "suggest"
+        })),
+        requestLabel: "Submit request",
+        request: () => { const msg = this.state.requestMsg; this.setState({ inspectName: null }); this.claim(io, msg); }
+      };
+    }
+
+    return {
+      accountOpen: this.state.accountOpen,
+      toggleAccount: () => this.setState(s => ({ accountOpen: !s.accountOpen, suggestOpen: false })),
+      closeAccount: () => this.setState({ accountOpen: false }),
+      suggestOpen: this.state.suggestOpen,
+      closeSuggest: () => this.setState({ suggestOpen: false, query: "" }),
+      queryFilled: !!this.state.query,
+      suggestions,
+      noSuggestions: suggestions.length === 0,
+      suggestLabel: "Type to search or hit enter",
+      searchDrawerOpen: this.state.searchDrawerOpen,
+      searchResults,
+      closeSearchDrawer: () => this.setState({ searchDrawerOpen: false }),
+      tabs,
+      chips,
+      tabsLayout: !chipsLayout,
+      chipsLayout,
+      searchModeTabs: !chipsLayout && !buttonMode,
+      searchModeChips: chipsLayout && !buttonMode,
+      buttonModeTabs: !chipsLayout && buttonMode,
+      buttonModeChips: chipsLayout && buttonMode,
+      adminQuery: this.state.adminQuery,
+      adminQueryFilled: !!this.state.adminQuery,
+      clearAdminQuery: () => this.setState({ adminQuery: "" }),
+      adminSearchPlaceholder: "Search managed organizations",
+      onAdminQuery: e => { const v = e.target.value; this.setState({ adminQuery: v, tab: "Admin rights" }); },
+      claimOpen: this.state.claimOpen,
+      claimQuery: this.state.claimQuery,
+      claimQueryFilled: !!this.state.claimQuery,
+      clearClaimQuery: () => { clearTimeout(this._claimTimer); this.setState({ claimQuery: "", claimLoading: false }); },
+      claimResults,
+      claimNoResults: !claimLoading && !!cq && claimResults.length === 0,
+      claimHint: cq || this.state.claimShowAll || claimLoading ? null : "Start typing, or press Enter to browse all supported organizations.",
+      openClaim: () => { clearTimeout(this._claimTimer); this.setState({ claimOpen: true, claimQuery: "", claimShowAll: false, claimLoading: false, toast: "" }); },
+      closeClaim: () => { clearTimeout(this._claimTimer); this.setState({ claimOpen: false, claimLoading: false }); },
+      claimLoading: this.state.claimLoading,
+      claimSkeletons: [1, 2, 3, 4],
+      onClaimQuery: e => { const v = e.target.value; this.setState({ claimQuery: v }); this.fetchClaim(!!v.trim()); },
+      onClaimKeyDown: e => {
+        if (e.key === "Enter" && !this.state.claimQuery.trim()) { this.setState({ claimShowAll: true }); this.fetchClaim(true); }
+      },
+      adminTabSelected: isAdminTab,
+      isAdminTab: isAdminTab && !forceAdminEmpty && rows.length > 0,
+      isRequestsTab: !isAdminTab,
+      rows: forceAdminEmpty ? [] : rows,
+      requests,
+      drawer,
+      inspect,
+      closeInspect: () => this.setState({ inspectName: null }),
+      closeDrawer: () => this.setState({ openId: null }),
+      isEmpty: visible.length === 0,
+      emptyTitle: isAdminTab ? (buttonMode && aq ? "No matching organizations" : "No admin permissions") : "No requests yet",
+      emptyMessage: isAdminTab
+        ? (buttonMode && aq
+            ? "No organization in your admin rights matches that search."
+            : buttonMode
+              ? "Use \u201cClaim admin rights\u201d to find your institution and request access."
+              : "Search above to find your institution and claim admin rights.")
+        : (buttonMode ? "Use \u201cClaim admin rights\u201d to find your institution and request access." : "Search above to find your institution and request admin rights."),
+      countLabel: visible.length + (visible.length === 1 ? " Organization" : " Organizations"),
+      headerOrg: { logo: "assets/logos/connect-icon-default.svg", name: "CONNECT for Organizations" },
+      contentPadding: isMobile ? 16 : 24,
+      tableOverflowX: isMobile ? 'auto' : 'visible',
+      tableMinWidth: isMobile ? 'min-width:600px;' : '',
+      headerUser: (window.CFO && window.CFO.user) || {},
+      headerMenu: [
+        { id: "profile", icon: "badge", label: "My profile", href: "Profile Dashboard.dc.html" },
+        { id: "d1", divider: true },
+        { id: "logout", icon: "logout", label: "Sign out", href: "Login.dc.html" }
+      ],
+      toast: this.state.toast,
+      clearToast: () => this.setState({ toast: "" }),
+      query: this.state.query,
+      onQuery: e => { const v = e.target.value; this.setState({ query: v, suggestOpen: v.trim().length > 0 }); },
+      onQueryKeyDown: e => { if (e.key === "Enter") this.setState({ suggestOpen: false, searchDrawerOpen: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
