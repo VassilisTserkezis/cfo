@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFO-Subscriptions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+<script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+<script src="./cfo-config.js"></script>
+<style>
+  body { margin: 0; background: #FBFBFB; }
+  a { color: #006DCC; }
+  a:hover { color: #00589E; }
+  @keyframes overlayIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes sidebarIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }
+  @keyframes drawerIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  [data-ra-row="on"] { transition: background .2s ease; }
+  [data-ra-row="on"]:hover { background: #FBFBFB !important; }
+  [data-ra-label] { opacity: 0; transition: opacity .2s ease; }
+  [data-ra-row="on"]:hover [data-ra-label], [data-ra-row="on"]:focus-within [data-ra-label] { opacity: 1; }
+  [data-ra-row="on"]:hover [data-ra-btn], [data-ra-row="on"]:focus-within [data-ra-btn] { color: #006DCC; }
+  [data-ra-btn]:focus-visible { outline: 2px solid #005FCC; outline-offset: 1px; }
+</style>
+</helmet>
+<div style="height:100vh;overflow:hidden;background:#FBFBFB;font-family:Montserrat,sans-serif;display:flex;flex-direction:column;gap:1px;align-items:stretch">
+  <x-import component-from-global-scope="CFOHeader" from="./CFOHeader.jsx" org="{{ org }}" user="{{ user }}" on-sidebar-click="{{ toggleSidebar }}" hint-size="100%,64px"></x-import>
+  <div style="display:flex;flex-direction:row;align-items:stretch;flex:1 1 auto;min-height:0">
+    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+      <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="subs" sections="{{ navSections }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+    </sc-if>
+    <sc-if value="{{ showSidebarOverlay }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;inset:0;z-index:70;display:flex;flex-direction:row;align-items:stretch">
+        <div onClick="{{ closeSidebar }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+        <div style="position:relative;height:100%;animation:sidebarIn .2s ease">
+          <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="subs" sections="{{ navSections }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+        </div>
+      </div>
+    </sc-if>
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;overflow-y:auto">
+      <div style="width:100%;max-width:1600px;box-sizing:border-box;padding:{{ contentPadding }}px;display:flex;flex-direction:column;gap:24px">
+
+        <div style="display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:wrap">
+          <a href="CFO-Overview.dc.html" style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Home</a>
+          <span style="font-size:14px;font-weight:400;line-height:16px;color:#878787">/</span>
+          <span style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Access Entitlements</span>
+        </div>
+
+        <div style="max-width:720px;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:24px;font-weight:600;line-height:32px;color:#202020">Access Entitlements</span>
+          <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">The content your campus can access, from platform subscriptions to individual articles, and when each entitlement ends.</span>
+        </div>
+
+        <sc-if value="{{ showToast }}" hint-placeholder-val="{{ false }}">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Notification" severity="success" actions="{{ toastActions }}" hint-size="100%,56px">{{ toastText }}</x-import>
+        </sc-if>
+
+        <div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);padding:{{ cardPad }};display:flex;flex-direction:column;gap:20px">
+
+          <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:0 24px;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 20px;align-items:flex-end;border-bottom:1px solid #E2E2E2">
+              <div style="flex:1 1 auto;display:flex;flex-direction:row;gap:24px;align-items:flex-end">
+                <button type="button" onClick="{{ showSubsTab }}" style="{{ tabSubs }}">
+                  <span>Entitlements</span>
+                  <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:{{ subsPillBg }};color:{{ subsPillFg }};font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ subsCount }}</span>
+                </button>
+                <button type="button" onClick="{{ showReqTab }}" style="{{ tabReq }}">
+                  <span>Requests</span>
+                  <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:{{ reqPillBg }};color:{{ reqPillFg }};font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ reqCount }}</span>
+                </button>
+              </div>
+              <div style="flex-shrink:0;margin-left:auto;padding:16px 0 12px"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" on-click="{{ openNew }}" hint-size="190px,48px">New request</x-import></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ onSubsTab }}" hint-placeholder-val="{{ true }}">
+
+          <sc-if value="{{ hasEntitlements }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:0 24px;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap">
+              <div style="position:relative;flex:1 1 320px;min-width:0;max-width:560px"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.SearchInput" type="text" placeholder="Search by title, platform or publisher" value="{{ query }}" onChange="{{ onQuery }}" hint-size="100%,44px"></x-import><sc-if value="{{ hasQuery }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Clear search" onClick="{{ clearQuery }}" style="position:absolute;top:50%;right:10px;transform:translateY(-50%);width:24px;height:24px;border:0;padding:0;border-radius:4px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 18 }}" color="#4A4A4A" hint-size="18px,18px"></x-import></button></sc-if></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <span style="font-family:Montserrat,sans-serif;font-size:12px;font-weight:600;line-height:16px;letter-spacing:.4px;text-transform:uppercase;color:#4A4A4A">Quick filters</span>
+              <div style="display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap">
+                
+                <sc-for list="{{ quickTags }}" as="tag" hint-placeholder-count="3">
+                  <button type="button" onClick="{{ tag.onClick }}" aria-pressed="{{ tag.active }}" style="{{ tag.style }}">
+                    <span>{{ tag.label }}</span>
+                    <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:{{ tag.countBg }};color:{{ tag.countColor }};font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ tag.count }}</span>
+                  </button>
+                </sc-for>
+                <div style="position:relative;flex-shrink:0">
+                  <button type="button" onClick="{{ toggleKindMenu }}" aria-expanded="{{ kindMenuOpen }}" style="{{ kindChipStyle }}">
+                    <span>{{ kindChipLabel }}</span>
+                    <span style="{{ kindChevron }}"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="expand_more" paths="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" size="18" custom-color="currentColor" hint-size="18px,18px"></x-import></span>
+                  </button>
+                  <sc-if value="{{ kindMenuOpen }}" hint-placeholder-val="{{ false }}">
+                    <div onClick="{{ closeKindMenu }}" style="position:fixed;inset:0;z-index:30"></div>
+                    <div role="listbox" style="position:absolute;top:42px;left:0;z-index:40;box-sizing:border-box;width:220px;padding:8px;border:1px solid #E2E2E2;border-radius:8px;background:#FFFFFF;box-shadow:0 4px 16px rgba(32,32,32,.12);display:flex;flex-direction:column;gap:2px;animation:panelIn .2s ease">
+                      <sc-for list="{{ kindOpts }}" as="k" hint-placeholder-count="3">
+                        <button type="button" role="option" aria-selected="{{ k.active }}" onClick="{{ k.onClick }}" style="display:flex;flex-direction:row;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:none;border-radius:4px;background:{{ k.bg }};font-family:Montserrat,sans-serif;font-size:14px;font-weight:{{ k.weight }};line-height:20px;color:#202020;cursor:pointer;text-align:left;transition:background .2s ease" style-hover="background:#F0F0F0"><span>{{ k.label }}</span><span style="color:#006DCC;font-weight:600">{{ k.mark }}</span></button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div><div style="position:relative;flex-shrink:0">
+                  <button type="button" onClick="{{ togglePubMenu }}" aria-expanded="{{ pubMenuOpen }}" style="{{ pubChipStyle }}">
+                    <span>{{ pubChipLabel }}</span>
+                    <span style="{{ pubChevron }}"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="expand_more" paths="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" size="18" custom-color="currentColor" hint-size="18px,18px"></x-import></span>
+                  </button>
+                  <sc-if value="{{ pubMenuOpen }}" hint-placeholder-val="{{ false }}">
+                    <div onClick="{{ closePubMenu }}" style="position:fixed;inset:0;z-index:30"></div>
+                    <div role="listbox" aria-multiselectable="true" style="position:absolute;top:42px;left:0;z-index:40;box-sizing:border-box;width:300px;max-height:420px;overflow-y:auto;padding:8px;border:1px solid #E2E2E2;border-radius:8px;background:#FFFFFF;box-shadow:0 4px 16px rgba(32,32,32,.12);display:flex;flex-direction:column;gap:2px;animation:panelIn .2s ease">
+                      <div style="padding:4px 10px 8px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;gap:16px;align-items:center">
+                        <button type="button" onClick="{{ platSelectAll }}" style="padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#006DCC;cursor:pointer;transition:color .2s ease" style-hover="color:#00589E">Select all</button>
+                        <button type="button" onClick="{{ clearPlats }}" style="padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#006DCC;cursor:pointer;transition:color .2s ease" style-hover="color:#00589E">Clear</button>
+                      </div>
+                      <sc-for list="{{ platGroups }}" as="g" hint-placeholder-count="4">
+                        <div style="display:flex;flex-direction:column;gap:2px">
+                          <span style="padding:10px 10px 4px;font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">{{ g.publisher }}</span>
+                          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="2">
+                            <label style="display:flex;flex-direction:row;gap:10px;align-items:center;padding:8px 10px;border-radius:4px;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+                              <input type="checkbox" checked="{{ it.checked }}" onChange="{{ it.onToggle }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                              <span style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:400;line-height:20px;color:#202020">{{ it.label }}</span>
+                            </label>
+                          </sc-for>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div>
+                
+                <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}">
+                  <button type="button" onClick="{{ resetAll }}" style="flex-shrink:0;padding:0 8px;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#006DCC;text-decoration:underline;cursor:pointer;transition:color .2s ease" style-hover="color:#00589E">Clear all</button>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid #F0F0F0"></div>
+          <div style="padding:0 24px;display:flex;flex-direction:row;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <span style="font-size:16px;font-weight:500;line-height:24px;color:#202020">{{ countLabel }}</span>
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" muted="{{ true }}" on-click="{{ openHoldings }}" hint-size="150px,40px">Holdings report</x-import>
+          </div>
+          </sc-if>
+
+          <div style="padding:0 24px;display:flex;flex-direction:column;gap:12px">
+            <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+              <div style="overflow-x:{{ tableOverflowX }}">
+                <div style="{{ tableMinWidth }}display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.8fr) minmax(0,1.5fr) minmax(0,1.3fr) 112px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #E2E2E2">
+                  <button type="button" onClick="{{ sortName }}" title="Sort by title" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Title</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ arrName }}</span></button>
+                  <button type="button" onClick="{{ sortPlatform }}" title="Sort by platform" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Platform</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ arrPlatform }}</span></button>
+                  <button type="button" onClick="{{ sortContent }}" title="Sort by coverage" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Coverage</span><span style="min-width: 10px; font-size: 12px; color: #006DCC">{{ arrContent }}</span></button>
+                  <button type="button" onClick="{{ sortExpiration }}" title="Sort by expiration" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Expiration</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ arrExpiration }}</span></button>
+                  <span></span>
+                </div>
+                <sc-for list="{{ rows }}" as="row" hint-placeholder-count="6">
+                  <div data-ra-row="on" onClick="{{ row.onDetails }}" style="{{ tableMinWidth }}cursor:pointer;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.8fr) minmax(0,1.5fr) minmax(0,1.3fr) 112px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #F0F0F0">
+                    <sc-if value="{{ row.isArticle }}" hint-placeholder-val="{{ false }}">
+                      <a href="{{ row.url }}" target="_blank" rel="noopener noreferrer" onClick="{{ row.stop }}" title="{{ row.contract }}" style="min-width:0;justify-self:start;max-width:100%;font-size:14px;font-weight:500;line-height:20px;color:#006DCC;text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.contract }}</a>
+                    </sc-if>
+                    <sc-if value="{{ row.isSub }}" hint-placeholder-val="{{ true }}">
+                      <span style="min-width:0;font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.contract }}</span>
+                    </sc-if>
+                    <div style="display:flex;flex-direction:row;gap:12px;align-items:center;min-width:0">
+                      <img src="{{ row.logo }}" alt="{{ row.publisher }}" title="{{ row.publisher }}" style="width:32px;height:32px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:4px;box-sizing:border-box">
+                      <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.platform }}</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-start;min-width:0">
+                      <sc-if value="{{ row.isArticle }}" hint-placeholder-val="{{ false }}">
+                        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="info" hint-size="64px,20px">Article</x-import>
+                      </sc-if>
+                      <sc-if value="{{ row.isSub }}" hint-placeholder-val="{{ true }}">
+                        <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">{{ row.primary }}</span>
+                      </sc-if>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:0">
+                      <div style="display:flex;flex-direction:row;gap:8px;align-items:center;min-width:0">
+                        <sc-if value="{{ row.expWarn }}" hint-placeholder-val="{{ false }}">
+                          <span style="display:inline-flex;flex-shrink:0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="Warning" size="18" custom-color="#EB6E00" hint-size="18px,18px"></x-import></span>
+                        </sc-if>
+                        <sc-if value="{{ row.expDanger }}" hint-placeholder-val="{{ false }}">
+                          <span style="display:inline-flex;flex-shrink:0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="Error" size="18" custom-color="#D83527" hint-size="18px,18px"></x-import></span>
+                        </sc-if>
+                        <span style="font-size:14px;font-weight:{{ row.expWeight }};line-height:20px;color:{{ row.expColor }}">{{ row.expText }}</span>
+                      </div>
+                    </div>
+                    <span style="display:flex;flex-direction:row;justify-content:flex-end">
+                      <button type="button" data-ra-btn="" onClick="{{ row.onDetails }}" aria-label="{{ row.detailsAria }}" style="display:inline-flex;flex-direction:row;gap:8px;align-items:center;padding:4px;border:none;border-radius:4px;background:transparent;color:#4A4A4A;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span data-ra-label="">Details</span><span style="display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="visibility" paths="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span></button>
+                    </span>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ showPagination }}" hint-placeholder-val="{{ true }}">
+                <div style="padding-top:8px;display:flex;flex-direction:row;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+                  <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">{{ rangeLabel }}</span>
+                  <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Pagination" page="{{ page }}" count="{{ pageCount }}" onChange="{{ onPage }}" hint-size="auto,40px"></x-import>
+                </div>
+              </sc-if>
+            </sc-if>
+
+            <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:56px 24px 64px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">
+                <span style="display:inline-flex;color:#878787"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="ManageSearchOutlined" size="48" custom-color="#878787" hint-size="48px,48px"></x-import></span>
+                <span style="font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;color:#202020">No results found</span>
+                <span style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:400;line-height:24px;color:#4A4A4A">Try a different search term or adjust your filters.</span>
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" on-click="{{ resetAll }}" hint-size="88px,40px">Reset</x-import>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:56px 24px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">
+                <span style="display:inline-flex;color:#878787"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="LockOpen" size="48" custom-color="currentColor" hint-size="48px,48px"></x-import></span>
+                <span style="font-size:16px;font-weight:500;line-height:24px;color:#202020">No access entitlements yet</span>
+                <span style="max-width:420px;font-size:14px;font-weight:400;line-height:22px;color:#4A4A4A;text-wrap:pretty">Once your institution has subscriptions or purchased articles, they will appear here.</span>
+              </div>
+            </sc-if>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ onRequestsTab }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:0 24px;display:flex;flex-direction:column;gap:12px">
+              <sc-if value="{{ hasRequests }}" hint-placeholder-val="{{ false }}">
+                <div style="overflow-x:{{ tableOverflowX }}">
+                  <div style="{{ tableMinWidth }}display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,2.4fr) minmax(0,1.2fr) 112px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #E2E2E2">
+                    <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">Platform</span>
+                    <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">Packages requested</span>
+                    <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">Submitted</span>
+                    <span></span>
+                  </div>
+                  <sc-for list="{{ requestRows }}" as="req" hint-placeholder-count="2">
+                    <div data-ra-row="on" onClick="{{ req.onDetails }}" style="{{ tableMinWidth }}cursor:pointer;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,2.4fr) minmax(0,1.2fr) 112px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #F0F0F0">
+                      <div style="display:flex;flex-direction:row;gap:12px;align-items:center;min-width:0">
+                        <img src="{{ req.logo }}" alt="" style="width:40px;height:40px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:5px;box-sizing:border-box">
+                        <div style="display:flex;flex-direction:column;min-width:0">
+                          <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ req.platform }}</span>
+                          <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">{{ req.connection }}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;min-width:0" title="{{ req.packagesFull }}">
+                        <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">{{ req.packageCount }}</span>
+                        <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ req.packagesFull }}</span>
+                      </div>
+                      <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020">{{ req.submitted }}</span>
+                      <span style="display:flex;flex-direction:row;justify-content:flex-end">
+                        <button type="button" data-ra-btn="" onClick="{{ req.onDetails }}" aria-label="{{ req.detailsAria }}" style="display:inline-flex;flex-direction:row;gap:8px;align-items:center;padding:4px;border:none;border-radius:4px;background:transparent;color:#4A4A4A;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span data-ra-label="">Details</span><span style="display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="visibility" paths="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span></button>
+                      </span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ noRequests }}" hint-placeholder-val="{{ true }}">
+                <div style="padding:56px 24px 64px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">
+                  <span style="display:inline-flex;color:#878787"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="ReceiptLongOutlined" size="48" custom-color="#878787" hint-size="48px,48px"></x-import></span>
+                  <span style="font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;color:#202020">No requests yet</span>
+                  <span style="max-width:420px;font-family:Montserrat,sans-serif;font-size:14px;font-weight:400;line-height:24px;color:#4A4A4A;text-wrap:pretty">Subscription requests you submit appear here until they are activated. Requests are dismissed automatically after 30 days.</span>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ detailsOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeDetails }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div role="dialog" aria-modal="true" aria-label="Subscription details" style="position:relative;width:500px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">Subscription details</span>
+          <button type="button" onClick="{{ closeDetails }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+
+          <div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start;justify-content:space-between">
+            <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+              <sc-if value="{{ dTitleHref }}" hint-placeholder-val="{{ false }}">
+                <a href="{{ dTitleHref }}" target="_blank" rel="noopener noreferrer" style="font-size:18px;font-weight:600;line-height:26px;color:#202020;text-decoration:underline;overflow-wrap:anywhere;text-wrap:pretty">{{ dTitle }}</a>
+              </sc-if>
+              <sc-if value="{{ dTitlePlain }}" hint-placeholder-val="{{ true }}">
+                <span style="font-size:18px;font-weight:600;line-height:26px;color:#202020;overflow-wrap:anywhere;text-wrap:pretty">{{ dTitle }}</span>
+              </sc-if>
+              <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">{{ dPublisher }}</span>
+            </div>
+            <img src="{{ dLogo }}" alt="" style="width:48px;height:48px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:6px;box-sizing:border-box">
+          </div>
+
+          <div style="{{ dStatusBoxStyle }}">
+            <div style="display:flex;flex-direction:row;gap:10px;align-items:center;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:600;line-height:16px;letter-spacing:.4px;text-transform:uppercase;color:#4A4A4A">{{ dStatusTitle }}</span>
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ dTone }}" hint-size="96px,20px">{{ dStatus }}</x-import>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ dEndLabel }}</span>
+              <span style="font-size:24px;font-weight:600;line-height:32px;color:#202020">{{ dEnd }}</span>
+              <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">{{ dRemaining }}</span>
+              <sc-if value="{{ dDismissNote }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A;text-wrap:pretty">{{ dDismissNote }}</span>
+              </sc-if>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">Details</span>
+            <div style="box-sizing:border-box;padding:16px;border:1px solid #E2E2E2;border-radius:8px;background:#FBFBFB;display:flex;flex-direction:column;gap:12px">
+              <sc-for list="{{ dDetails }}" as="f" hint-placeholder-count="5">
+                <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:row;gap:12px;align-items:baseline">
+                    <span style="flex:0 0 45%;font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">{{ f.label }}</span>
+                    <span style="flex:1 1 auto;min-width:0;font-size:14px;font-weight:500;line-height:20px;color:#202020;text-wrap:pretty">{{ f.value }}</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ f.isLink }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+                    <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">{{ f.label }}</span>
+                    <a href="{{ f.value }}" target="_blank" rel="noopener noreferrer" style="font-size:14px;font-weight:500;line-height:20px;color:#006DCC;text-decoration:underline;overflow-wrap:anywhere">{{ f.value }}</a>
+                  </div>
+                </sc-if>
+              </sc-for>
+            </div>
+            <sc-if value="{{ dShowPdf }}" hint-placeholder-val="{{ true }}">
+            <div style="box-sizing:border-box;padding:12px 16px;border:1px solid #E2E2E2;border-radius:8px;background:#FFFFFF;display:flex;flex-direction:row;gap:12px;align-items:center">
+              <span style="flex-shrink:0;display:inline-flex;color:#D83527"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="picture_as_pdf" paths="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z" size="28" custom-color="currentColor" hint-size="28px,28px"></x-import></span>
+              <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+                <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ dPdfName }}</span>
+                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">PDF · {{ dPdfSize }}</span>
+              </div>
+              <button type="button" onClick="{{ onDownload }}" style="flex-shrink:0;height:40px;padding:0 14px;display:inline-flex;gap:8px;align-items:center;border:1px solid #006DCC;border-radius:4px;background:#FFFFFF;color:#006DCC;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;cursor:pointer;transition:background .2s ease" style-hover="background:#F2FBFC">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="download" paths="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" size="18" custom-color="currentColor" hint-size="18px,18px"></x-import>
+                <span>{{ downloadLabel }}</span>
+              </button>
+            </div>
+            </sc-if>
+          </div>
+        </div>
+        <div style="flex-shrink:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:row;gap:8px;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="lg" muted="{{ true }}" on-click="{{ closeDetails }}" hint-size="100px,48px">Close</x-import>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ rdOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeReqDetails }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div role="dialog" aria-modal="true" aria-label="Request details" style="position:relative;width:500px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">Request details</span>
+          <button type="button" onClick="{{ closeReqDetails }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+          <div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+            <img src="{{ rdLogo }}" alt="" style="width:48px;height:48px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:6px;box-sizing:border-box">
+            <div style="display:flex;flex-direction:column;min-width:0">
+              <span style="font-size:18px;font-weight:600;line-height:26px;color:#202020">{{ rdPlatform }}</span>
+              <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">Subscription request</span>
+            </div>
+          </div>
+          <span style="font-size:14px;font-weight:400;line-height:22px;color:#4A4A4A;text-wrap:pretty">Our team sets up the subscription for you. Once it is active, it appears under Subscriptions.</span>
+
+          <div style="box-sizing:border-box;padding:16px;border:1px solid #E2E2E2;border-radius:8px;background:#FBFBFB;display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ rdFacts }}" as="f" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:baseline">
+                <span style="flex:0 0 45%;font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">{{ f.label }}</span>
+                <span style="flex:1 1 auto;min-width:0;font-size:14px;font-weight:500;line-height:20px;color:#202020;text-wrap:pretty">{{ f.value }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">Packages requested · {{ rdPackageCount }}</span>
+            <div style="box-sizing:border-box;border:1px solid #E2E2E2;border-radius:8px;overflow:hidden;display:flex;flex-direction:column">
+              <sc-for list="{{ rdPackages }}" as="pk" hint-placeholder-count="3">
+                <div style="display:flex;flex-direction:row;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #F0F0F0">
+                  <span style="flex-shrink:0;display:inline-flex;color:#36B260"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="check_circle" paths="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+                  <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">{{ pk.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">Your message</span>
+            <div style="box-sizing:border-box;padding:16px;border:1px solid #E2E2E2;border-radius:8px;background:#FFFFFF">
+              <span style="display:block;font-size:14px;font-weight:{{ rdNoteWeight }};line-height:22px;color:{{ rdNoteColor }};white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty">{{ rdNote }}</span>
+            </div>
+          </div>
+        </div>
+        <div style="flex-shrink:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:row;gap:8px;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="lg" muted="{{ true }}" on-click="{{ closeReqDetails }}" hint-size="100px,48px">Close</x-import>
+          <button type="button" onClick="{{ askDismiss }}" style="margin-left:auto;height:48px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#D83527;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#FDECEA">Dismiss request</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:130;display:flex;flex-direction:row;justify-content:center;align-items:center;padding:24px">
+      <div onClick="{{ closeConfirm }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div role="dialog" aria-modal="true" aria-label="Dismiss request" style="position:relative;width:520px;max-width:100%;box-sizing:border-box;background:#FFFFFF;border-radius:8px;box-shadow:0 4px 24px rgba(32,32,32,.2);font-family:Montserrat,sans-serif;display:flex;flex-direction:column;align-items:stretch;overflow:hidden">
+        <div style="box-sizing:border-box;padding:24px 24px 8px">
+          <span style="font-size:18px;font-weight:600;line-height:26px;color:#202020;text-wrap:pretty">Dismiss request</span>
+        </div>
+        <div style="box-sizing:border-box;padding:0 24px 24px;display:flex;flex-direction:column;gap:12px;align-items:stretch">
+          <span style="font-size:14px;font-weight:400;line-height:22px;color:#4A4A4A;text-wrap:pretty">{{ confirmBody }}</span>
+          <span style="font-size:14px;font-weight:600;line-height:22px;color:#202020">This action can’t be undone.</span>
+        </div>
+        <div style="box-sizing:border-box;padding:16px 24px 24px;display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:flex-end">
+          <button type="button" onClick="{{ closeConfirm }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #878787;border-radius:4px;background:#FFFFFF;color:#202020;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">Cancel</button>
+          <button type="button" onClick="{{ runDismiss }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:#D83527;color:#FFFFFF;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#B62B1F">Dismiss</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ holdOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeHoldings }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div role="dialog" aria-modal="true" aria-label="Holdings report" style="position:relative;width:520px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;line-height:24px;color:#202020">Holdings report</span>
+          <button type="button" onClick="{{ closeHoldings }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px;align-items:stretch">
+          <span style="font-size:16px;font-weight:400;line-height:24px;color:#4A4A4A">Request a KBART Phase II A-Z Report</span>
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Select" value="{{ holdPlatform }}" on-change="{{ onHoldPlatform }}" onChange="{{ onHoldPlatform }}" hint-size="100%,48px">
+            <option value="" disabled="{{ true }}">Select platform</option>
+            <sc-for list="{{ holdPlatOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+          </x-import>
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Select" label="Send to" value="{{ holdSend }}" on-change="{{ onHoldSend }}" onChange="{{ onHoldSend }}" hint-size="100%,48px">
+            <sc-for list="{{ holdSendOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+          </x-import>
+          <sc-if value="{{ showHoldEmails }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Textarea" value="{{ holdEmails }}" on-input="{{ onHoldEmails }}" placeholder="Type emails" hint-size="100%,100px"></x-import>
+              <sc-if value="{{ hasHoldError }}" hint-placeholder-val="{{ false }}">
+                <span role="alert" style="font-size:12px;font-weight:400;line-height:18px;color:#D83527;text-wrap:pretty">{{ holdError }}</span>
+              </sc-if>
+              <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;text-wrap:pretty">Separate addresses with Enter, comma, or space.</span>
+            </div>
+          </sc-if>
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Notification" severity="info" hint-size="100%,56px">The report will list the publications in a tab-separated KBART format and it covers all of the platform’s licensed content.</x-import>
+        </div>
+        <div style="flex-shrink:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:row;gap:8px;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" disabled="{{ holdSendDisabled }}" on-click="{{ sendHoldings }}" hint-size="150px,48px">Send report</x-import>
+          <button type="button" onClick="{{ closeHoldings }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #878787;border-radius:4px;background:#FFFFFF;color:#202020;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ newOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeNew }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div role="dialog" aria-modal="true" aria-label="New request" style="position:relative;width:540px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">New request</span>
+          <button type="button" onClick="{{ closeNew }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ modeCards }}" as="m" hint-placeholder-count="2">
+              <button type="button" onClick="{{ m.onClick }}" aria-pressed="{{ m.active }}" style="{{ m.style }}">
+                <span style="{{ m.dotStyle }}"></span>
+                <span style="display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0">
+                  <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">{{ m.title }}</span>
+                  <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;text-wrap:pretty">{{ m.desc }}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ interestMode }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:24px">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Select" label="Platform" value="{{ nPlatform }}" onChange="{{ onPlatform }}" on-change="{{ onPlatform }}" hint-size="100%,48px">
+                <option value="">Select a platform</option>
+                <optgroup label="Connected">
+                  <option value="wol">Wiley Online Library</option>
+                  <option value="wgw">Wiley Analytical Science</option>
+                  <option value="asm">ASM Journals</option>
+                  <option value="asmspr">ASM Journals Submission &amp; Peer Review</option>
+                  <option value="cabi">CABI Digital Library</option>
+                  <option value="sj">Sage Journals</option>
+                  <option value="srm">Sage Research Methods</option>
+                </optgroup>
+                <optgroup label="Not connected">
+                  <option value="mag">MAG Digital Library</option>
+                  <option value="scup">SCUP Journals</option>
+                  <option value="ieee">IEEE Xplore</option>
+                  <option value="acs">ACS Publications</option>
+                </optgroup>
+              </x-import>
+              <sc-if value="{{ hasPlatform }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:12px">
+                  <div style="display:flex;flex-direction:column;gap:2px">
+                    <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">Packages</span>
+                    <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">Select one or more packages you are interested in.</span>
+                  </div>
+                  <sc-for list="{{ pkgOpts }}" as="pk" hint-placeholder-count="3">
+                    <label style="{{ pk.style }}">
+                      <input type="checkbox" checked="{{ pk.checked }}" onChange="{{ pk.onToggle }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                      <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">{{ pk.label }}</span>
+                    </label>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Textarea" label="Message (optional)" value="{{ nNote }}" on-input="{{ onNote }}" placeholder="Tell us anything that helps, for example the start date you have in mind." hint-size="100%,120px"></x-import>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ proofMode }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">Upload your contract to confirm a subscription you already hold. We read the file to find the platform and the content, then check that the subscription is active.</span>
+
+              <sc-if value="{{ showDrop }}" hint-placeholder-val="{{ true }}">
+                <label onDragOver="{{ onDragOver }}" onDrop="{{ onDrop }}" style="box-sizing:border-box;position:relative;padding:32px 24px;border:1px dashed #878787;border-radius:8px;background:#FBFBFB;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:border-color .2s ease, background .2s ease" style-hover="border-color:#006DCC;background:#F2FBFC">
+                  <span style="display:inline-flex;color:#006DCC"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="upload_file" paths="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" size="32" custom-color="currentColor" hint-size="32px,32px"></x-import></span>
+                  <span style="font-size:14px;font-weight:500;line-height:20px;color:#006DCC">Choose a PDF or Word file</span>
+                  <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">or drag it here. PDF, DOC or DOCX, max 10 MB</span>
+                  <input type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange="{{ onFilePick }}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
+                </label>
+              </sc-if>
+
+              <sc-if value="{{ fileError }}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Notification" severity="error" hint-size="100%,56px">{{ fileErrorText }}</x-import>
+              </sc-if>
+
+              <sc-if value="{{ hasFile }}" hint-placeholder-val="{{ false }}">
+                <div style="box-sizing:border-box;padding:12px 16px;border:1px solid #E2E2E2;border-radius:8px;background:#FBFBFB;display:flex;flex-direction:row;gap:12px;align-items:center">
+                  <sc-if value="{{ analysing }}" hint-placeholder-val="{{ false }}">
+                    <span style="flex-shrink:0;width:20px;height:20px;border-radius:10px;border:2px solid #E2E2E2;border-top-color:#006DCC;animation:spin .7s linear infinite"></span>
+                  </sc-if>
+                  <sc-if value="{{ notAnalysing }}" hint-placeholder-val="{{ true }}">
+                    <span style="flex-shrink:0;display:inline-flex;color:#4A4A4A"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="upload_file" paths="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import></span>
+                  </sc-if>
+                  <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px">
+                    <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ fileName }}</span>
+                    <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ fileNote }}</span>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ proofSuccess }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:16px">
+                  <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Notification" severity="success" hint-size="100%,56px">{{ successText }}</x-import>
+                  <div style="box-sizing:border-box;padding:16px;border:1px solid #E2E2E2;border-radius:8px;background:#FBFBFB;display:flex;flex-direction:column;gap:12px">
+                    <sc-for list="{{ foundFacts }}" as="f" hint-placeholder-count="6">
+                      <div style="display:flex;flex-direction:row;gap:12px;align-items:baseline">
+                        <span style="flex:0 0 45%;font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">{{ f.label }}</span>
+                        <span style="flex:1 1 auto;min-width:0;font-size:14px;font-weight:500;line-height:20px;color:#202020;text-wrap:pretty">{{ f.value }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ proofFailed }}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Notification" severity="error" actions="{{ failActions }}" hint-size="100%,96px">{{ failText }}</x-import>
+              </sc-if>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="flex-shrink:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <sc-if value="{{ interestMode }}" hint-placeholder-val="{{ true }}">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" disabled="{{ submitDisabled }}" on-click="{{ submitRequest }}" hint-size="170px,48px">Submit request</x-import>
+          </sc-if>
+          <sc-if value="{{ proofSuccess }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" on-click="{{ viewSubs }}" hint-size="190px,48px">View subscriptions</x-import>
+          </sc-if>
+          <sc-if value="{{ proofFailed }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" on-click="{{ resetProof }}" hint-size="220px,48px">Upload a different file</x-import>
+          </sc-if>
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="lg" muted="{{ true }}" on-click="{{ closeNew }}" hint-size="100px,48px">{{ closeLabel }}</x-import>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mvp":{"editor":"boolean","default":true,"tsType":"boolean","label":"MVP"},"emptyState":{"editor":"boolean","default":false,"tsType":"boolean","section":"Preview state"}}'>
+const TODAY = new Date('2026-10-29T00:00:00');
+const DAY = 86400000;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmt = (iso) => { const d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); };
+const daysTo = (iso) => Math.round((new Date(iso + 'T00:00:00') - TODAY) / DAY);
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const TYPE_LABEL = { journals: 'Journal articles', books: 'Books', media: 'Videos and case studies' };
+const STATUS_LABEL = { active: 'Active', expiring: 'Expiring soon', expired: 'Expired' };
+const STATUS_TONE = { active: 'success', expiring: 'warning', expired: 'error' };
+const STATUS_BOX = {
+  active: 'background:#EAF7EF;border:1px solid #36B260',
+  expiring: 'background:#FFF6DF;border:1px solid #FFBD26',
+  expired: 'background:#FDECEA;border:1px solid #D83527'
+};
+
+const SUBS = [
+  { id: 1, platform: 'Wiley Online Library', publisher: 'Wiley', logo: 'assets/logos/org-square-wiley.svg', contract: 'Journals collection 2026–2027', contractId: 'WOL-J-2026', start: '2026-01-01', end: '2027-12-31',
+    primary: '180k articles', secondary: '1,350 journals', types: ['journals'],
+    content: [['Journal articles', '180,000'], ['Journals', '1,350'], ['Coverage', '2020 to present, including new issues during the term'], ['Subject areas', 'Life sciences, Health, Physical sciences, Social sciences']],
+    renewal: 'Fixed two-year term, renewal agreed before the end date', pdfSize: '412 KB' },
+  { id: 2, platform: 'Wiley Online Library', publisher: 'Wiley', logo: 'assets/logos/org-square-wiley.svg', contract: 'Wiley Online Library', contractId: 'WOL-B-2025', start: '2025-07-01', end: '2027-06-30',
+    primary: 'All content', secondary: 'Reference works and monographs', types: ['books'],
+    content: [['Books', '6,200'], ['Reference works', '310'], ['Coverage', 'Published 2015 to present'], ['Subject areas', 'Business, Education, Engineering, Mathematics']],
+    renewal: 'Fixed two-year term, renewal agreed before the end date', pdfSize: '388 KB' },
+  { id: 3, platform: 'Wiley Online Library', publisher: 'Wiley', logo: 'assets/logos/org-square-wiley.svg', contract: 'Archive 1997–2019', contractId: 'WOL-A-2023', start: '2023-07-01', end: '2026-06-30',
+    primary: '95k articles', secondary: '740 journals', types: ['journals'],
+    content: [['Journal articles', '95,000'], ['Journals', '740'], ['Coverage', '1997 to 2019'], ['Subject areas', 'Life sciences, Physical sciences, Social sciences']],
+    renewal: 'Fixed term, does not renew automatically', pdfSize: '356 KB' },
+  { id: 4, platform: 'Wiley Analytical Science', publisher: 'Wiley', logo: 'assets/logos/org-square-wiley.svg', contract: 'Curated collections', contractId: 'WGW-C-2026', start: '2026-07-01', end: '2027-06-30',
+    primary: '8k articles', secondary: '24 curated collections', types: ['journals'],
+    content: [['Journal articles', '8,000'], ['Curated collections', '24'], ['Coverage', '2018 to present'], ['Subject areas', 'Sustainability, Public health, Data science']],
+    renewal: 'Renews annually unless cancelled 30 days before the end date', pdfSize: '271 KB' },
+  { id: 6, platform: 'CABI Digital Library', publisher: 'CABI', logo: 'assets/logos/org-square-cabi.svg', contract: 'Core collection', contractId: 'CABI-CC-2025', start: '2025-12-01', end: '2026-11-30',
+    primary: '10k articles', secondary: '420 books and 85 datasets', types: ['journals', 'books'],
+    content: [['Journal articles', '10,000'], ['Books', '420'], ['Datasets', '85'], ['Coverage', '2005 to present'], ['Subject areas', 'Agriculture, Environment, Animal health']],
+    renewal: 'Renews annually unless cancelled 90 days before the end date', pdfSize: '334 KB' },
+  { id: 7, platform: 'Sage Journals', publisher: 'Sage', logo: 'assets/logos/org-square-sage.svg', contract: 'Premier 2025–2027', contractId: 'SJ-P-2025', start: '2025-09-01', end: '2027-08-31',
+    primary: '62k articles', secondary: '1,100 journals', types: ['journals'],
+    content: [['Journal articles', '62,000'], ['Journals', '1,100'], ['Coverage', '1999 to present'], ['Subject areas', 'Humanities, Social sciences, Health, Technology']],
+    renewal: 'Fixed two-year term, renewal agreed before the end date', pdfSize: '445 KB' },
+  { id: 9, platform: 'Sage Research Methods', publisher: 'Sage', logo: 'assets/logos/org-square-sage.svg', contract: 'Research methods package', contractId: 'SRM-P-2025', start: '2025-09-01', end: '2027-08-31',
+    primary: '1.2k books', secondary: '850 videos and 160 case studies', types: ['books', 'media'],
+    content: [['Books', '1,200'], ['Videos', '850'], ['Case studies', '160'], ['Coverage', 'Published 2000 to present'], ['Subject areas', 'Research methods, Statistics, Evaluation']],
+    renewal: 'Fixed two-year term, renewal agreed before the end date', pdfSize: '319 KB' },
+  { id: 10, platform: 'Wiley Online Library', publisher: 'Wiley', logo: 'assets/logos/org-square-wiley.svg', contract: 'Medicine and nursing add-on', contractId: 'WOL-M-2026', start: '2026-03-01', end: '2027-02-28',
+    primary: '32k articles', secondary: '210 journals', types: ['journals'],
+    content: [['Journal articles', '32,000'], ['Journals', '210'], ['Coverage', '2018 to present'], ['Subject areas', 'Medicine, Nursing, Allied health']],
+    renewal: 'Renews annually unless cancelled 60 days before the end date', pdfSize: '301 KB' },
+  { id: 11, platform: 'Wiley Online Library', publisher: 'Wiley', logo: 'assets/logos/org-square-wiley.svg', contract: 'Reference databases', contractId: 'WOL-D-2026', start: '2026-01-01', end: '2027-12-31',
+    primary: '14 databases', secondary: '18k protocols', types: ['books'],
+    content: [['Databases', '14'], ['Protocols', '18,000'], ['Coverage', 'Updated continuously during the term'], ['Subject areas', 'Life sciences, Chemistry, Clinical research']],
+    renewal: 'Fixed two-year term, renewal agreed before the end date', pdfSize: '327 KB' },
+  { id: 14, platform: 'CABI Digital Library', publisher: 'CABI', logo: 'assets/logos/org-square-cabi.svg', contract: 'Compendia', contractId: 'CABI-CP-2026', start: '2026-04-01', end: '2027-03-31',
+    primary: '2.4k datasheets', secondary: '14 compendia', types: ['books'],
+    content: [['Datasheets', '2,400'], ['Compendia', '14'], ['Coverage', 'Updated continuously during the term'], ['Subject areas', 'Invasive species, Crop protection, Forestry']],
+    renewal: 'Renews annually unless cancelled 90 days before the end date', pdfSize: '289 KB' },
+  { id: 16, platform: 'Sage Research Methods', publisher: 'Sage', logo: 'assets/logos/org-square-sage.svg', contract: 'Datasets and cases', contractId: 'SRM-D-2024', start: '2024-09-01', end: '2026-08-31',
+    primary: '420 case studies', secondary: '95 datasets', types: ['media'],
+    content: [['Case studies', '420'], ['Datasets', '95'], ['Coverage', 'Published 2012 to present'], ['Subject areas', 'Research methods, Data analysis']],
+    renewal: 'Fixed two-year term, renewal agreed before the end date', pdfSize: '263 KB' },
+  { id: 17, platform: 'Becaris Journals', publisher: 'Becaris', logo: 'assets/logos/org-square-becaris.svg', contract: 'Journals collection 2026–2027', contractId: 'BEC-J-2026', start: '2026-01-01', end: '2027-12-31',
+    primary: '12k articles', secondary: '38 journals', types: ['journals'],
+    content: [['Journal articles', '12,000'], ['Journals', '38'], ['Coverage', '2015 to present, including new issues during the term'], ['Subject areas', 'Life sciences, Health, Environment']],
+    renewal: 'Fixed two-year term, renewal agreed before the end date', pdfSize: '287 KB' },
+  { id: 19, platform: 'PNAS Journals', publisher: 'PNAS', logo: 'assets/logos/org-square-pnas.svg', contract: 'PNAS Journals', contractId: 'PNAS-F-2025', start: '2025-02-01', end: '2027-01-31',
+    primary: 'All content', secondary: '2 journals', types: ['journals'],
+    content: [['Journal articles', '48,000'], ['Journals', '2'], ['Coverage', '2000 to present, including new issues during the term'], ['Subject areas', 'Biological sciences, Physical sciences, Social sciences']],
+    renewal: 'Fixed two-year term, renewal agreed before the end date', pdfSize: '341 KB' },
+  { id: 20, platform: 'PNAS Journals', publisher: 'PNAS', logo: 'assets/logos/org-square-pnas.svg', contract: 'PNAS Journals', contractId: 'PNAS-A-2025', start: '2025-02-01', end: '2026-10-15',
+    primary: 'All content', secondary: '1 journal', types: ['journals'],
+    content: [['Journal articles', '60,000'], ['Journals', '1'], ['Coverage', '1915 to 1999'], ['Subject areas', 'Biological sciences, Physical sciences']],
+    renewal: 'Fixed term, does not renew automatically', pdfSize: '268 KB' },
+  { id: 21, platform: 'UTB eLibrary', publisher: 'UTB', logo: 'assets/logos/org-square-utb.svg', contract: 'UTB eLibrary', contractId: 'UTB-J-2025', start: '2025-07-01', end: '2027-06-30',
+    primary: 'All content', secondary: '24 journals', types: ['journals'],
+    content: [['Journal articles', '7,000'], ['Journals', '24'], ['Coverage', '2012 to present'], ['Subject areas', 'Humanities, Social sciences, Education']],
+    renewal: 'Renews annually unless cancelled 60 days before the end date', pdfSize: '262 KB' },
+  { id: 22, platform: 'UTB eLibrary', publisher: 'UTB', logo: 'assets/logos/org-square-utb.svg', contract: 'eBooks collection', contractId: 'UTB-B-2026', start: '2026-01-01', end: '2027-12-31',
+    primary: '900 books', secondary: 'Monographs and edited volumes', types: ['books'],
+    content: [['Books', '900'], ['Edited volumes', '140'], ['Coverage', 'Published 2010 to present'], ['Subject areas', 'Humanities, Social sciences']],
+    renewal: 'Fixed two-year term, renewal agreed before the end date', pdfSize: '301 KB' }
+];
+
+/* Individual articles the campus can access (no contract and no end date). */
+[
+  { id: 201, platform: 'PNAS Journals', title: 'Rooftop Gardens and Urban Heat: A Five-City Field Study', purchased: '2026-08-21', providedBy: 'Northfield University Library', url: 'https://articles.example.org/doi/10.1000/rgu.2026.101' },
+  { id: 202, platform: 'Becaris Journals', title: 'Community Health Workers and Rural Telemedicine Outcomes', purchased: '2026-09-30', providedBy: 'Harbor Region Library Consortium', url: 'https://articles.example.org/doi/10.1000/chw.2026.214' },
+  { id: 203, platform: 'Sage Journals', title: 'Machine Reading of Historical Parish Records', purchased: '2026-10-12', providedBy: 'Lakeside Open Access Fund', url: 'https://articles.example.org/doi/10.1000/mrp.2026.087' }
+].forEach(a => {
+  const p = SUBS.find(x => x.platform === a.platform) || {};
+  SUBS.push({ id: a.id, kind: 'article', platform: a.platform, publisher: p.publisher || '', logo: p.logo || '', contract: a.title, contractId: '', start: null, end: null,
+    primary: 'Article', secondary: '', types: [], content: [], renewal: '', pdfSize: '', url: a.url, providedBy: a.providedBy, purchased: a.purchased });
+});
+
+const TODAY_ISO = '2026-10-29';
+const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fmtSize = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const L_WILEY = 'assets/logos/org-square-wiley.svg', L_ASM = 'assets/logos/org-square-asm.svg', L_CABI = 'assets/logos/org-square-cabi.svg', L_SAGE = 'assets/logos/org-square-sage.svg';
+const L_MAG = 'assets/logos/org-square-mag.svg', L_SCUP = 'assets/logos/org-square-scup.svg', L_IEEE = 'assets/logos/org-square-ieee.svg', L_ACS = 'assets/logos/org-square-acs.svg';
+
+// Platforms & Services: connected and not connected, with the packages a campus can ask for.
+// `ident` is what the contract reader reports when a contract for that platform is uploaded.
+const PLATS = [
+  { id: 'wol', name: 'Wiley Online Library', publisher: 'Wiley', logo: L_WILEY, connected: true,
+    packages: ['Journals collection', 'eBooks collection', 'Archive 1997–2019', 'Medicine and nursing add-on', 'Reference databases'],
+    ident: { contract: 'Social sciences add-on', contractId: 'WOL-S-2026', primary: '27k articles', secondary: '190 journals', types: ['journals'], content: [['Journal articles', '27,000'], ['Journals', '190'], ['Coverage', '2015 to present'], ['Subject areas', 'Social sciences, Education']] } },
+  { id: 'wgw', name: 'Wiley Analytical Science', publisher: 'Wiley', logo: L_WILEY, connected: true,
+    packages: ['Curated collections', 'Open access collection', 'Thematic collections'],
+    ident: { contract: 'Thematic collections', contractId: 'WGW-T-2026', primary: '3k articles', secondary: '9 thematic collections', types: ['journals'], content: [['Journal articles', '3,000'], ['Thematic collections', '9'], ['Coverage', '2020 to present'], ['Subject areas', 'Sustainability, Health']] } },
+  { id: 'asm', name: 'ASM Journals', publisher: 'American Society of Microbiology', logo: L_ASM, connected: false,
+    packages: ['Full journal package', 'Archive 1916–2009', 'Books and reference'],
+    ident: { contract: 'Books and reference', contractId: 'ASM-B-2026', primary: '120 books', secondary: 'Manuals and reference works', types: ['books'], content: [['Books', '120'], ['Reference works', '35'], ['Coverage', 'Published 2008 to present'], ['Subject areas', 'Microbiology, Laboratory methods']] } },
+  { id: 'asmspr', name: 'ASM Journals Submission & Peer Review', publisher: 'American Society of Microbiology', logo: L_ASM, connected: false,
+    packages: ['Submission and peer review access'],
+    ident: { contract: 'Submission and peer review access', contractId: 'ASM-S-2026', primary: '14 journals', secondary: 'Submission and peer review', types: ['journals'], content: [['Journals', '14'], ['Services', 'Manuscript submission, Peer review'], ['Coverage', 'Current submissions'], ['Subject areas', 'Microbiology']] } },
+  { id: 'cabi', name: 'CABI Digital Library', publisher: 'CABI', logo: L_CABI, connected: true,
+    packages: ['Core collection', 'Compendia', 'Animal science collection', 'Books and reference works'],
+    ident: { contract: 'Animal science collection', contractId: 'CABI-AS-2026', primary: '6k articles', secondary: '70 books', types: ['journals', 'books'], content: [['Journal articles', '6,000'], ['Books', '70'], ['Coverage', '2008 to present'], ['Subject areas', 'Animal health, Livestock']] } },
+  { id: 'sj', name: 'Sage Journals', publisher: 'Sage', logo: L_SAGE, connected: true,
+    packages: ['Premier', 'Backfile 1999–2014', 'Health sciences add-on', 'Engineering add-on'],
+    ident: { contract: 'Engineering add-on', contractId: 'SJ-E-2026', primary: '11k articles', secondary: '140 journals', types: ['journals'], content: [['Journal articles', '11,000'], ['Journals', '140'], ['Coverage', '2012 to present'], ['Subject areas', 'Engineering, Technology']] } },
+  { id: 'srm', name: 'Sage Research Methods', publisher: 'Sage', logo: L_SAGE, connected: true,
+    packages: ['Research methods package', 'Datasets and cases', 'Video collection'],
+    ident: { contract: 'Video collection', contractId: 'SRM-V-2026', primary: '2k videos', secondary: 'Tutorials and interviews', types: ['media'], content: [['Videos', '2,000'], ['Coverage', 'Published 2010 to present'], ['Subject areas', 'Research methods, Statistics']] } },
+  { id: 'bec', name: 'Becaris Journals', publisher: 'Becaris', logo: 'assets/logos/org-square-becaris.svg', connected: true,
+    packages: ['Journals collection', 'Archive 2005–2014'],
+    ident: { contract: 'Journals collection', contractId: 'BEC-J-2026', primary: '12k articles', secondary: '38 journals', types: ['journals'], content: [['Journal articles', '12,000'], ['Journals', '38'], ['Coverage', '2015 to present'], ['Subject areas', 'Life sciences, Health']] } },
+  { id: 'pnas', name: 'PNAS Journals', publisher: 'PNAS', logo: 'assets/logos/org-square-pnas.svg', connected: true,
+    packages: ['Full access', 'Archive 1915–1999'],
+    ident: { contract: 'Full access', contractId: 'PNAS-F-2026', primary: '48k articles', secondary: '2 journals', types: ['journals'], content: [['Journal articles', '48,000'], ['Journals', '2'], ['Coverage', '2000 to present'], ['Subject areas', 'Biological sciences, Physical sciences']] } },
+  { id: 'utb', name: 'UTB eLibrary', publisher: 'UTB', logo: 'assets/logos/org-square-utb.svg', connected: true,
+    packages: ['Journals package', 'eBooks collection'],
+    ident: { contract: 'Journals package', contractId: 'UTB-J-2026', primary: '7k articles', secondary: '24 journals', types: ['journals'], content: [['Journal articles', '7,000'], ['Journals', '24'], ['Coverage', '2012 to present'], ['Subject areas', 'Humanities, Social sciences']] } },
+  { id: 'mag', name: 'MAG Digital Library', publisher: 'MAG', logo: L_MAG, connected: false,
+    packages: ['Digital library full access', 'Archive'],
+    ident: { contract: 'Digital library full access', contractId: 'MAG-F-2026', primary: '14k articles', secondary: '210 journals', types: ['journals'], content: [['Journal articles', '14,000'], ['Journals', '210'], ['Coverage', '2010 to present'], ['Subject areas', 'Engineering, Applied sciences']] } },
+  { id: 'scup', name: 'SCUP Journals', publisher: 'SCUP', logo: L_SCUP, connected: true,
+    packages: ['Journals package', 'Books'],
+    ident: { contract: 'Journals package', contractId: 'SCUP-J-2026', primary: '5k articles', secondary: '38 journals', types: ['journals'], content: [['Journal articles', '5,000'], ['Journals', '38'], ['Coverage', '2012 to present'], ['Subject areas', 'Humanities, Social sciences']] } },
+  { id: 'ieee', name: 'IEEE Xplore', publisher: 'IEEE', logo: L_IEEE, connected: true,
+    packages: ['Journals and magazines', 'Conference proceedings', 'Standards'],
+    ident: { contract: 'Journals and magazines', contractId: 'IEEE-JM-2026', primary: '210k articles', secondary: '190 journals and magazines', types: ['journals'], content: [['Journal articles', '210,000'], ['Journals and magazines', '190'], ['Coverage', '2000 to present'], ['Subject areas', 'Electrical engineering, Computer science']] } },
+  { id: 'acs', name: 'ACS Publications', publisher: 'ACS', logo: L_ACS, connected: true,
+    packages: ['Core journals package', 'Archive', 'eBooks'],
+    ident: { contract: 'Core journals package', contractId: 'ACS-C-2026', primary: '95k articles', secondary: '75 journals', types: ['journals'], content: [['Journal articles', '95,000'], ['Journals', '75'], ['Coverage', '2005 to present'], ['Subject areas', 'Chemistry, Materials science']] } },
+  { id: 'utbde', name: 'utb.de', publisher: 'UTB', logo: 'assets/logos/org-square-utb.svg', connected: false,
+    packages: ['Journals package', 'eBooks collection'],
+    ident: { contract: 'Journals package', contractId: 'UTB-D-2026', primary: '7k articles', secondary: '24 journals', types: ['journals'], content: [['Journal articles', '7,000'], ['Journals', '24'], ['Coverage', '2012 to present'], ['Subject areas', 'Humanities, Social sciences']] } },
+  { id: 'mal', name: 'Mary Ann Liebert Journals', publisher: 'Sage', logo: 'assets/logos/org-square-sage.svg', connected: false,
+    packages: ['Journals collection'],
+    ident: { contract: 'Journals collection', contractId: 'MAL-J-2026', primary: '40k articles', secondary: '80 journals', types: ['journals'], content: [['Journal articles', '40,000'], ['Journals', '80'], ['Coverage', '2000 to present'], ['Subject areas', 'Life sciences, Medicine, Biotechnology']] } }
+];
+const DETECT = [[/ieee/, 'ieee'], [/acs/, 'acs'], [/scup/, 'scup'], [/mag/, 'mag'], [/cabi/, 'cabi'], [/asm/, 'asm'], [/methods|srm/, 'srm'], [/gateway/, 'wgw'], [/analytical/, 'wgw'], [/sage/, 'sj'], [/wiley|wol/, 'wol'], [/becaris/, 'bec'], [/pnas/, 'pnas'], [/utb/, 'utb'], [/liebert|mary/, 'mal']];
+// Stands in for the contract reader. The file name steers the outcome so each state can be previewed.
+const identify = (name) => {
+  const n = name.toLowerCase();
+  if (/unknown|invalid|unreadable|scan/.test(n)) return { kind: 'notfound' };
+  let plat = null;
+  for (let i = 0; i < DETECT.length; i++) { if (DETECT[i][0].test(n)) { plat = PLATS.find(p => p.id === DETECT[i][1]); break; } }
+  if (/expired|lapsed|ended/.test(n)) return { kind: 'expired', plat: plat || PLATS.find(p => p.id === 'mag'), end: '2026-03-31' };
+  return { kind: 'success', plat: plat || PLATS.find(p => p.id === 'ieee') };
+};
+
+/* Expiring soon: fewer than 60 days left. */
+const EXPIRING_SOON_DAYS = 60;
+const statusOf = (x) => { const d = daysTo(x.end); return d < 0 ? 'expired' : (d < EXPIRING_SOON_DAYS ? 'expiring' : 'active'); };
+/* Expired subscriptions stay in the list for 30 days after they end, then are dismissed automatically. */
+const EXPIRED_VISIBLE_DAYS = 30;
+const isDismissed = (x) => daysTo(x.end) < -EXPIRED_VISIBLE_DAYS;
+const dismissIn = (x) => EXPIRED_VISIBLE_DAYS + 1 + daysTo(x.end);
+const PER_PAGE = 10;
+
+class Component extends DCLogic {
+  state = { fKind: 'all', kindMenuOpen: false, holdOpen: false, holdSend: 'me', holdEmails: '', holdError: '', holdPlatform: '', reqDetailsId: null, confirmDismiss: false, tab: 'subs', extra: [], requests: [], newOpen: false, mode: 'interest', nPlatform: '', nPkgs: [], nNote: '', file: null, proofState: 'idle', proofResult: null, toast: '', sortKey: 'expiration', sortRev: false, sidebarOpen: false, query: '', fStatus: 'all', fPlats: [], pubMenuOpen: false, page: 1, detailsId: null, downloading: false };
+  componentDidMount() {
+    this.onResize = () => this.setState({ vw: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+    this.onResize();
+  }
+  componentWillUnmount() {
+    if (this.onResize) window.removeEventListener('resize', this.onResize);
+    if (this.dlTimer) clearTimeout(this.dlTimer);
+    if (this.anTimer) clearTimeout(this.anTimer);
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+  }
+  all() { return this.props.emptyState === true ? [] : SUBS.concat(this.state.extra).filter(x => !isDismissed(x)); }
+  flash(text) {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.setState({ toast: text });
+    this.toastTimer = setTimeout(() => this.setState({ toast: '' }), 7000);
+  }
+  resetNew() {
+    if (this.anTimer) clearTimeout(this.anTimer);
+    return { newOpen: false, mode: 'interest', nPlatform: '', nPkgs: [], nNote: '', file: null, proofState: 'idle', proofResult: null };
+  }
+  pickFile(file) {
+    if (!file) return;
+    if (this.anTimer) clearTimeout(this.anTimer);
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (['pdf', 'doc', 'docx'].indexOf(ext) === -1) { this.setState({ file: null, proofState: 'badtype', proofResult: null }); return; }
+    if (file.size > 10485760) { this.setState({ file: null, proofState: 'toolarge', proofResult: null }); return; }
+    this.setState({ file: { name: file.name, size: file.size }, proofState: 'analysing', proofResult: null });
+    this.anTimer = setTimeout(() => this.finishAnalysis(), 1800);
+  }
+  finishAnalysis() {
+    const f = this.state.file;
+    if (!f) return;
+    const r = identify(f.name);
+    if (r.kind === 'success') {
+      const p = r.plat, i = p.ident;
+      const sub = { id: 100 + this.state.extra.length + 1, platform: p.name, publisher: p.publisher, logo: p.logo, contract: i.contract, contractId: i.contractId,
+        start: '2026-01-01', end: '2027-12-31', primary: i.primary, secondary: i.secondary, types: i.types, content: i.content,
+        renewal: 'Renews annually unless cancelled 60 days before the end date', pdfSize: fmtSize(f.size), pdfName: f.name };
+      this.setState(st => ({ extra: st.extra.concat([sub]), proofState: 'success', proofResult: r }));
+    } else {
+      this.setState({ proofState: r.kind, proofResult: r });
+    }
+  }
+  matches(x, s, skip) {
+    const q = s.query.trim().toLowerCase();
+    if (s.fKind === 'subscription' && x.kind === 'article') return false;
+    if (s.fKind === 'article' && x.kind !== 'article') return false;
+    const st = statusOf(x);
+    if (q && (x.platform + ' ' + x.publisher + ' ' + x.contract + ' ' + x.contractId).toLowerCase().indexOf(q) === -1) return false;
+    if (s.fPlats.length && s.fPlats.indexOf(x.platform) === -1) return false;
+    if (skip !== 'status' && s.fStatus !== 'all' && st !== s.fStatus) return false;
+    return true;
+  }
+  renderVals() {
+    const C = window.CFO || {};
+    const vw = this.state.vw || window.innerWidth;
+    const isDesktop = vw >= 1024;
+    const isMobile = vw < 768;
+    const s = this.state;
+    const ALL = this.all();
+    const mvp = this.props.mvp !== false;
+    const styleStr = (o) => Object.entries(o).map(([k, v]) => k.replace(/[A-Z]/g, m => '-' + m.toLowerCase()) + ':' + v).join(';');
+
+    const size = (x) => { const m = /^([\d.,]+)\s*(k)?/i.exec(x.primary); return m ? parseFloat(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1) : 0; };
+    const E = (x) => x.end || '9999-12-31';
+    const byPlatform = (a, b) => a.platform < b.platform ? -1 : a.platform > b.platform ? 1 : (E(a) < E(b) ? -1 : E(a) > E(b) ? 1 : 0);
+    const byName = (a, b) => a.contract < b.contract ? -1 : a.contract > b.contract ? 1 : byPlatform(a, b);
+    const byEnd = (a, b) => E(a) < E(b) ? -1 : E(a) > E(b) ? 1 : byPlatform(a, b);
+    const cmp = s.sortKey === 'name' ? byName
+      : s.sortKey === 'platform' ? byPlatform
+      : s.sortKey === 'content' ? ((a, b) => (size(a) - size(b)) || byPlatform(a, b))
+      : byEnd;
+    const list = ALL.filter(x => this.matches(x, s)).sort((a, b) => s.sortRev ? cmp(b, a) : cmp(a, b));
+    const arrow = (k) => s.sortKey === k ? (s.sortRev ? '\u2191' : '\u2193') : '';
+    const sortBy = (k) => () => this.setState(st => st.sortKey === k ? { sortRev: !st.sortRev, page: 1 } : { sortKey: k, sortRev: false, page: 1 });
+    const pageCount = Math.max(1, Math.ceil(list.length / PER_PAGE));
+    const page = Math.min(s.page, pageCount);
+    const startIdx = (page - 1) * PER_PAGE;
+    const pageItems = list.slice(startIdx, startIdx + PER_PAGE);
+
+    /* Expiration cell: {N} days left (warning icon) when expiring soon, the date when it is not,
+       Never expires when there is no end date, Expired (red, danger icon) once past it. */
+    const expCell = (x, st) => {
+      if (!x.end) return { text: 'Never expires', kind: 'plain' };
+      if (st === 'expired') return { text: 'Expired', kind: 'danger' };
+      if (st === 'expiring') { const d = daysTo(x.end); return { text: d === 0 ? 'Ends today' : plural(d, 'day') + ' left', kind: 'warn' }; }
+      return { text: fmt(x.end), kind: 'plain' };
+    };
+    const rows = pageItems.map(x => {
+      const st = statusOf(x);
+      const e = expCell(x, st);
+      return {
+        expText: e.text, expWarn: e.kind === 'warn', expDanger: e.kind === 'danger',
+        /* Colour sits on the solid icon; the text stays black, as in the design system's error and warning messages. */
+        expColor: '#202020',
+        expWeight: '400',
+        platform: x.platform, publisher: x.publisher, contract: x.contract, logo: x.logo, primary: x.primary, secondary: x.secondary,
+        tone: STATUS_TONE[st], statusLabel: STATUS_LABEL[st],
+        endNote: (st === 'expired' ? 'Expired ' : 'Expires ') + fmt(x.end),
+        detailsAria: 'Details for ' + x.platform + ', ' + x.contract,
+        isArticle: x.kind === 'article', isSub: x.kind !== 'article', url: x.url || '',
+        stop: e => { if (e && e.stopPropagation) e.stopPropagation() },
+        onDetails: () => this.setState({ detailsId: x.id, downloading: false })
+      };
+    });
+
+    // quick tags (status), counts over everything that matches other criteria
+    const base = ALL.filter(x => this.matches(x, s, 'status'));
+    const tagStyle = (active) => styleStr({
+      flexShrink: 0, height: '36px', padding: '0 14px', display: 'inline-flex', gap: '8px', alignItems: 'center',
+      justifyContent: 'center', borderRadius: '18px', border: '1px solid ' + (active ? '#006DCC' : '#E2E2E2'),
+      background: active ? '#F2FBFC' : '#FFFFFF', color: active ? '#006DCC' : '#202020',
+      fontFamily: 'Montserrat, sans-serif', fontSize: '14px', fontWeight: '500', lineHeight: '20px',
+      cursor: 'pointer', transition: 'all .2s ease'
+    });
+    /* "All statuses" is selected by default; Expiring soon toggles on and off, falling back to All statuses
+       (same pattern as the Administrators chips in Organization Settings). */
+    const quickTags = ['all', 'expiring'].map(k => {
+      const active = s.fStatus === k;
+      const count = k === 'all' ? base.length : base.filter(x => statusOf(x) === k).length;
+      return {
+        label: k === 'all' ? 'All statuses' : STATUS_LABEL[k], count, active, style: tagStyle(active),
+        countBg: active ? '#D2EFF7' : '#F0F0F0',
+        countColor: active ? '#006DCC' : '#4A4A4A',
+        onClick: () => this.setState(st => ({ fStatus: k === 'all' ? 'all' : (st.fStatus === k ? 'all' : k), page: 1 }))
+      };
+    });
+
+    // platform chip: platforms grouped by publisher, same pattern as Usage & Reports
+    const platNames = Array.from(new Set(ALL.map(x => x.platform)));
+    const platGroupsArr = Array.from(new Set(ALL.map(x => x.publisher))).map(pub => ({
+      publisher: pub,
+      items: Array.from(new Set(ALL.filter(x => x.publisher === pub).map(x => x.platform))).map(n => ({
+        label: n, checked: s.fPlats.indexOf(n) !== -1,
+        onToggle: () => this.setState(st => ({ fPlats: st.fPlats.indexOf(n) !== -1 ? st.fPlats.filter(y => y !== n) : st.fPlats.concat([n]), page: 1 }))
+      }))
+    }));
+    const pubActive = s.fPlats.length > 0 || s.pubMenuOpen;
+    const pubChipLabel = s.fPlats.length === 1 ? s.fPlats[0] : (s.fPlats.length ? 'Platform: ' + s.fPlats.length : 'Platform');
+
+    const hasFilters = !!s.query.trim() || s.fStatus !== 'all' || s.fPlats.length > 0 || s.fKind !== 'all';
+    const KIND_LABEL = { all: 'All types', subscription: 'Subscriptions', article: 'Articles' };
+    const kindOpts = ['all', 'subscription', 'article'].map(k => ({ label: KIND_LABEL[k], active: s.fKind === k, mark: s.fKind === k ? '\u2713' : '', bg: s.fKind === k ? '#F2FBFC' : 'transparent', weight: s.fKind === k ? '600' : '400', onClick: () => this.setState({ fKind: k, kindMenuOpen: false, page: 1 }) }));
+
+    // details drawer
+    const dx = s.detailsId ? ALL.find(x => x.id === s.detailsId) : null;
+    let d = {};
+    if (dx) {
+      const st = statusOf(dx);
+      const dd = daysTo(dx.end);
+      d = {
+        dLogo: dx.logo, dTitle: dx.platform, dTitleHref: '', dTitlePlain: true, dPublisher: dx.publisher,
+        dTone: STATUS_TONE[st], dStatus: STATUS_LABEL[st],
+        dStatusBoxStyle: 'box-sizing:border-box;padding:16px;border-radius:8px;display:flex;flex-direction:column;gap:12px;' + STATUS_BOX[st],
+        dEndLabel: st === 'expired' ? 'Expired on' : 'Expires on',
+        dEnd: fmt(dx.end),
+        dRemaining: dd > 0 ? plural(dd, 'day') + ' left' : (dd === 0 ? 'Ends today' : 'Ended ' + plural(-dd, 'day') + ' ago'),
+        dDismissNote: st === 'expired' ? 'This subscription will be dismissed automatically in ' + plural(dismissIn(dx), 'day') + ' (30 days after it ends).' : '',
+        dContent: [{ label: 'Content types', value: dx.types.map(t => TYPE_LABEL[t]).join(', ') }].concat(dx.content.map(r => ({ label: r[0], value: r[1] }))),
+        dContractFacts: [
+          { label: 'Contract name', value: dx.contract },
+          { label: 'Contract ID', value: dx.contractId },
+          { label: 'Start date', value: fmt(dx.start) },
+          { label: 'End date', value: fmt(dx.end) },
+          { label: 'Renewal', value: dx.renewal }
+        ],
+        dPdfName: dx.pdfName || (dx.contractId + '-contract.pdf'), dPdfSize: dx.pdfSize
+      };
+    }
+
+    if (dx) {
+      const art = dx.kind === 'article';
+      d.dIsSub = !art;
+      d.dStatusTitle = art ? 'Access' : 'Contract status';
+      /* mvp on: no PDF and no content block for subscriptions; the coverage joins the contract details. */
+      d.dShowContent = art || !mvp;
+      d.dShowPdf = !mvp && !art;
+      if (!art && mvp) {
+        d.dContractFacts = d.dContractFacts.slice(0, 2).concat([{ label: 'Coverage', value: dx.primary }], d.dContractFacts.slice(2));
+      }
+      if (art) {
+        Object.assign(d, {
+          dTitle: dx.contract, dTitleHref: dx.url, dTitlePlain: false, dPublisher: dx.publisher,
+          dEndLabel: 'Expiration', dEnd: 'No expiration', dRemaining: '', dDismissNote: '',
+          dContent: [{ label: 'Type', value: 'Article' }, { label: 'Platform', value: dx.platform }, { label: 'Provided by', value: dx.providedBy }, { label: 'Purchase date', value: fmt(dx.purchased) }, { label: 'Link', value: dx.url, link: true }]
+        });
+      }
+    }
+
+    /* One merged "Details" list: the content rows (articles, or subscriptions when mvp is off) then the contract facts. */
+    if (dx) d.dDetails = (d.dShowContent ? d.dContent : []).concat(d.dIsSub ? d.dContractFacts : []).map(r => Object.assign({ isLink: !!r.link, isText: !r.link }, r));
+
+    // ---- new subscription feature (mvp off) ----
+    const tab = mvp ? 'subs' : s.tab;
+    const reqs = s.requests.filter(r => daysTo(r.dismissOn) >= 0);
+    const tabBtn = (active) => styleStr({
+      display: 'inline-flex', gap: '8px', alignItems: 'center', height: '48px', padding: '0 4px', border: 'none',
+      borderBottom: active ? '2px solid #006DCC' : '2px solid transparent', background: 'transparent', cursor: 'pointer',
+      fontFamily: 'Montserrat,sans-serif', fontSize: '14px', fontWeight: active ? '600' : '500',
+      color: active ? '#202020' : '#4A4A4A', marginBottom: '-1px'
+    });
+    const plat = PLATS.find(p => p.id === s.nPlatform) || null;
+    const pkgOpts = plat ? plat.packages.map(name => {
+      const checked = s.nPkgs.indexOf(name) !== -1;
+      return {
+        label: name, checked,
+        style: 'display:flex;flex-direction:row;gap:12px;align-items:center;padding:12px 14px;border:1px solid ' + (checked ? '#006DCC' : '#E2E2E2') + ';border-radius:8px;background:' + (checked ? '#F2FBFC' : '#FFFFFF') + ';cursor:pointer;transition:all .2s ease',
+        onToggle: () => this.setState(st => ({ nPkgs: st.nPkgs.indexOf(name) !== -1 ? st.nPkgs.filter(y => y !== name) : st.nPkgs.concat([name]) }))
+      };
+    }) : [];
+    const requestRows = reqs.map(r => ({
+      logo: r.logo, platform: r.platform, connection: r.connected ? 'Connected' : 'Not connected',
+      packageCount: plural(r.packages.length, 'package'), packagesFull: r.packages.join(', '),
+      submitted: fmt(r.submitted),
+      detailsAria: 'Details for the ' + r.platform + ' request',
+      onDetails: () => this.setState({ reqDetailsId: r.id, confirmDismiss: false })
+    }));
+    const rx = s.reqDetailsId ? reqs.find(r => r.id === s.reqDetailsId) : null;
+    const rdLeft = rx ? daysTo(rx.dismissOn) : 0;
+    const rdFacts = rx ? [
+      { label: 'Platform', value: rx.platform },
+      { label: 'Platform status', value: rx.connected ? 'Connected' : 'Not connected' },
+      { label: 'Submitted on', value: fmt(rx.submitted) },
+      { label: 'Dismisses automatically', value: fmt(rx.dismissOn) + ' (in ' + plural(rdLeft, 'day') + ')' }
+    ] : [];
+    const modeCard = (key, title, desc) => {
+      const active = s.mode === key;
+      return {
+        title, desc, active,
+        style: 'box-sizing:border-box;width:100%;padding:16px;display:flex;flex-direction:row;gap:12px;align-items:flex-start;border:' + (active ? '2px solid #006DCC' : '1px solid #E2E2E2') + ';border-radius:8px;background:' + (active ? '#F2FBFC' : '#FFFFFF') + ';cursor:pointer;font-family:Montserrat,sans-serif;transition:all .2s ease',
+        dotStyle: 'flex-shrink:0;margin-top:1px;width:18px;height:18px;box-sizing:border-box;border-radius:9px;border:' + (active ? '5px solid #006DCC' : '2px solid #878787') + ';background:#FFFFFF',
+        onClick: () => this.setState({ mode: key })
+      };
+    };
+    const ps = s.proofState;
+    const res = s.proofResult;
+    const proofFailed = ps === 'notfound' || ps === 'expired';
+    const goSupport = (e) => { if (e && e.preventDefault) e.preventDefault(); };
+    const failText = ps === 'expired' && res && res.plat
+      ? 'This subscription has expired. We found ' + res.plat.name + ' in your contract, which ended on ' + fmt(res.end) + '. No subscription or request was added. If the contract was renewed, contact support. To get a new subscription, request new content.'
+      : 'We couldn’t find a subscription in this file. We were not able to match it to a platform or contract. No subscription or request was added. Check that you uploaded the signed contract and contact support if you need help, or request new content.';
+    let foundFacts = [];
+    if (ps === 'success' && res) {
+      const i = res.plat.ident;
+      foundFacts = [
+        { label: 'Platform', value: res.plat.name },
+        { label: 'Contract', value: i.contract },
+        { label: 'Contract ID', value: i.contractId },
+        { label: 'Content', value: i.primary + ' · ' + i.secondary },
+        { label: 'Term', value: fmt('2026-01-01') + ' – ' + fmt('2027-12-31') },
+        { label: 'Status', value: 'Active' }
+      ];
+    }
+    const fileErrorText = ps === 'toolarge' ? 'That file is larger than 10 MB. Upload a smaller PDF or Word file.' : 'That file type isn’t supported. Upload a PDF or Word file (.pdf, .doc or .docx).';
+    const subsCount = ALL.length, reqCount = reqs.length;
+    const newOpen = !mvp && s.newOpen;
+    const showDrop = ps === 'idle' || ps === 'badtype' || ps === 'toolarge';
+
+    return Object.assign({
+      isDesktop, showSidebarOverlay: !isDesktop && s.sidebarOpen,
+      toggleSidebar: () => this.setState(st => ({ sidebarOpen: !st.sidebarOpen })),
+      closeSidebar: () => this.setState({ sidebarOpen: false }),
+      contentPadding: isMobile ? 16 : 24,
+      navSections: C.navSectionsV2, footerTooltip: C.footerTooltip, org: C.org || {}, user: C.user || {},
+
+      sortName: sortBy('name'), sortPlatform: sortBy('platform'), sortContent: sortBy('content'), sortExpiration: sortBy('expiration'),
+      arrName: arrow('name'), arrPlatform: arrow('platform'), arrContent: arrow('content'), arrExpiration: arrow('expiration'),
+      query: s.query, hasQuery: !!s.query,
+      onQuery: (e) => this.setState({ query: e.target.value, page: 1 }),
+      clearQuery: () => this.setState({ query: '', page: 1 }),
+      quickTags,
+      platGroups: platGroupsArr, platSelectAll: () => this.setState({ fPlats: platNames, page: 1 }), pubMenuOpen: s.pubMenuOpen, pubChipLabel,
+      pubChipStyle: tagStyle(pubActive),
+      pubChevron: 'display:inline-flex;transition:transform .2s ease;transform:rotate(' + (s.pubMenuOpen ? 180 : 0) + 'deg)',
+      togglePubMenu: () => this.setState(st => ({ pubMenuOpen: !st.pubMenuOpen })),
+      closePubMenu: () => this.setState({ pubMenuOpen: false }),
+      clearPlats: () => this.setState({ fPlats: [], page: 1 }),
+      hasFilters,
+      kindOpts, kindMenuOpen: s.kindMenuOpen, kindChipLabel: KIND_LABEL[s.fKind],
+      kindChipStyle: tagStyle(s.fKind !== 'all' || s.kindMenuOpen),
+      kindChevron: 'display:inline-flex;transition:transform .2s ease;transform:rotate(' + (s.kindMenuOpen ? 180 : 0) + 'deg)',
+      toggleKindMenu: () => this.setState(st => ({ kindMenuOpen: !st.kindMenuOpen, pubMenuOpen: false })),
+      closeKindMenu: () => this.setState({ kindMenuOpen: false }),
+      resetAll: () => this.setState({ query: '', fStatus: 'all', fPlats: [], fKind: 'all', pubMenuOpen: false, kindMenuOpen: false, page: 1 }),
+
+
+      hasEntitlements: ALL.length > 0, isEmpty: ALL.length === 0,
+      hasRows: list.length > 0, noResults: ALL.length > 0 && list.length === 0, rows,
+      tableOverflowX: isMobile ? 'auto' : 'visible', tableMinWidth: isMobile ? 'min-width:720px;' : '',
+      showPagination: list.length > PER_PAGE, page, pageCount,
+      rangeLabel: 'Showing ' + (startIdx + 1) + '–' + (startIdx + pageItems.length) + ' of ' + list.length,
+      onPage: (p) => this.setState({ page: p }),
+
+      cardPad: mvp ? '24px 0 16px' : '0 0 16px',
+      showTabs: !mvp, onSubsTab: tab === 'subs', onRequestsTab: tab === 'requests',
+      tabSubs: tabBtn(tab === 'subs'), tabReq: tabBtn(tab === 'requests'),
+      subsCount, reqCount,
+      subsPillBg: tab === 'subs' ? '#D2EFF7' : '#F0F0F0', subsPillFg: tab === 'subs' ? '#006DCC' : '#4A4A4A',
+      reqPillBg: tab === 'requests' ? '#D2EFF7' : (reqCount > 0 ? '#FDDDBB' : '#F0F0F0'), reqPillFg: tab === 'requests' ? '#006DCC' : (reqCount > 0 ? '#202020' : '#4A4A4A'),
+      showSubsTab: () => this.setState({ tab: 'subs' }), showReqTab: () => this.setState({ tab: 'requests' }),
+      hasRequests: requestRows.length > 0, noRequests: requestRows.length === 0, requestRows,
+      showToast: !!s.toast, toastText: s.toast,
+      toastActions: [{ label: 'Dismiss', tone: 'accent', onClick: () => this.setState({ toast: '' }) }],
+
+      newOpen,
+      openNew: () => this.setState({ newOpen: true, mode: 'interest' }),
+      closeNew: () => this.setState(this.resetNew()),
+      modeCards: [modeCard('interest', 'Request new content', 'Request a subscription for a platform. We set it up for you and it appears under Subscriptions once it’s active.'), modeCard('proof', 'Missing content from dashboard', 'Upload a contract to confirm a subscription you already hold.')],
+      interestMode: s.mode === 'interest', proofMode: s.mode === 'proof',
+      nPlatform: s.nPlatform, hasPlatform: !!plat, pkgOpts, nNote: s.nNote,
+      onPlatform: (e) => this.setState({ nPlatform: e.target.value, nPkgs: [] }),
+      onNote: (e) => this.setState({ nNote: e.target.value }),
+      submitDisabled: !(plat && s.nPkgs.length > 0),
+      submitRequest: () => {
+        if (!plat || !s.nPkgs.length) return;
+        const req = { id: Date.now(), platform: plat.name, logo: plat.logo, connected: plat.connected,
+          packages: plat.packages.filter(p => s.nPkgs.indexOf(p) !== -1), note: s.nNote.trim(), submitted: TODAY_ISO, dismissOn: addDays(TODAY_ISO, 30) };
+        this.setState(st => Object.assign({ requests: st.requests.concat([req]), tab: 'requests' }, this.resetNew()));
+        this.flash('Request for ' + plat.name + ' submitted. It stays here until the subscription is activated.');
+      },
+
+      showDrop, onDragOver: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+      onDrop: (e) => { if (e && e.preventDefault) e.preventDefault(); const fl = e && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; this.pickFile(fl); },
+      onFilePick: (e) => { const fl = e.target.files && e.target.files[0]; this.pickFile(fl); e.target.value = ''; },
+      fileError: ps === 'badtype' || ps === 'toolarge', fileErrorText,
+      hasFile: !!s.file, fileName: s.file ? s.file.name : '', fileNote: ps === 'analysing' ? 'Reading your contract and checking the subscription' : (s.file ? fmtSize(s.file.size) : ''),
+      analysing: ps === 'analysing', notAnalysing: ps !== 'analysing',
+      proofSuccess: ps === 'success', proofFailed, failText, foundFacts,
+      successText: res && res.plat ? 'Subscription confirmed. ' + res.plat.name + ' was added to your subscriptions as active.' : '',
+      failActions: [
+        { label: 'Contact support', tone: 'accent', onClick: goSupport },
+        { label: 'Request new content', tone: 'accent', onClick: () => this.setState({ mode: 'interest', nPlatform: res && res.plat ? res.plat.id : '', nPkgs: [], file: null, proofState: 'idle', proofResult: null }) }
+      ],
+      resetProof: () => this.setState({ file: null, proofState: 'idle', proofResult: null }),
+      viewSubs: () => { this.setState(Object.assign({ tab: 'subs', page: 1, sortKey: 'expiration', sortRev: false }, this.resetNew())); },
+      closeLabel: ps === 'success' ? 'Close' : 'Cancel',
+
+      rdOpen: !mvp && !!rx, rdLogo: rx ? rx.logo : '', rdPlatform: rx ? rx.platform : '', rdFacts,
+      rdPackageCount: rx ? rx.packages.length : 0, rdPackages: rx ? rx.packages.map(p => ({ label: p })) : [],
+      rdNote: rx && rx.note ? rx.note : 'No message added.', rdNoteColor: rx && rx.note ? '#202020' : '#878787', rdNoteWeight: rx && rx.note ? '400' : '400',
+      closeReqDetails: () => this.setState({ reqDetailsId: null, confirmDismiss: false }),
+      askDismiss: () => this.setState({ confirmDismiss: true }),
+      confirmOpen: !mvp && !!rx && s.confirmDismiss,
+      confirmBody: rx ? 'The request for ' + rx.platform + ' (' + plural(rx.packages.length, 'package') + ') is removed from your list. If our team has already started setting it up, you can submit a new request at any time.' : '',
+      closeConfirm: () => this.setState({ confirmDismiss: false }),
+      runDismiss: () => {
+        if (!rx) return;
+        this.setState(st => ({ requests: st.requests.filter(y => y.id !== rx.id), reqDetailsId: null, confirmDismiss: false }));
+        this.flash('Request for ' + rx.platform + ' dismissed.');
+      },
+      countLabel: list.length + (list.length === 1 ? ' entitlement' : ' entitlements'),
+      openHoldings: () => this.setState({ holdOpen: true, holdSend: 'me', holdEmails: '', holdError: '', holdPlatform: '' }),
+      closeHoldings: () => this.setState({ holdOpen: false }),
+      holdOpen: s.holdOpen,
+      holdPlatform: s.holdPlatform, holdSendDisabled: !s.holdPlatform,
+      holdPlatOpts: Array.from(new Set(ALL.filter(x => x.kind !== 'article' && statusOf(x) !== 'expired').map(x => x.platform))).sort().map(p => ({ value: p, label: p })),
+      onHoldPlatform: e => this.setState({ holdPlatform: e.target.value }),
+      holdSend: s.holdSend,
+      holdSendOpts: [{ value: 'me', label: 'Only me' }, { value: 'admins', label: 'All administrators of this organization' }, { value: 'list', label: 'Email list' }],
+      onHoldSend: e => this.setState({ holdSend: e.target.value, holdError: '' }),
+      showHoldEmails: s.holdSend === 'list',
+      holdEmails: s.holdEmails, hasHoldError: !!s.holdError, holdError: s.holdError,
+      onHoldEmails: e => this.setState({ holdEmails: e.target.value, holdError: '' }),
+      sendHoldings: () => {
+        if (!s.holdPlatform) return
+        if (s.holdSend === 'list') {
+          const parts = s.holdEmails.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean)
+          const bad = parts.filter(x => !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(x))
+          if (!parts.length) { this.setState({ holdError: 'Enter at least one email address.' }); return }
+          if (bad.length) { this.setState({ holdError: 'Check these addresses: ' + bad.join(', ') }); return }
+        }
+        const now = new Date()
+        const p2 = n => String(n).padStart(2, '0')
+        const C = window.CFO || {}
+        if (C.activity && C.activity.log) {
+          C.activity.log({
+            key: 'holdings-' + Date.now() + ':v4:', type: 'Holdings report requested', action: 'Create', entity: 'Holdings report', sub: 'KBART Phase II A-Z',
+            actor: (C.user && C.user.email) || 'lee.chen@stclements.edu',
+            date: p2(now.getMonth() + 1) + '/' + p2(now.getDate()) + '/' + now.getFullYear(), time: p2(now.getHours()) + ':' + p2(now.getMinutes()), days: 0,
+            summary: 'A KBART Phase II A-Z holdings report was requested.', facts: [['Report', 'KBART Phase II A-Z'], ['Platform', s.holdPlatform], ['Format', 'Tab-separated KBART']]
+          })
+        }
+        this.setState({ holdOpen: false })
+        this.flash('Holdings report for ' + s.holdPlatform + ' requested. It will be emailed shortly.')
+      },
+      detailsOpen: !!dx,
+      closeDetails: () => this.setState({ detailsId: null, downloading: false }),
+      downloadLabel: s.downloading ? 'Downloading…' : 'Download',
+      onDownload: () => {
+        if (this.dlTimer) clearTimeout(this.dlTimer);
+        this.setState({ downloading: true });
+        this.dlTimer = setTimeout(() => this.setState({ downloading: false }), 1500);
+      }
+    }, d);
+  }
+}
+
+</script>
+</body>
+</html>

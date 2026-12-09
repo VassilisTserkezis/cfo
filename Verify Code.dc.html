@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+  <script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+  <script src="theme.js"></script>
+  <style>
+    body { margin: 0; font-family: var(--font-sans); color: var(--grey-dark); background: var(--white); }
+    a { color: var(--brand-link, var(--connect-primary)); text-decoration: none; }
+    a:hover { color: var(--brand-link-hover, var(--connect-primary-dark)); }
+  </style>
+</helmet>
+
+<dc-import name="Auth Shell" hint-size="100%,100vh">
+    <div style="--connect-primary:{{ brandBtn }};--connect-primary-dark:{{ brandBtnHover }};--brand-link:{{ brandLink }};--brand-link-hover:{{ brandLinkHover }}">
+    <div style="margin-bottom:24px;display:flex;justify-content:center">{{ brandLogo }}</div>
+    <h1 style="font-size:24px;font-weight:700;margin:0 0 4px;text-align:center">Enter verification code</h1>
+    <div style="display:flex;justify-content:center;margin:16px 0"><span style="display:inline-flex;align-items:center;gap:8px;padding:11px 32px;border:1px solid var(--grey-cloud);background:var(--grey-white);border-radius:32px;font-size:14px;font-weight:500;color:var(--grey-dark);word-break:break-all"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="email" size="20" color="var(--grey-medium)" hint-size="20px,20px"></x-import> {{ email }}</span></div>
+    <p style="font-size:14px;font-weight:400;line-height:24px;text-align:center;color:var(--grey-dark);margin:0 auto 4px">We've sent a 6-digit verification code to your email.</p>
+    <p style="font-size:14px;font-weight:400;line-height:24px;text-align:center;color:var(--grey-dark);margin:0 auto 24px">Enter it below to continue.</p>
+
+    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:20px">
+      <input id="otp-0" inputmode="numeric" maxlength="1" value="{{ d0 }}" onInput="{{ onDigit0 }}" onKeyDown="{{ onKey0 }}" style="width:48px;height:56px;text-align:center;font-family:var(--font-sans);font-size:22px;font-weight:600;color:var(--grey-dark);border:1px solid var(--grey-medium);border-radius:4px;outline:none" style-focus="border-color:var(--grey-dark);box-shadow:0 0 0 1px var(--grey-dark)">
+      <input id="otp-1" inputmode="numeric" maxlength="1" value="{{ d1 }}" onInput="{{ onDigit1 }}" onKeyDown="{{ onKey1 }}" style="width:48px;height:56px;text-align:center;font-family:var(--font-sans);font-size:22px;font-weight:600;color:var(--grey-dark);border:1px solid var(--grey-medium);border-radius:4px;outline:none" style-focus="border-color:var(--grey-dark);box-shadow:0 0 0 1px var(--grey-dark)">
+      <input id="otp-2" inputmode="numeric" maxlength="1" value="{{ d2 }}" onInput="{{ onDigit2 }}" onKeyDown="{{ onKey2 }}" style="width:48px;height:56px;text-align:center;font-family:var(--font-sans);font-size:22px;font-weight:600;color:var(--grey-dark);border:1px solid var(--grey-medium);border-radius:4px;outline:none" style-focus="border-color:var(--grey-dark);box-shadow:0 0 0 1px var(--grey-dark)">
+      <input id="otp-3" inputmode="numeric" maxlength="1" value="{{ d3 }}" onInput="{{ onDigit3 }}" onKeyDown="{{ onKey3 }}" style="width:48px;height:56px;text-align:center;font-family:var(--font-sans);font-size:22px;font-weight:600;color:var(--grey-dark);border:1px solid var(--grey-medium);border-radius:4px;outline:none" style-focus="border-color:var(--grey-dark);box-shadow:0 0 0 1px var(--grey-dark)">
+      <input id="otp-4" inputmode="numeric" maxlength="1" value="{{ d4 }}" onInput="{{ onDigit4 }}" onKeyDown="{{ onKey4 }}" style="width:48px;height:56px;text-align:center;font-family:var(--font-sans);font-size:22px;font-weight:600;color:var(--grey-dark);border:1px solid var(--grey-medium);border-radius:4px;outline:none" style-focus="border-color:var(--grey-dark);box-shadow:0 0 0 1px var(--grey-dark)">
+      <input id="otp-5" inputmode="numeric" maxlength="1" value="{{ d5 }}" onInput="{{ onDigit5 }}" onKeyDown="{{ onKey5 }}" style="width:48px;height:56px;text-align:center;font-family:var(--font-sans);font-size:22px;font-weight:600;color:var(--grey-dark);border:1px solid var(--grey-medium);border-radius:4px;outline:none" style-focus="border-color:var(--grey-dark);box-shadow:0 0 0 1px var(--grey-dark)">
+    </div>
+
+    <sc-if value="{{ notExpired }}" hint-placeholder-val="{{ true }}">
+      <p style="font-size:14px;font-weight:400;text-align:center;color:var(--grey-muted);margin:0 0 8px">Your code expires in <strong style="color:var(--grey-dark)">{{ timeLabel }}</strong></p>
+      <div style="display:flex;align-items:center;justify-content:center;margin-bottom:20px">
+        <span style="font-size:14px;color:var(--grey-dark)">Didn't get a code?</span>
+        <button onClick="{{ sendNewCode }}" style="border:none;background:none;padding:0;margin-inline-start:8px;font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--brand-link, var(--connect-primary));text-decoration:underline;cursor:pointer">Send new code</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ expired }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;justify-content:center;margin-bottom:20px">
+        <button onClick="{{ sendNewCode }}" style="border:none;background:none;padding:0;font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--brand-link, var(--connect-primary));text-decoration:underline;cursor:pointer">Send new code</button>
+      </div>
+    </sc-if>
+
+    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="contained" fullWidth="{{ true }}" onClick="{{ verify }}" hint-size="100%,40px">Verify</x-import>
+    <button onClick="{{ onBack }}" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;width:100%;border:none;background:none;color:var(--grey-muted);font-family:var(--font-sans);font-size:13px;font-weight:500;cursor:pointer;padding:0;margin-top:16px">
+      <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="arrow_back" size="18" color="var(--grey-muted)" hint-size="18px,18px"></x-import> Back
+    </button>
+    </div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: {&quot;width&quot;: 520, &quot;height&quot;: 680},
+  &quot;brand&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;default&quot;: &quot;CONNECT&quot;, &quot;options&quot;: [&quot;CONNECT&quot;,&quot;Wiley&quot;,&quot;Sage&quot;,&quot;Cabi&quot;,&quot;Gateway&quot;,&quot;MAG&quot;,&quot;SCUP&quot;,&quot;PB&amp;J&quot;,&quot;Placeholder&quot;], &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Brand&quot;},
+  &quot;hasPassword&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Flow&quot;},
+  &quot;email&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;lee.chen@stclements.edu&quot;, &quot;tsType&quot;: &quot;string&quot;},
+  &quot;onBack&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;() =&gt; void&quot;},
+  &quot;onVerified&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;(code: string) =&gt; void&quot;}
+}">
+class Component extends DCLogic {
+  state = { digits: ['','','','','',''], secondsLeft: 300 };
+  componentDidMount() {
+    if (!window.__BRANDS) { this._bp = setInterval(() => { if (window.__BRANDS) { clearInterval(this._bp); this.forceUpdate(); } }, 40); }
+    this._timer = setInterval(() => {
+      this.setState(s => ({ secondsLeft: s.secondsLeft > 0 ? s.secondsLeft - 1 : 0 }));
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this._timer); }
+  setDigit(i, v) {
+    const val = (v || '').replace(/[^0-9]/g, '').slice(-1);
+    this.setState(s => { const d = s.digits.slice(); d[i] = val; return { digits: d }; });
+    if (val && i < 5) { const n = document.getElementById('otp-' + (i + 1)); if (n) n.focus(); }
+  }
+  onKey(i, e) {
+    if (e.key === 'Backspace' && !this.state.digits[i] && i > 0) {
+      const p = document.getElementById('otp-' + (i - 1)); if (p) p.focus();
+    }
+  }
+  _bt() {
+    const g = window.__getBrand; const n = this.props.brand ?? 'CONNECT';
+    const t = g ? g(n) : { btn:'#006DCC', btnHover:'#00589E', link:'#006DCC', linkHover:'#00589E', secondary:'#006DCC', name:'CONNECT', logoSrc:'assets/logos/connect-default.svg', logoH:'28px', profileH:'24px', showName:false, marketing:'' };
+    const brandLogo = React.createElement('img',{src:(t.logo||t.logoSrc),alt:t.name,style:{height:t.logoH,width:'auto',display:'block'}});
+    return { brand:n, brandBtn:t.btn, brandBtnHover:t.btnHover, brandLink:t.link, brandLinkHover:t.linkHover, brandSecondary:t.secondary, brandName:t.name, logoSrc:t.logoSrc, logoH:t.logoH, profileH:t.profileH, showName:t.showName, marketingMessage:t.marketing, brandLogo:brandLogo };
+  }
+  renderVals() {
+    const s = this.state;
+    const hasPassword = this.props.hasPassword ?? false;
+    const mm = Math.floor(s.secondsLeft / 60);
+    const ss = String(s.secondsLeft % 60).padStart(2, '0');
+    const vals = {
+      ...this._bt(),
+      email: this.props.email ?? 'lee.chen@stclements.edu',
+      timeLabel: mm + ':' + ss,
+      notExpired: s.secondsLeft > 0,
+      expired: s.secondsLeft === 0,
+      onBack: this.props.onBack ?? (() => {}),
+      sendNewCode: () => this.setState({ secondsLeft: 300, digits: ['','','','','',''] }),
+      verify: () => {
+        const done = this.props.onVerified ?? (() => {
+          window.location.href = hasPassword ? 'Profile Dashboard.dc.html' : 'Profile Dashboard.dc.html';
+        });
+        done(this.state.digits.join(''));
+      },
+    };
+    for (let i = 0; i < 6; i++) {
+      vals['d' + i] = s.digits[i];
+      vals['onDigit' + i] = (e) => this.setDigit(i, e.target.value);
+      vals['onKey' + i] = (e) => this.onKey(i, e);
+    }
+    return vals;
+  }
+}
+</script>
+</body>
+</html>

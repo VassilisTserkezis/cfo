@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+<script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+<script src="./cfo-config.js"></script>
+<style>
+  body { margin: 0; background: #FBFBFB; }
+  a { color: #006DCC; }
+  a:hover { color: #00589E; }
+  @keyframes overlayIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes sidebarIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }
+  @keyframes panelIn { from { transform: translateY(-4px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes drawerIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+</style>
+</helmet>
+<div style="height:100vh;overflow:hidden;background:#FBFBFB;font-family:Montserrat,sans-serif;display:flex;flex-direction:column;gap:1px;align-items:stretch">
+  <x-import component-from-global-scope="CFOHeader" from="./CFOHeader.jsx" org="{{ org }}" user="{{ user }}" on-sidebar-click="{{ toggleSidebar }}" hint-size="100%,64px"></x-import>
+  <div style="display:flex;flex-direction:row;align-items:stretch;flex:1 1 auto;min-height:0">
+    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+      <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="platforms" sections="{{ navSections }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+    </sc-if>
+    <sc-if value="{{ showSidebarOverlay }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;inset:0;z-index:70;display:flex;flex-direction:row;align-items:stretch">
+        <div onClick="{{ closeSidebar }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+        <div style="position:relative;height:100%;animation:sidebarIn .2s ease">
+          <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="platforms" sections="{{ navSections }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+        </div>
+      </div>
+    </sc-if>
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;overflow-y:auto">
+      <div style="width:100%;max-width:1600px;box-sizing:border-box;padding:{{ contentPadding }}px;display:flex;flex-direction:column;gap:24px">
+
+        <div style="display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:wrap">
+          <a href="CFO-Overview.dc.html" style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Home</a>
+          <span style="font-size:14px;font-weight:400;line-height:16px;color:#878787">/</span>
+          <span style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Platforms &amp; Services</span>
+        </div>
+
+        <div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between">
+        <div style="max-width:640px;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:24px;font-weight:600;line-height:32px;color:#202020">Platforms &amp; Services</span>
+          <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">The platforms and services on Connect, grouped by publisher, and whether each one is connected to your organization.</span>
+        </div>
+        <div role="group" aria-label="List density" style="flex-shrink:0;display:inline-flex;border:1px solid #E2E2E2;border-radius:8px;overflow:hidden;background:#FFFFFF">
+          <button type="button" aria-label="Detailed view" title="Detailed view" aria-pressed="{{ isDetailed }}" onClick="{{ setDetailed }}" style="{{ densDetailedStyle }}"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="M20 13H3c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h17c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zm-1 6H4v-4h15v4zm1-16H3c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1zm-1 6H4V5h15v4z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></button>
+          <button type="button" aria-label="Compact view" title="Compact view" aria-pressed="{{ isCompact }}" onClick="{{ setCompact }}" style="{{ densCompactStyle }}"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="M4 15h16v-2H4v2zm0 4h16v-2H4v2zm0-8h16V9H4v2zm0-6v2h16V5H4z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></button>
+        </div>
+        </div>
+
+        <sc-if value="{{ showToast }}" hint-placeholder-val="{{ false }}">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Notification" severity="success" actions="{{ toastActions }}" hint-size="100%,56px">{{ toastText }}</x-import>
+        </sc-if>
+
+        <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+        <div style="{{ segGroupStyle }}">
+          <button type="button" onClick="{{ showConnected }}" style="{{ segConnected }}">
+            <span>Connected</span>
+            <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:{{ connectedCountBg }};color:{{ connectedCountFg }};font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ connectedCount }}</span>
+          </button>
+          <button type="button" onClick="{{ showNotConnected }}" style="{{ segNotConnected }}">
+            <span>Not connected</span>
+            <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:{{ notConnectedCountBg }};color:{{ notConnectedCountFg }};font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ notConnectedCount }}</span>
+          </button>
+        </div>
+
+        <span style="font-size:14px;font-weight:400;line-height:24px;color:#4A4A4A;text-wrap:pretty">{{ tabIntro }}</span>
+        </sc-if>
+
+        <sc-if value="{{ onConnectedView }}" hint-placeholder-val="{{ true }}">
+        <div style="{{ listStyle }}">
+          <sc-for list="{{ connectedPublishers }}" as="pub" hint-placeholder-count="3">
+            <div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:column">
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center;padding:{{ headPad }}">
+                <img src="{{ pub.logo }}" alt="" style="width:48px;height:48px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:6px;box-sizing:border-box">
+                <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+                  <sc-if value="{{ isDetailed }}" hint-placeholder-val="{{ true }}">
+                    <span style="font-size: 16px; font-weight: 700; line-height: 24px; color: #202020">{{ pub.name }}</span>
+                  </sc-if>
+                  <sc-if value="{{ isCompact }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center">
+                      <sc-for list="{{ pub.platforms }}" as="chip" hint-placeholder-count="3">
+                        <span style="display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;border:1px solid #E2E2E2;background:#FFFFFF;font-size:13px;font-weight:600;line-height:18px;color:#202020">{{ chip.name }}</span>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div>
+                <div style="flex-shrink:0;display:flex;flex-direction:row;gap:12px;align-items:center">
+                  <sc-if value="{{ pub.showLabel }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">{{ pub.sentLabel }}</span>
+                  </sc-if>
+                  <sc-if value="{{ pub.showConnect }}" hint-placeholder-val="{{ false }}">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" on-click="{{ pub.onConnect }}" hint-size="100px,40px">Connect</x-import>
+                  </sc-if>
+                  <sc-if value="{{ pub.showReview }}" hint-placeholder-val="{{ false }}">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" muted="{{ true }}" on-click="{{ pub.onReview }}" hint-size="130px,40px">View request</x-import>
+                  </sc-if>
+                  <sc-if value="{{ pub.showMenu }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:relative;display:inline-flex">
+                      <button type="button" aria-label="More actions" aria-haspopup="menu" title="More actions" onClick="{{ pub.onMenu }}" style="width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+                        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="MoreHoriz" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import>
+                      </button>
+                      <sc-if value="{{ pub.menuOpen }}" hint-placeholder-val="{{ false }}">
+                        <div onClick="{{ closeMenu }}" style="position:fixed;inset:0;z-index:25"></div>
+                        <div role="menu" aria-label="Publisher actions" style="position:absolute;top:44px;right:0;z-index:30;box-sizing:border-box;width:200px;padding:8px;border:1px solid #E2E2E2;border-radius:8px;background:#FFFFFF;box-shadow:0 4px 16px rgba(32,32,32,.12);display:flex;flex-direction:column;gap:2px;animation:panelIn .2s ease">
+                          <button type="button" role="menuitem" onClick="{{ pub.onNewRequest }}" style="display:flex;flex-direction:row;gap:10px;align-items:center;padding:10px;border:none;border-radius:4px;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;text-align:left;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0"><span>Requests</span>
+                          </button>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+              <sc-if value="{{ isDetailed }}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{ pub.platforms }}" as="plat" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:row;gap:16px;align-items:center;padding:16px 24px;border-top:1px solid #F0F0F0">
+                  <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+                    <span style="font-size:14px;font-weight:700;line-height:20px;color:#202020">{{ plat.name }}</span>
+                    <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ plat.note2 }}</span>
+                    <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ plat.note }}</span>
+                  </div>
+                  <sc-if value="{{ showChips }}" hint-placeholder-val="{{ true }}">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="success" hint-size="88px,22px">Connected</x-import>
+                  </sc-if>
+                </div>
+              </sc-for>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ onNotConnectedView }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ listStyle }}">
+          <sc-for list="{{ notConnectedPublishers }}" as="pub" hint-placeholder-count="3">
+            <div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:column">
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center;padding:{{ headPad }}">
+                <img src="{{ pub.logo }}" alt="" style="width:48px;height:48px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:6px;box-sizing:border-box">
+                <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+                  <sc-if value="{{ isDetailed }}" hint-placeholder-val="{{ true }}">
+                    <span style="font-size: 16px; font-weight: 700; line-height: 24px; color: #202020">{{ pub.name }}</span>
+                  </sc-if>
+                  <sc-if value="{{ isCompact }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center">
+                      <sc-for list="{{ pub.platforms }}" as="chip" hint-placeholder-count="3">
+                        <span style="display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;border:1px solid #E2E2E2;background:#FFFFFF;font-size:13px;font-weight:600;line-height:18px;color:#202020">{{ chip.name }}</span>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div>
+                <div style="flex-shrink:0;display:flex;flex-direction:row;gap:12px;align-items:center">
+                  <sc-if value="{{ pub.showLabel }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">{{ pub.sentLabel }}</span>
+                  </sc-if>
+                  <sc-if value="{{ pub.showConnect }}" hint-placeholder-val="{{ false }}">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" on-click="{{ pub.onConnect }}" hint-size="100px,40px">Connect</x-import>
+                  </sc-if>
+                  <sc-if value="{{ pub.showReview }}" hint-placeholder-val="{{ false }}">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" muted="{{ true }}" on-click="{{ pub.onReview }}" hint-size="130px,40px">View request</x-import>
+                  </sc-if>
+                  <sc-if value="{{ pub.showMenu }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:relative;display:inline-flex">
+                      <button type="button" aria-label="More actions" aria-haspopup="menu" title="More actions" onClick="{{ pub.onMenu }}" style="width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+                        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="MoreHoriz" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import>
+                      </button>
+                      <sc-if value="{{ pub.menuOpen }}" hint-placeholder-val="{{ false }}">
+                        <div onClick="{{ closeMenu }}" style="position:fixed;inset:0;z-index:25"></div>
+                        <div role="menu" aria-label="Publisher actions" style="position:absolute;top:44px;right:0;z-index:30;box-sizing:border-box;width:200px;padding:8px;border:1px solid #E2E2E2;border-radius:8px;background:#FFFFFF;box-shadow:0 4px 16px rgba(32,32,32,.12);display:flex;flex-direction:column;gap:2px;animation:panelIn .2s ease">
+                          <button type="button" role="menuitem" onClick="{{ pub.onNewRequest }}" style="display:flex;flex-direction:row;gap:10px;align-items:center;padding:10px;border:none;border-radius:4px;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;text-align:left;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+                            <span>New request</span>
+                          </button>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+              <sc-if value="{{ isDetailed }}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{ pub.platforms }}" as="plat" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:row;gap:16px;align-items:center;padding:16px 24px;border-top:1px solid #F0F0F0">
+                  <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column"><span style="font-size: 14px; font-weight: 700; line-height: 20px; color: #202020">{{ plat.name }}</span>
+                  </div>
+                  <span style="flex-shrink:0;font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">{{ plat.statusLabel }}</span>
+                </div>
+              </sc-for>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ drawerOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeDrawer }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div role="dialog" aria-modal="true" aria-label="Connect with publisher" style="position:relative;width:540px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">{{ drawerTitle }}</span>
+          <button type="button" onClick="{{ closeDrawer }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+          <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">{{ drawerIntro }}</span>
+
+          <div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+            <img src="{{ drawerLogo }}" alt="" style="width:48px;height:48px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:6px;box-sizing:border-box">
+            <div style="display:flex;flex-direction:column">
+              <span style="font-size:16px;font-weight:700;line-height:24px;color:#202020">{{ drawerPub }}</span>
+              <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ drawerPlat }}</span>
+            </div>
+          </div>
+
+          <sc-if value="{{ reviewMode }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <sc-for list="{{ subList }}" as="sb" hint-placeholder-count="1">
+                <div style="box-sizing:border-box;border:1px solid #E2E2E2;border-radius:8px;overflow:hidden;display:flex;flex-direction:column">
+                  <div style="padding:12px 16px;background:#FBFBFB;border-bottom:1px solid #F0F0F0;font-size:12px;font-weight:600;line-height:16px;color:#4A4A4A">{{ sb.heading }}</div>
+                  <div style="padding:16px;display:flex;flex-direction:column;gap:16px">
+                    <div style="display:flex;flex-direction:column;gap:2px">
+                      <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">Topics of interest</span>
+                      <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020;text-wrap:pretty">{{ sb.topics }}</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:2px">
+                      <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">Message</span>
+                      <span style="display:block;font-size:14px;font-weight:{{ sb.noteWeight }};line-height:22px;color:{{ sb.noteColor }};white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty">{{ sb.note }}</span>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ formMode }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:24px">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">Topics of interest</span>
+              <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">Select one or more topics you would like to discuss.</span>
+            </div>
+            <sc-for list="{{ topicOpts }}" as="tp" hint-placeholder-count="6">
+              <label style="{{ tp.style }}">
+                <input type="checkbox" checked="{{ tp.checked }}" onChange="{{ tp.onToggle }}" style="width:16px;height:16px;margin:2px 0 0;flex-shrink:0;accent-color:#006DCC;cursor:pointer">
+                <span style="min-width:0;display:flex;flex-direction:column">
+                  <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">{{ tp.label }}</span>
+                  <sc-if value="{{ tp.hasDesc }}" hint-placeholder-val="{{ true }}">
+                    <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ tp.desc }}</span>
+                  </sc-if>
+                </span>
+              </label>
+            </sc-for>
+          </div>
+
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Textarea" label="Message (optional)" value="{{ dNote }}" on-input="{{ onNote }}" placeholder="Tell us anything that helps (e.g. the best person to contact)." hint-size="100%,120px"></x-import>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="flex-shrink:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <sc-if value="{{ formMode }}" hint-placeholder-val="{{ true }}">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" disabled="{{ submitDisabled }}" on-click="{{ submitInterest }}" hint-size="170px,48px">Submit request</x-import>
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="lg" muted="{{ true }}" on-click="{{ cancelForm }}" hint-size="100px,48px">Cancel</x-import>
+          </sc-if>
+          <sc-if value="{{ reviewMode }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" on-click="{{ newRequest }}" hint-size="190px,48px">Send a new request</x-import>
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="lg" muted="{{ true }}" on-click="{{ closeDrawer }}" hint-size="100px,48px">Close</x-import>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;mvp&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;label&quot;:&quot;MVP&quot;}}">
+class Component extends DCLogic {
+  state = { sidebarOpen: false, view: 'connected', drawer: null, mode: 'form', topics: [], note: '', sent: [], menu: null, density: 'detailed', toast: '' };
+  componentDidMount() {
+    this.onResize = () => this.setState({ vw: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+    this.onResize();
+  }
+  componentWillUnmount() {
+    if (this.onResize) window.removeEventListener('resize', this.onResize);
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+  }
+  flash(text) {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.setState({ toast: text });
+    this.toastTimer = setTimeout(() => this.setState({ toast: '' }), 7000);
+  }
+  renderVals() {
+    const isDesktop = (this.state.vw || window.innerWidth) >= 1024;
+    const isMobile = (this.state.vw || window.innerWidth) < 768;
+    const C = window.CFO || {};
+    const org = C.org || {};
+    const user = C.user || {};
+    const view = this.state.view;
+
+    const connectedPublishers = [
+      { name: 'Wiley', logo: 'assets/logos/org-square-wiley.svg', countLabel: '2 platforms', platforms: [
+        { name: 'Wiley Online Library', note: 'Connected since July 2023. 4 subscriptions and 1 gateway.' },
+        { name: 'Wiley Analytical Science', note: 'Connected since June 2024. 2 subscriptions.' }
+      ] },
+      { name: 'CABI', logo: 'assets/logos/org-square-cabi.svg', countLabel: '1 platform', platforms: [
+        { name: 'CABI Digital Library', note: 'Connected since May 2024. 2 subscriptions.' }
+      ] },
+      { name: 'Sage', logo: 'assets/logos/org-square-sage.svg', countLabel: '2 platforms', platforms: [
+        { name: 'Sage Journals', note: 'Connected since February 2024. 2 subscriptions and 1 gateway.' },
+        { name: 'Sage Research Methods', note: 'Connected since February 2024. 1 subscription and 1 gateway.' }
+      ] },
+      { name: 'Becaris', logo: 'assets/logos/org-square-becaris.svg', countLabel: '1 platform', platforms: [
+        { name: 'Becaris Journals', note: 'Connected since September 2025. 2 subscriptions.' }
+      ] },
+      { name: 'PNAS', logo: 'assets/logos/org-square-pnas.svg', countLabel: '1 platform', platforms: [
+        { name: 'PNAS Journals', note: 'Connected since February 2025. 1 subscription.' }
+      ] },
+      { name: 'UTB', logo: 'assets/logos/org-square-utb.svg', countLabel: '1 platform', platforms: [
+        { name: 'UTB eLibrary', note: 'Connected since July 2025. 2 subscriptions.' }
+      ] },
+      { name: 'ACS', logo: 'assets/logos/org-square-acs.svg', countLabel: '1 platform', platforms: [
+        { name: 'ACS Publications', note: 'Connected since April 2025. 1 gateway.' }
+      ] },
+      { name: 'SCUP', logo: 'assets/logos/org-square-scup.svg', countLabel: '1 platform', platforms: [
+        { name: 'SCUP Journals', note: 'Connected since October 2024. No current contracts.' }
+      ] },
+      { name: 'IEEE', logo: 'assets/logos/org-square-ieee.svg', countLabel: '1 platform', platforms: [
+        { name: 'IEEE Xplore', note: 'Connected since November 2022. 1 gateway.' }
+      ] }
+    ];
+
+    const notConnectedPublishers = [
+      { name: 'American Society of Microbiology', logo: 'assets/logos/org-square-asm.svg', countLabel: '2 platforms', platforms: [
+        { name: 'ASM Journals', note: 'No subscription on record.' },
+        { name: 'ASM Journals Submission & Peer Review', note: 'No subscription on record.' }
+      ] },
+      { name: 'Sage', logo: 'assets/logos/org-square-sage.svg', countLabel: '1 platform', platforms: [
+        { name: 'Mary Ann Liebert Journals', note: 'No subscription on record.' }
+      ] },
+      { name: 'MAG', logo: 'assets/logos/org-square-mag.svg', countLabel: '1 platform', platforms: [
+        { name: 'MAG Digital Library', note: 'No subscription on record.' }
+      ] },
+      { name: 'UTB', logo: 'assets/logos/org-square-utb.svg', countLabel: '1 platform', platforms: [
+        { name: 'utb.de', note: 'No subscription on record.' }
+      ] }
+    ];
+
+    const connectedCount = connectedPublishers.reduce((n, p) => n + p.platforms.length, 0);
+    const notConnectedCount = notConnectedPublishers.reduce((n, p) => n + p.platforms.length, 0);
+
+    const densBtn = (active) => 'display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border:none;font-family:Montserrat,sans-serif;font-size:14px;line-height:20px;cursor:pointer;transition:background .2s ease,color .2s ease;font-weight:' + (active ? '600' : '500') + ';color:' + (active ? '#006DCC' : '#202020') + ';background:' + (active ? '#F2FBFC' : '#FFFFFF')
+    const segBtn = (active) => ({
+      display: 'inline-flex', gap: '8px', alignItems: 'center', height: '40px', padding: '0 4px', border: 'none',
+      borderBottom: active ? '2px solid #006DCC' : '2px solid transparent', background: 'transparent', cursor: 'pointer',
+      fontFamily: 'Montserrat,sans-serif', fontSize: '14px', fontWeight: active ? '600' : '500',
+      color: active ? '#202020' : '#4A4A4A'
+    });
+    // ---- express interest in connecting (shown when mvp is off) ----
+    const mvp = this.props.mvp !== false;
+    const showInterest = !mvp;
+    const st0 = this.state;
+    const sent = st0.sent || [];
+    const dr = st0.drawer;
+    const TOPICS = ['Subscriptions', 'AI services', 'Open access agreements', 'Training and onboarding', 'Other topic'];
+    const TOPIC_DESC = { 'Subscriptions': 'Journals, Articles, Books, Videos etc', 'AI services': 'Scholar Gateway or other services' };
+    const hdr = (conn, pub) => {
+      const key = (conn ? 'c:' : 'n:') + pub.name;
+      const done = sent.some(x => x.key === key);
+      const target = { key, pub: pub.name, logo: pub.logo, plat: pub.platforms.map(p => p.name).join(', ') };
+      const openForm = () => this.setState({ drawer: target, mode: 'form', topics: [], note: '', menu: null });
+      const openReview = () => this.setState({ drawer: target, mode: 'review', topics: [], note: '', menu: null });
+      return {
+        showConnect: !conn && showInterest && !done,
+        showReview: !conn && showInterest && done,
+        showMenu: conn && showInterest,
+        showLabel: showInterest && done,
+        sentLabel: conn ? 'Request submitted' : 'Submitted',
+        onConnect: openForm, onReview: openReview,
+        menuOpen: st0.menu === key,
+        onMenu: () => this.setState({ menu: st0.menu === key ? null : key }),
+        onNewRequest: done ? openReview : openForm
+      };
+    };
+    const connectedView = connectedPublishers.map(pub => Object.assign({}, pub, hdr(true, pub), {
+      platforms: pub.platforms.map(pl => {
+        const i = pl.note.indexOf('. ');
+        return Object.assign({}, pl, { note: i < 0 ? pl.note : pl.note.slice(0, i + 1), note2: i < 0 ? '' : pl.note.slice(i + 2).replace(' and ', ', ') });
+      })
+    }));
+    const notConnectedView = notConnectedPublishers.map(pub => Object.assign({}, pub, hdr(false, pub), {
+      platforms: pub.platforms.map(pl => Object.assign({}, pl, { statusLabel: showInterest ? '' : 'Not connected' }))
+    }));
+    const topicOpts = TOPICS.map(name => {
+      const checked = (st0.topics || []).indexOf(name) !== -1;
+      return {
+        label: name, checked, desc: TOPIC_DESC[name] || '', hasDesc: !!TOPIC_DESC[name],
+        style: 'display:flex;flex-direction:row;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid ' + (checked ? '#006DCC' : '#E2E2E2') + ';border-radius:8px;background:' + (checked ? '#F2FBFC' : '#FFFFFF') + ';cursor:pointer;transition:all .2s ease',
+        onToggle: () => this.setState(st => ({ topics: st.topics.indexOf(name) !== -1 ? st.topics.filter(x => x !== name) : st.topics.concat([name]) }))
+      };
+    });
+    const mine = dr ? sent.filter(x => x.key === dr.key) : [];
+    const reviewMode = !!dr && st0.mode === 'review';
+    const formMode = !!dr && !reviewMode;
+    const subList = mine.slice().reverse().map((x, i, arr) => ({
+      heading: (arr.length > 1 ? 'Request ' + (arr.length - i) + ' · ' : '') + 'Sent ' + x.submitted,
+      topics: x.topics.join(', '),
+      note: x.note || 'No message added.',
+      noteWeight: x.note ? '400' : '500', noteColor: x.note ? '#202020' : '#878787'
+    }));
+    const closeDrawer = () => this.setState({ drawer: null, mode: 'form', topics: [], note: '' });
+
+    const styleStr = (o) => Object.entries(o).map(([k, v]) => k.replace(/[A-Z]/g, m => '-' + m.toLowerCase()) + ':' + v).join(';');
+
+    return {
+      isDesktop, showSidebarOverlay: !isDesktop && this.state.sidebarOpen,
+      toggleSidebar: () => this.setState(s => ({ sidebarOpen: !s.sidebarOpen })),
+      closeSidebar: () => this.setState({ sidebarOpen: false }),
+      contentPadding: isMobile ? 16 : 24,
+      navSections: C.navSectionsV2, footerTooltip: C.footerTooltip, org, user,
+
+      segGroupStyle: 'display:flex;flex-direction:row;gap:24px;align-items:center;border-bottom:1px solid #E2E2E2',
+      showConnected: () => this.setState({ view: 'connected' }),
+      showNotConnected: () => this.setState({ view: 'not-connected' }),
+      segConnected: styleStr(segBtn(view === 'connected')),
+      segNotConnected: styleStr(segBtn(view === 'not-connected')),
+      connectedCount, notConnectedCount,
+      connectedCountBg: view === 'connected' ? '#D2EFF7' : '#F0F0F0',
+      connectedCountFg: view === 'connected' ? '#006DCC' : '#4A4A4A',
+      notConnectedCountBg: view === 'not-connected' ? '#D2EFF7' : '#F0F0F0',
+      notConnectedCountFg: view === 'not-connected' ? '#006DCC' : '#4A4A4A',
+
+      onConnectedView: mvp || view === 'connected',
+      onNotConnectedView: !mvp && view === 'not-connected',
+      showTabs: !mvp,
+      isDetailed: this.state.density !== 'compact',
+      isCompact: this.state.density === 'compact',
+      headPad: this.state.density === 'compact' ? '12px 24px' : '20px 24px',
+      listStyle: this.state.density === 'compact' ? 'display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:16px;align-items:stretch' : 'display:flex;flex-direction:column;gap:16px',
+      setDetailed: () => this.setState({ density: 'detailed' }),
+      setCompact: () => this.setState({ density: 'compact', menu: null }),
+      densDetailedStyle: densBtn(this.state.density !== 'compact'),
+      densCompactStyle: densBtn(this.state.density === 'compact'),
+      showChips: !mvp,
+      tabIntro: view === 'connected'
+        ? 'This is the list of platforms that support "Connect for Organizations" and your Organization has a representation in.'
+        : 'This is the list of platforms that support "Connect for Organizations" but your Organization doesn’t have a representation in.',
+
+      connectedPublishers: connectedView, notConnectedPublishers: notConnectedView,
+
+      showToast: !!st0.toast, toastText: st0.toast,
+      toastActions: [{ label: 'Dismiss', tone: 'accent', onClick: () => this.setState({ toast: '' }) }],
+      drawerOpen: showInterest && !!dr,
+      closeMenu: () => this.setState({ menu: null }),
+      closeDrawer,
+      drawerTitle: !dr ? '' : (reviewMode ? 'Your request to ' + dr.pub : (mine.length ? 'New request to ' + dr.pub : 'Connect with ' + dr.pub)),
+      reviewMode, formMode, subList,
+      newRequest: () => this.setState({ mode: 'form', topics: [], note: '' }),
+      cancelForm: () => mine.length ? this.setState({ mode: 'review', topics: [], note: '' }) : closeDrawer(),
+      drawerIntro: !dr ? '' : (reviewMode ? 'These are the requests your organization has sent to ' + dr.pub + '. You can send another one if your interests change.' : 'Let ' + dr.pub + ' know you would like to connect your organization. Tell us what you are interested in and we will pass your request on.'),
+      drawerLogo: dr ? dr.logo : '', drawerPub: dr ? dr.pub : '', drawerPlat: dr ? dr.plat : '',
+      topicOpts, dNote: st0.note,
+      onNote: (e) => this.setState({ note: e.target.value }),
+      submitDisabled: !(dr && (st0.topics || []).length > 0),
+      submitInterest: () => {
+        if (!dr || !(st0.topics || []).length) return;
+        const sub = { key: dr.key, plat: dr.plat, topics: TOPICS.filter(t => st0.topics.indexOf(t) !== -1), note: (st0.note || '').trim(), submitted: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) };
+        this.setState(st => ({ sent: (st.sent || []).concat([sub]), drawer: null, mode: 'form', topics: [], note: '' }));
+        this.flash('Your interest in connecting with ' + dr.pub + ' was sent. We have passed it on to them.');
+      }
+    };
+  }
+}
+
+</script>
+</body>
+</html>

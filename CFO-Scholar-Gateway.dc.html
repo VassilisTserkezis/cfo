@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFO-Scholar Gateway</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+<script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+<script src="./cfo-config.js"></script>
+<style>
+  body { margin: 0; background: #FBFBFB; }
+  a { color: #006DCC; }
+  a:hover { color: #00589E; }
+  @keyframes overlayIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes sidebarIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }
+  @keyframes drawerIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  [data-ra-row="on"] { transition: background .2s ease; }
+  [data-ra-row="on"]:hover { background: #FBFBFB !important; }
+  [data-ra-label] { opacity: 0; transition: opacity .2s ease; }
+  [data-ra-row="on"]:hover [data-ra-label], [data-ra-row="on"]:focus-within [data-ra-label] { opacity: 1; }
+  [data-ra-row="on"]:hover [data-ra-btn], [data-ra-row="on"]:focus-within [data-ra-btn] { color: #006DCC; }
+  [data-ra-btn]:focus-visible { outline: 2px solid #005FCC; outline-offset: 1px; }
+</style>
+</helmet>
+<div style="height:100vh;overflow:hidden;background:#FBFBFB;font-family:Montserrat,sans-serif;display:flex;flex-direction:column;gap:1px;align-items:stretch">
+  <x-import component-from-global-scope="CFOHeader" from="./CFOHeader.jsx" org="{{ org }}" user="{{ user }}" on-sidebar-click="{{ toggleSidebar }}" hint-size="100%,64px"></x-import>
+  <div style="display:flex;flex-direction:row;align-items:stretch;flex:1 1 auto;min-height:0">
+    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+      <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="gateway" sections="{{ navSections }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+    </sc-if>
+    <sc-if value="{{ showSidebarOverlay }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;inset:0;z-index:70;display:flex;flex-direction:row;align-items:stretch">
+        <div onClick="{{ closeSidebar }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+        <div style="position:relative;height:100%;animation:sidebarIn .2s ease">
+          <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="gateway" sections="{{ navSections }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+        </div>
+      </div>
+    </sc-if>
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;overflow-y:auto">
+      <div style="width:100%;max-width:1600px;box-sizing:border-box;padding:{{ contentPadding }}px;display:flex;flex-direction:column;gap:24px">
+
+        <div style="display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:wrap">
+          <a href="CFO-Overview.dc.html" style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Home</a>
+          <span style="font-size:14px;font-weight:400;line-height:16px;color:#878787">/</span>
+          <span style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Scholar Gateway</span>
+        </div>
+
+        <div style="max-width:720px;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:24px;font-weight:600;line-height:32px;color:#202020">Scholar Gateway</span>
+          <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">Every member of your organization automatically has access to the gateways below. Each gateway is a set of content from one or more platforms, and stays available until its contract ends.</span>
+        </div>
+
+        <div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);padding:24px 0 16px;display:flex;flex-direction:column;gap:20px">
+
+          <sc-if value="{{ hasGateways }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:0 24px;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap">
+              <div style="position:relative;flex:1 1 320px;min-width:0;max-width:560px"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.SearchInput" type="text" placeholder="Search by gateway, platform or publisher" value="{{ query }}" onChange="{{ onQuery }}" hint-size="100%,44px"></x-import><sc-if value="{{ hasQuery }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Clear search" onClick="{{ clearQuery }}" style="position:absolute;top:50%;right:10px;transform:translateY(-50%);width:24px;height:24px;border:0;padding:0;border-radius:4px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 18 }}" color="#4A4A4A" hint-size="18px,18px"></x-import></button></sc-if></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <span style="font-family:Montserrat,sans-serif;font-size:12px;font-weight:600;line-height:16px;letter-spacing:.4px;text-transform:uppercase;color:#4A4A4A">Quick filters</span>
+              <div style="display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap">
+                <sc-for list="{{ quickTags }}" as="tag" hint-placeholder-count="3">
+                  <button type="button" onClick="{{ tag.onClick }}" aria-pressed="{{ tag.active }}" style="{{ tag.style }}">
+                    <span>{{ tag.label }}</span>
+                    <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:{{ tag.countBg }};color:{{ tag.countColor }};font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ tag.count }}</span>
+                  </button>
+                </sc-for>
+                <div style="position:relative;flex-shrink:0">
+                  <button type="button" onClick="{{ togglePubMenu }}" aria-expanded="{{ pubMenuOpen }}" style="{{ pubChipStyle }}">
+                    <span>{{ pubChipLabel }}</span>
+                    <span style="{{ pubChevron }}"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="expand_more" paths="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" size="18" custom-color="currentColor" hint-size="18px,18px"></x-import></span>
+                  </button>
+                  <sc-if value="{{ pubMenuOpen }}" hint-placeholder-val="{{ false }}">
+                    <div onClick="{{ closePubMenu }}" style="position:fixed;inset:0;z-index:30"></div>
+                    <div role="listbox" aria-multiselectable="true" style="position:absolute;top:42px;left:0;z-index:40;box-sizing:border-box;width:300px;max-height:420px;overflow-y:auto;padding:8px;border:1px solid #E2E2E2;border-radius:8px;background:#FFFFFF;box-shadow:0 4px 16px rgba(32,32,32,.12);display:flex;flex-direction:column;gap:2px;animation:panelIn .2s ease">
+                      <div style="padding:4px 10px 8px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;gap:16px;align-items:center">
+                        <button type="button" onClick="{{ pubSelectAll }}" style="padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#006DCC;cursor:pointer;transition:color .2s ease" style-hover="color:#00589E">Select all</button>
+                        <button type="button" onClick="{{ clearPubs }}" style="padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#006DCC;cursor:pointer;transition:color .2s ease" style-hover="color:#00589E">Clear</button>
+                      </div>
+                      <sc-for list="{{ pubOpts }}" as="it" hint-placeholder-count="5">
+                        <label style="display:flex;flex-direction:row;gap:10px;align-items:center;padding:8px 10px;border-radius:4px;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+                              <input type="checkbox" checked="{{ it.checked }}" onChange="{{ it.onToggle }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                              <span style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:400;line-height:20px;color:#202020">{{ it.label }}</span>
+                            </label>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div>
+                
+                <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}">
+                  <button type="button" onClick="{{ resetAll }}" style="flex-shrink:0;padding:0 8px;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#006DCC;text-decoration:underline;cursor:pointer;transition:color .2s ease" style-hover="color:#00589E">Clear all</button>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <div style="padding:0 24px;display:flex;flex-direction:column;gap:12px">
+            <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+              <div style="overflow-x:{{ tableOverflowX }}">
+                <div style="{{ tableMinWidth }}display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.8fr) minmax(0,1.5fr) minmax(0,1.3fr) 112px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #E2E2E2">
+                  <button type="button" onClick="{{ sortName }}" title="Sort by gateway name" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Gateway</span><span style="min-width: 10px; font-size: 12px; color: #006DCC">{{ arrName }}</span></button>
+                  <button type="button" onClick="{{ sortPublisher }}" title="Sort by publisher" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Publisher</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ arrPublisher }}</span></button>
+                  <button type="button" onClick="{{ sortContent }}" title="Sort by coverage" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Coverage</span><span style="min-width: 10px; font-size: 12px; color: #006DCC">{{ arrContent }}</span></button>
+                  <button type="button" onClick="{{ sortExpiration }}" title="Sort by expiration" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Expiration</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ arrExpiration }}</span></button>
+                  <span></span>
+                </div>
+                <sc-for list="{{ rows }}" as="row" hint-placeholder-count="5">
+                  <div data-ra-row="on" onClick="{{ row.onDetails }}" style="{{ tableMinWidth }}cursor:pointer;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.8fr) minmax(0,1.5fr) minmax(0,1.3fr) 112px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #F0F0F0">
+                    <span style="min-width:0;font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.name }}</span>
+                    <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+                      <sc-for list="{{ row.sources }}" as="src" hint-placeholder-count="1">
+                        <div style="display:flex;flex-direction:row;gap:12px;align-items:center;min-width:0">
+                          <img src="{{ src.logo }}" alt="{{ src.publisher }}" title="{{ src.publisher }}" style="width:32px;height:32px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:4px;box-sizing:border-box">
+                          <span style="min-width:0;font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ src.publisher }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div style="display:flex;flex-direction:column;min-width:0">
+                      <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">{{ row.coverage }}</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:0">
+                      <div style="display:flex;flex-direction:row;gap:8px;align-items:center;min-width:0">
+                        <sc-if value="{{ row.expWarn }}" hint-placeholder-val="{{ false }}">
+                          <span style="display:inline-flex;flex-shrink:0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="Warning" size="18" custom-color="#EB6E00" hint-size="18px,18px"></x-import></span>
+                        </sc-if>
+                        <sc-if value="{{ row.expDanger }}" hint-placeholder-val="{{ false }}">
+                          <span style="display:inline-flex;flex-shrink:0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="Error" size="18" custom-color="#D83527" hint-size="18px,18px"></x-import></span>
+                        </sc-if>
+                        <span style="font-size:14px;font-weight:{{ row.expWeight }};line-height:20px;color:{{ row.expColor }}">{{ row.expText }}</span>
+                      </div>
+                    </div>
+                    <span style="display:flex;flex-direction:row;justify-content:flex-end">
+                      <button type="button" data-ra-btn="" onClick="{{ row.onDetails }}" aria-label="{{ row.detailsAria }}" style="display:inline-flex;flex-direction:row;gap:8px;align-items:center;padding:4px;border:none;border-radius:4px;background:transparent;color:#4A4A4A;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span data-ra-label="">Details</span><span style="display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="visibility" paths="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span></button>
+                    </span>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ showPagination }}" hint-placeholder-val="{{ false }}">
+                <div style="padding-top:8px;display:flex;flex-direction:row;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+                  <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">{{ rangeLabel }}</span>
+                  <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Pagination" page="{{ page }}" count="{{ pageCount }}" onChange="{{ onPage }}" hint-size="auto,40px"></x-import>
+                </div>
+              </sc-if>
+            </sc-if>
+
+            <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:56px 24px 64px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">
+                <span style="display:inline-flex;color:#878787"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="ManageSearchOutlined" size="48" custom-color="#878787" hint-size="48px,48px"></x-import></span>
+                <span style="font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;color:#202020">No results found</span>
+                <span style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:400;line-height:24px;color:#4A4A4A">Try a different search term or adjust your filters.</span>
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" on-click="{{ resetAll }}" hint-size="88px,40px">Reset</x-import>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:56px 24px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">
+                <span style="display:inline-flex;color:#878787"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AssistantTwoTone" size="48" custom-color="currentColor" hint-size="48px,48px"></x-import></span>
+                <span style="font-size:16px;font-weight:500;line-height:24px;color:#202020">No gateways yet</span>
+                <span style="max-width:420px;font-size:14px;font-weight:400;line-height:22px;color:#4A4A4A;text-wrap:pretty">Once your institution has access to a Scholar Gateway, it will appear here and every member will be able to use it right away.</span>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ detailsOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeDetails }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div role="dialog" aria-modal="true" aria-label="Gateway details" style="position:relative;width:500px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">Gateway details</span>
+          <button type="button" onClick="{{ closeDetails }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+
+          <div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start;justify-content:space-between">
+            <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+              <sc-if value="{{ dTitleHref }}" hint-placeholder-val="{{ false }}">
+                <a href="{{ dTitleHref }}" target="_blank" rel="noopener noreferrer" style="font-size:18px;font-weight:600;line-height:26px;color:#202020;text-decoration:underline;overflow-wrap:anywhere;text-wrap:pretty">{{ dTitle }}</a>
+              </sc-if>
+              <sc-if value="{{ dTitlePlain }}" hint-placeholder-val="{{ true }}">
+                <span style="font-size:18px;font-weight:600;line-height:26px;color:#202020;overflow-wrap:anywhere;text-wrap:pretty">{{ dTitle }}</span>
+              </sc-if>
+              <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">{{ dPublisher }}</span>
+            </div>
+            <img src="{{ dLogo }}" alt="" style="width:48px;height:48px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;display:block;object-fit:contain;padding:6px;box-sizing:border-box">
+          </div>
+
+          <div style="{{ dStatusBoxStyle }}">
+            <div style="display:flex;flex-direction:row;gap:10px;align-items:center;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:600;line-height:16px;letter-spacing:.4px;text-transform:uppercase;color:#4A4A4A">Contract status</span>
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ dTone }}" hint-size="96px,20px">{{ dStatus }}</x-import>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ dEndLabel }}</span>
+              <span style="font-size:24px;font-weight:600;line-height:32px;color:#202020">{{ dEnd }}</span>
+              <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">{{ dRemaining }}</span>
+              <sc-if value="{{ dDismissNote }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A;text-wrap:pretty">{{ dDismissNote }}</span>
+              </sc-if>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid rgba(32,32,32,.12)">
+              <div style="display:flex;flex-direction:row;gap:10px;align-items:center;justify-content:space-between">
+                <span style="font-size:12px;font-weight:600;line-height:16px;letter-spacing:.4px;text-transform:uppercase;color:#4A4A4A">Auto-renewal</span>
+                <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020">{{ dAutoRenewal }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">Details</span>
+            <div style="box-sizing:border-box;padding:16px;border:1px solid #E2E2E2;border-radius:8px;background:#FBFBFB;display:flex;flex-direction:column;gap:12px">
+              <sc-for list="{{ dDetails }}" as="f" hint-placeholder-count="5">
+                <div style="display:flex;flex-direction:row;gap:12px;align-items:baseline">
+                  <span style="flex:0 0 45%;font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A">{{ f.label }}</span>
+                  <span style="flex:1 1 auto;min-width:0;font-size:14px;font-weight:500;line-height:20px;color:#202020;text-wrap:pretty">{{ f.value }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="box-sizing:border-box;padding:12px 16px;border:1px solid #E2E2E2;border-radius:8px;background:#FFFFFF;display:flex;flex-direction:row;gap:12px;align-items:center">
+              <span style="flex-shrink:0;display:inline-flex;color:#D83527"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="picture_as_pdf" paths="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z" size="28" custom-color="currentColor" hint-size="28px,28px"></x-import></span>
+              <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+                <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ dPdfName }}</span>
+                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">PDF · {{ dPdfSize }}</span>
+              </div>
+              <button type="button" onClick="{{ onDownload }}" style="flex-shrink:0;height:40px;padding:0 14px;display:inline-flex;gap:8px;align-items:center;border:1px solid #006DCC;border-radius:4px;background:#FFFFFF;color:#006DCC;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;cursor:pointer;transition:background .2s ease" style-hover="background:#F2FBFC">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="download" paths="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" size="18" custom-color="currentColor" hint-size="18px,18px"></x-import>
+                <span>{{ downloadLabel }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div style="flex-shrink:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:row;gap:8px;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="lg" muted="{{ true }}" on-click="{{ closeDetails }}" hint-size="100px,48px">Close</x-import>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1024},&quot;emptyState&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Preview state&quot;}}">
+/* Same reference date and date format as CFO-Subscriptions, so both pages agree on what is expiring. */
+const TODAY = new Date('2026-10-29T00:00:00');
+const DAY = 86400000;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmt = (iso) => { const d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); };
+const mdy = (iso) => iso.slice(5, 7) + '/' + iso.slice(8, 10) + '/' + iso.slice(0, 4);
+const daysTo = (iso) => Math.round((new Date(iso + 'T00:00:00') - TODAY) / DAY);
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const TYPE_LABEL = { journals: 'Journal articles', books: 'Books', media: 'Videos and case studies' };
+const STATUS_LABEL = { active: 'Active', expiring: 'Expiring soon', expired: 'Expired' };
+const STATUS_TONE = { active: 'success', expiring: 'warning', expired: 'error' };
+const STATUS_BOX = {
+  active: 'background:#EAF7EF;border:1px solid #36B260',
+  expiring: 'background:#FFF6DF;border:1px solid #FFBD26',
+  expired: 'background:#FDECEA;border:1px solid #D83527'
+};
+
+/* A gateway is a product: a set of content that can come from one or more platforms of a publisher
+   (e.g. Sage Journals + Sage Research Methods). `sources` is grouped by publisher, so a gateway can
+   combine publishers later. Publisher and platform names follow the Platforms & Services page. */
+const GATEWAYS = [
+  { id: 1, name: 'Wiley Gateway',
+    sources: [{ publisher: 'Wiley', logo: 'assets/logos/org-square-wiley.svg', platforms: ['Wiley Online Library'] }],
+    contract: 'Gateway subscription', contractId: 'GW-WIL-2023', start: '2023-11-15', end: '2026-11-14',
+    types: ['journals', 'books'],
+    titles: ['Wiley Online Library journals', 'Wiley Online Books', 'Cochrane Library'], coverage: '2018 to present', autoRenewal: 'on',
+    renewal: 'Renews automatically unless cancelled 60 days before the end date', access: 'Campus network, Institutional email, Shibboleth SSO', pdfSize: '298 KB' },
+  { id: 2, name: 'ACS Gateway',
+    sources: [{ publisher: 'ACS', logo: 'assets/logos/org-square-acs.svg', platforms: ['ACS Publications'] }],
+    contract: 'Gateway subscription', contractId: 'GW-ACS-2025', start: '2025-04-01', end: '2027-03-31',
+    types: ['journals', 'books'],
+    titles: ['ACS journals', 'ACS In Focus digital primers'], coverage: 'All content', autoRenewal: 'off',
+    renewal: 'Fixed two-year term, renewal agreed before the end date', access: 'Campus network, Shibboleth SSO', pdfSize: '312 KB' },
+  { id: 3, name: 'SCUP Gateway',
+    sources: [{ publisher: 'SCUP', logo: 'assets/logos/org-square-scup.svg', platforms: ['SCUP Journals'] }],
+    contract: 'Gateway subscription', contractId: 'GW-SCUP-2024', start: '2024-10-16', end: '2026-10-15',
+    types: ['journals'],
+    titles: ['Planning for Higher Education', 'SCUP conference proceedings'], coverage: 'All content', autoRenewal: 'off',
+    renewal: 'Fixed term, does not renew automatically', access: 'Institutional email', pdfSize: '241 KB' },
+  { id: 4, name: 'IEEE Gateway',
+    sources: [{ publisher: 'IEEE', logo: 'assets/logos/org-square-ieee.svg', platforms: ['IEEE Xplore'] }],
+    contract: 'Gateway subscription', contractId: 'GW-IEEE-2022', start: '2022-11-25', end: '2026-11-24',
+    types: ['journals'],
+    titles: ['IEEE Xplore journals and magazines', 'Conference proceedings', 'Standards'], coverage: '2000 to present', autoRenewal: 'off',
+    renewal: 'Fixed four-year term, renewal agreed before the end date', access: 'Campus network, Shibboleth SSO', pdfSize: '367 KB' },
+  { id: 5, name: 'Sage Gateway',
+    sources: [{ publisher: 'Sage', logo: 'assets/logos/org-square-sage.svg', platforms: ['Sage Journals', 'Sage Research Methods'] }],
+    contract: 'Gateway subscription', contractId: 'GW-SAGE-2024', start: '2024-02-01', end: '2027-01-31',
+    types: ['journals', 'books', 'media'],
+    titles: ['Sage Journals Premier', 'Sage Research Methods'], coverage: '1999 to present', autoRenewal: 'canceled',
+    renewal: 'Auto-renewal canceled, the contract ends on the end date', access: 'Campus network, Institutional email', pdfSize: '421 KB' },
+  /* Expired more than 30 days ago — dismissed automatically, so it no longer appears in the list. */
+  { id: 6, name: 'MAG Gateway',
+    sources: [{ publisher: 'MAG', logo: 'assets/logos/org-square-mag.svg', platforms: ['MAG Digital Library'] }],
+    contract: 'Gateway subscription', contractId: 'GW-MAG-2022', start: '2022-04-01', end: '2024-03-31',
+    types: ['journals'],
+    titles: ['MAG journal collection'], coverage: '2010 to 2024', autoRenewal: 'off',
+    renewal: 'Fixed term, does not renew automatically', access: 'Institutional email', pdfSize: '233 KB' }
+];
+
+/* Status: expired once past the end date, Expiring soon with fewer than 60 days left, otherwise Active.
+   Auto-renewal (ON / OFF / Canceled) is shown in the drawer but does not change the status. */
+const statusOf = (x) => {
+  const d = daysTo(x.end);
+  if (d < 0) return 'expired';
+  return d < 60 ? 'expiring' : 'active';
+};
+const AUTO_LABEL = { on: 'ON', off: 'OFF', canceled: 'Canceled' };
+const platformListOf = (x) => x.sources.reduce((a, s) => a.concat(s.platforms), []);
+const platformsOf = (x) => platformListOf(x).join(', ');
+const publishersOf = (x) => Array.from(new Set(x.sources.map(p => p.publisher)));
+const PER_PAGE = 10;
+
+/* An expired gateway stays in the list for 30 days after it ends, then is dismissed automatically.
+   Same rule as the Subscriptions page. */
+const EXPIRED_VISIBLE_DAYS = 30;
+const dismissIn = (g) => EXPIRED_VISIBLE_DAYS + 1 + daysTo(g.end);
+function isDismissed(g) {
+  return daysTo(g.end) < -EXPIRED_VISIBLE_DAYS
+}
+
+class Component extends DCLogic {
+  state = { sidebarOpen: false, detailsId: null, downloading: false, sortKey: 'expiration', sortRev: false, query: '', fStatus: 'all', fPubs: [], pubMenuOpen: false, page: 1 };
+
+  componentDidMount() {
+    this.onResize = () => this.setState({ vw: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+    this.onResize();
+    const act = window.CFO && window.CFO.activity
+    if (!act) return
+    const now = new Date()
+    const p = n => String(n).padStart(2, '0')
+    GATEWAYS.filter(isDismissed).forEach(g => {
+      act.log({
+        key: 'gateway-dismissed:v4:' + g.name,
+        type: 'Gateway removed',
+        sub: g.name,
+        actor: 'CONNECT (automatic)',
+        date: p(now.getMonth() + 1) + '/' + p(now.getDate()) + '/' + now.getFullYear(),
+        time: p(now.getHours()) + ':' + p(now.getMinutes()),
+        days: 0,
+        summary: g.name + ' was removed from Scholar Gateway — the subscription expired more than 30 days ago, so it was dismissed automatically.',
+        facts: [['Gateway', g.name], ['Provider', publishersOf(g).join(', ')], ['Subscription expired', mdy(g.end)], ['Dismissed after', '30 days']]
+      })
+    })
+  }
+
+  componentWillUnmount() {
+    if (this.onResize) window.removeEventListener('resize', this.onResize);
+    if (this.dlTimer) clearTimeout(this.dlTimer);
+  }
+
+  all() { return this.props.emptyState === true ? [] : GATEWAYS.filter(g => !isDismissed(g)); }
+
+  matches(x, s, skip) {
+    const q = s.query.trim().toLowerCase();
+    if (q && (x.name + ' ' + platformsOf(x) + ' ' + publishersOf(x).join(' ') + ' ' + x.titles.join(' ') + ' ' + x.contract + ' ' + x.contractId).toLowerCase().indexOf(q) === -1) return false;
+    if (s.fPubs.length && !publishersOf(x).some(n => s.fPubs.indexOf(n) !== -1)) return false;
+    if (skip !== 'status' && s.fStatus !== 'all' && statusOf(x) !== s.fStatus) return false;
+    return true;
+  }
+
+  renderVals() {
+    const C = window.CFO || {};
+    const vw = this.state.vw || window.innerWidth;
+    const isDesktop = vw >= 1024;
+    const isMobile = vw < 768;
+    const s = this.state;
+    const ALL = this.all();
+    const styleStr = (o) => Object.entries(o).map(([k, v]) => k.replace(/[A-Z]/g, m => '-' + m.toLowerCase()) + ':' + v).join(';');
+
+    const byName = (a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+    const byEnd = (a, b) => a.end < b.end ? -1 : a.end > b.end ? 1 : byName(a, b);
+    const cmp = s.sortKey === 'name' ? byName
+      : s.sortKey === 'publisher' ? ((a, b) => { const x = publishersOf(a).join(', '), y = publishersOf(b).join(', '); return x < y ? -1 : x > y ? 1 : byName(a, b); })
+      : s.sortKey === 'content' ? ((a, b) => a.coverage < b.coverage ? -1 : a.coverage > b.coverage ? 1 : byName(a, b))
+      : byEnd;
+    const list = ALL.filter(x => this.matches(x, s)).sort((a, b) => s.sortRev ? cmp(b, a) : cmp(a, b));
+    const arrow = (k) => s.sortKey === k ? (s.sortRev ? '\u2191' : '\u2193') : '';
+    const sortBy = (k) => () => this.setState(st => st.sortKey === k ? { sortRev: !st.sortRev, page: 1 } : { sortKey: k, sortRev: false, page: 1 });
+    const pageCount = Math.max(1, Math.ceil(list.length / PER_PAGE));
+    const page = Math.min(s.page, pageCount);
+    const startIdx = (page - 1) * PER_PAGE;
+    const pageItems = list.slice(startIdx, startIdx + PER_PAGE);
+
+    /* Expiration cell: {N} days left (warning icon) when expiring soon, the date when it is not,
+       Never expires when there is no end date, Expired (red, danger icon) once past it. */
+    const expCell = (x, st) => {
+      if (!x.end) return { text: 'Never expires', kind: 'plain' };
+      if (st === 'expired') return { text: 'Expired', kind: 'danger' };
+      if (st === 'expiring') { const d = daysTo(x.end); return { text: d === 0 ? 'Ends today' : plural(d, 'day') + ' left', kind: 'warn' }; }
+      return { text: fmt(x.end), kind: 'plain' };
+    };
+    const rows = pageItems.map(x => {
+      const st = statusOf(x);
+      const e = expCell(x, st);
+      return {
+        expText: e.text, expWarn: e.kind === 'warn', expDanger: e.kind === 'danger',
+        /* Colour sits on the solid icon; the text stays black, as in the design system's error and warning messages. */
+        expColor: '#202020',
+        expWeight: '400',
+        name: x.name,
+        sources: x.sources.map(src => ({ publisher: src.publisher, logo: src.logo })),
+        titles: x.titles.join(', '), coverage: x.coverage,
+        tone: STATUS_TONE[st], statusLabel: STATUS_LABEL[st],
+        endNote: (st === 'expired' ? 'Expired ' : 'Expires ') + fmt(x.end),
+        detailsAria: 'Details for ' + x.name,
+        onDetails: () => this.setState({ detailsId: x.id, downloading: false })
+      };
+    });
+
+    // quick tags (status), counts over everything that matches the other criteria
+    const base = ALL.filter(x => this.matches(x, s, 'status'));
+    const tagStyle = (active) => styleStr({
+      flexShrink: 0, height: '36px', padding: '0 14px', display: 'inline-flex', gap: '8px', alignItems: 'center',
+      justifyContent: 'center', borderRadius: '18px', border: '1px solid ' + (active ? '#006DCC' : '#E2E2E2'),
+      background: active ? '#F2FBFC' : '#FFFFFF', color: active ? '#006DCC' : '#202020',
+      fontFamily: 'Montserrat, sans-serif', fontSize: '14px', fontWeight: '500', lineHeight: '20px',
+      cursor: 'pointer', transition: 'all .2s ease'
+    });
+    /* "All statuses" is selected by default; Expiring soon toggles on and off, falling back to All statuses
+       (same pattern as the Administrators chips in Organization Settings). */
+    const quickTags = ['all', 'expiring'].map(k => {
+      const active = s.fStatus === k;
+      const count = k === 'all' ? base.length : base.filter(x => statusOf(x) === k).length;
+      return {
+        label: k === 'all' ? 'All statuses' : STATUS_LABEL[k], count, active, style: tagStyle(active),
+        countBg: active ? '#D2EFF7' : '#F0F0F0',
+        countColor: active ? '#006DCC' : '#4A4A4A',
+        onClick: () => this.setState(st => ({ fStatus: k === 'all' ? 'all' : (st.fStatus === k ? 'all' : k), page: 1 }))
+      };
+    });
+
+    // publisher filter (gateway contracts are by publisher): flat list, same Select all / Clear pattern as Usage & Reports
+    const pubNames = Array.from(new Set(ALL.reduce((a, x) => a.concat(publishersOf(x)), []))).sort((p, q) => p.localeCompare(q));
+    const pubOpts = pubNames.map(n => ({
+      label: n, checked: s.fPubs.indexOf(n) !== -1,
+      onToggle: () => this.setState(st => ({ fPubs: st.fPubs.indexOf(n) !== -1 ? st.fPubs.filter(y => y !== n) : st.fPubs.concat([n]), page: 1 }))
+    }));
+    const pubActive = s.fPubs.length > 0 || s.pubMenuOpen;
+    const pubChipLabel = s.fPubs.length === 1 ? s.fPubs[0] : (s.fPubs.length ? 'Publisher: ' + s.fPubs.length : 'Publisher');
+    const hasFilters = !!s.query.trim() || s.fStatus !== 'all' || s.fPubs.length > 0;
+
+    // details drawer
+    const dx = s.detailsId ? ALL.find(x => x.id === s.detailsId) : null;
+    let d = {};
+    if (dx) {
+      const st = statusOf(dx);
+      const dd = daysTo(dx.end);
+      d = {
+        dLogo: dx.sources[0].logo, dTitle: dx.name, dTitleHref: '', dTitlePlain: true, dPublisher: publishersOf(dx).join(', '),
+        dTone: STATUS_TONE[st], dStatus: STATUS_LABEL[st],
+        dStatusBoxStyle: 'box-sizing:border-box;padding:16px;border-radius:8px;display:flex;flex-direction:column;gap:12px;' + STATUS_BOX[st],
+        dEndLabel: st === 'expired' ? 'Expired on' : 'Expires on',
+        dEnd: fmt(dx.end),
+        dDismissNote: st === 'expired' ? 'This gateway will be dismissed automatically in ' + plural(dismissIn(dx), 'day') + ' (30 days after it ends).' : '',
+        dRemaining: dd > 0 ? plural(dd, 'day') + ' left' : (dd === 0 ? 'Ends today' : 'Ended ' + plural(-dd, 'day') + ' ago'),
+        dContent: [
+          { label: platformListOf(dx).length === 1 ? 'Platform' : 'Platforms', value: platformsOf(dx) },
+          { label: 'Content types', value: dx.types.map(t => TYPE_LABEL[t]).join(', ') },
+          { label: 'Coverage', value: dx.coverage }
+        ],
+        dAutoRenewal: AUTO_LABEL[dx.autoRenewal],
+        dContractFacts: [
+          { label: 'Contract name', value: dx.contract },
+          { label: 'Contract ID', value: dx.contractId },
+          { label: 'Start date', value: fmt(dx.start) },
+          { label: 'End date', value: fmt(dx.end) },
+          { label: 'Renewal', value: dx.renewal }
+        ],
+        dPdfName: dx.contractId + '-contract.pdf', dPdfSize: dx.pdfSize
+      };
+      /* One merged "Details" list: contract facts first, then platforms, content types and coverage. */
+      d.dDetails = d.dContractFacts.concat(d.dContent);
+    }
+
+    return Object.assign({
+      isDesktop, showSidebarOverlay: !isDesktop && s.sidebarOpen,
+      toggleSidebar: () => this.setState(st => ({ sidebarOpen: !st.sidebarOpen })),
+      closeSidebar: () => this.setState({ sidebarOpen: false }),
+      contentPadding: isMobile ? 16 : 24,
+      navSections: C.navSectionsV2, footerTooltip: C.footerTooltip, org: C.org || {}, user: C.user || {},
+
+      sortName: sortBy('name'), sortPublisher: sortBy('publisher'), sortContent: sortBy('content'), sortExpiration: sortBy('expiration'),
+      arrName: arrow('name'), arrPublisher: arrow('publisher'), arrContent: arrow('content'), arrExpiration: arrow('expiration'),
+      query: s.query, hasQuery: !!s.query,
+      onQuery: (e) => this.setState({ query: e.target.value, page: 1 }),
+      clearQuery: () => this.setState({ query: '', page: 1 }),
+      quickTags,
+      pubOpts, pubSelectAll: () => this.setState({ fPubs: pubNames, page: 1 }), pubMenuOpen: s.pubMenuOpen, pubChipLabel,
+      pubChipStyle: tagStyle(pubActive),
+      pubChevron: 'display:inline-flex;transition:transform .2s ease;transform:rotate(' + (s.pubMenuOpen ? 180 : 0) + 'deg)',
+      togglePubMenu: () => this.setState(st => ({ pubMenuOpen: !st.pubMenuOpen })),
+      closePubMenu: () => this.setState({ pubMenuOpen: false }),
+      clearPubs: () => this.setState({ fPubs: [], page: 1 }),
+      hasFilters,
+      resetAll: () => this.setState({ query: '', fStatus: 'all', fPubs: [], pubMenuOpen: false, page: 1 }),
+
+      hasGateways: ALL.length > 0, isEmpty: ALL.length === 0,
+      hasRows: list.length > 0, noResults: ALL.length > 0 && list.length === 0, rows,
+      tableOverflowX: isMobile ? 'auto' : 'visible', tableMinWidth: isMobile ? 'min-width:840px;' : '',
+      showPagination: list.length > PER_PAGE, page, pageCount,
+      rangeLabel: 'Showing ' + (startIdx + 1) + '–' + (startIdx + pageItems.length) + ' of ' + list.length,
+      onPage: (p) => this.setState({ page: p }),
+
+      detailsOpen: !!dx,
+      closeDetails: () => this.setState({ detailsId: null, downloading: false }),
+      downloadLabel: s.downloading ? 'Downloading…' : 'Download',
+      onDownload: () => {
+        if (this.dlTimer) clearTimeout(this.dlTimer);
+        this.setState({ downloading: true });
+        this.dlTimer = setTimeout(() => this.setState({ downloading: false }), 1500);
+      }
+    }, d);
+  }
+}
+</script>
+</body>
+</html>

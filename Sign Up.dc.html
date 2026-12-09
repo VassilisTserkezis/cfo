@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+  <script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+  <script src="theme.js"></script>
+  <style>
+    body { margin: 0; font-family: var(--font-sans); color: var(--grey-dark); background: var(--white); }
+    a { color: var(--brand-link, var(--connect-primary)); text-decoration: none; }
+    a:hover { color: var(--brand-link-hover, var(--connect-primary-dark)); }
+  </style>
+</helmet>
+
+<sc-if value="{{ isVerify }}" hint-placeholder-val="{{ false }}">
+  <dc-import name="Verify Code" brand="{{ brand }}" email="{{ email }}" has-password="{{ false }}" on-back="{{ goForm }}" on-verified="{{ goComplete }}" hint-size="100%,100vh"></dc-import>
+</sc-if>
+
+<sc-if value="{{ isComplete }}" hint-placeholder-val="{{ false }}">
+  <dc-import name="Complete Account" brand="{{ brand }}" email="{{ email }}" on-back="{{ goVerify }}" on-complete="{{ goConfirm }}" hint-size="100%,100vh"></dc-import>
+</sc-if>
+
+<sc-if value="{{ isConfirm }}" hint-placeholder-val="{{ false }}">
+  <dc-import name="Registration Confirmation" brand="{{ brand }}" on-cancel="{{ goForm }}" on-confirm="{{ finishSignUp }}" hint-size="100%,100vh"></dc-import>
+</sc-if>
+
+<sc-if value="{{ isForm }}" hint-placeholder-val="{{ true }}">
+<dc-import name="Auth Shell" hint-size="100%,100vh">
+    <div style="--connect-primary:{{ brandBtn }};--connect-primary-dark:{{ brandBtnHover }};--brand-link:{{ brandLink }};--brand-link-hover:{{ brandLinkHover }}">
+    <div style="margin-bottom:24px;display:flex;justify-content:center">{{ brandLogo }}</div>
+    <h1 style="font-size:24px;font-weight:700;margin:0 0 8px">Create your account</h1>
+    <p style="font-size:14px;color:var(--grey-muted);margin:0 0 24px">One account for all your research</p>
+    <div style="margin:24px 0"><dc-import name="Social Login" dest="Profile Dashboard.dc.html" wechat-dest="Complete Account.dc.html" hint-size="100%,48px"></dc-import></div>
+    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Input" label="Email address" type="email" value="{{ email }}" onChange="{{ onEmailChange }}" hint-size="100%,56px"></x-import>
+    <div style="margin-top:20px"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="contained" fullWidth="{{ true }}" onClick="{{ signUp }}" hint-size="100%,40px">Create account</x-import></div>
+    <hr style="border:none;border-top:1px dashed var(--grey-cloud);margin:24px 0 0">
+    <p style="font-size:14px;color:var(--grey-muted);text-align:center;margin:20px 0 0">Already have an account? <a href="Login.dc.html" style="font-weight:500">Sign in</a></p>
+    </div>
+</dc-import>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;brand&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;CONNECT&quot;,&quot;options&quot;:[&quot;CONNECT&quot;,&quot;Wiley&quot;,&quot;Sage&quot;,&quot;Cabi&quot;,&quot;Gateway&quot;,&quot;MAG&quot;,&quot;SCUP&quot;,&quot;PB&amp;J&quot;,&quot;Placeholder&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Brand&quot;}}">
+class Component extends DCLogic {
+  state = { email: '', stage: 'form' };
+  componentDidMount() { if (!window.__BRANDS) { this._bp = setInterval(() => { if (window.__BRANDS) { clearInterval(this._bp); this.forceUpdate(); } }, 40); } }
+  _bt() {
+    const g = window.__getBrand; const n = this.props.brand ?? 'CONNECT';
+    const t = g ? g(n) : { btn:'#006DCC', btnHover:'#00589E', link:'#006DCC', linkHover:'#00589E', secondary:'#006DCC', name:'CONNECT', logoSrc:'assets/logos/connect-default.svg', logoH:'28px', profileH:'24px', showName:false, marketing:'' };
+    const brandLogo = React.createElement('img',{src:(t.logo||t.logoSrc),alt:t.name,style:{height:t.logoH,width:'auto',display:'block'}});
+    return { brand:n, brandBtn:t.btn, brandBtnHover:t.btnHover, brandLink:t.link, brandLinkHover:t.linkHover, brandSecondary:t.secondary, brandName:t.name, logoSrc:t.logoSrc, logoH:t.logoH, profileH:t.profileH, showName:t.showName, marketingMessage:t.marketing, brandLogo:brandLogo };
+  }
+  renderVals() {
+    const s = this.state;
+    return {
+      ...this._bt(),
+      email: s.email,
+      isForm: s.stage === 'form',
+      isVerify: s.stage === 'verify',
+      isComplete: s.stage === 'complete',
+      isConfirm: s.stage === 'confirm',
+      onEmailChange: (e) => this.setState({ email: e.target.value }),
+      signUp: () => { if (this.state.email) this.setState({ stage: 'verify' }); },
+      goForm: () => this.setState({ stage: 'form' }),
+      goVerify: () => this.setState({ stage: 'verify' }),
+      goComplete: () => this.setState({ stage: 'complete' }),
+      goConfirm: () => this.setState({ stage: 'confirm' }),
+      finishSignUp: () => { window.location.href = 'Profile Dashboard.dc.html'; },
+      socialAuth: () => { window.location.href = 'Profile Dashboard.dc.html'; },
+    };
+  }
+}
+</script>
+</body>
+</html>

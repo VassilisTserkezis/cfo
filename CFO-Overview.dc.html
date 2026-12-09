@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+<script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js?v=2"></script>
+<script src="./cfo-config.js"></script>
+<script src="./cfo-access.js"></script>
+<style>
+  body { margin: 0; background: #FBFBFB; }
+  a { color: #006DCC; }
+  a:hover { color: #00589E; }
+  .cn-field .cn-field__label { background: transparent !important; }
+  .cn-field .cn-field__input:focus ~ .cn-field__label,
+  .cn-field .cn-field__input:not(:placeholder-shown) ~ .cn-field__label { background: var(--cn-notch, #FFFFFF) !important; }
+  @keyframes overlayIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes sidebarIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }
+  @keyframes toastIn { from { transform: translateY(12px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+</style>
+</helmet>
+<div style="height:100vh;overflow:hidden;background:#FBFBFB;font-family:Montserrat,sans-serif;display:flex;flex-direction:column;gap:1px;align-items:stretch">
+  <x-import component-from-global-scope="CFOHeader" from="./CFOHeader.jsx" org="{{ org }}" user="{{ user }}" on-sidebar-click="{{ toggleSidebar }}" hint-size="100%,64px"></x-import>
+  <div style="display:flex;flex-direction:row;align-items:stretch;flex:1 1 auto;min-height:0">
+    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+      <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="overview" sections="{{ navSectionsV2 }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+    </sc-if>
+    <sc-if value="{{ showSidebarOverlay }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;inset:0;z-index:70;display:flex;flex-direction:row;align-items:stretch">
+        <div onClick="{{ closeSidebar }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+        <div style="position:relative;height:100%;animation:sidebarIn .2s ease">
+          <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="overview" sections="{{ navSectionsV2 }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+        </div>
+      </div>
+    </sc-if>
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;overflow-y:auto">
+      <div style="width:100%;max-width:1600px;box-sizing:border-box;padding:{{ contentPadding }}px;display:flex;flex-direction:column;gap:16px">
+
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <span style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-transform:uppercase">Overview</span>
+          <div style="max-width:640px;display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:24px;font-weight:600;line-height:32px;color:#202020">Welcome, {{ adminFirstName }}</span>
+            <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">From here you can manage how your users access scholarly platforms you have subscriptions with, review active services, and monitor institutional usage. Need help? <a href="#" style="color:#006DCC;text-decoration:none">Access documentation</a></span>
+          </div>
+        </div>
+
+        <div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;display:flex;flex-direction:column;gap:12px">
+          <x-import component-from-global-scope="CFOLogoModal" from="./CFOLogoModal.jsx" open="{{ logoModalOpen }}" logo="{{ modalLogo }}" on-close="{{ closeLogoModal }}" on-change="{{ onLogoChange }}"></x-import>
+          <div style="--cn-notch:{{ bannerNotch }};background:{{ bannerBg }};border:{{ bannerBorder }};border-radius:8px;box-sizing:border-box;display:flex;flex-direction:{{ bannerOuterDir }};gap:16px;padding:{{ bannerPad }};align-items:{{ bannerOuterAlign }}">
+            <div style="flex:1 1 auto;min-width:0;width:100%;display:flex;flex-direction:{{ bannerInnerDir }};gap:12px;align-items:{{ bannerAlign }}">
+              <input type="file" accept="image/*" ref="{{ logoInputRef }}" onChange="{{ onLogoPicked }}" style="display:none">
+              <div style="flex-shrink:0;display:flex;flex-direction:column;gap:16px;align-items:flex-start;order:{{ logoOrder }}">
+                <sc-if value="{{ hasLogo }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:relative;width:{{ logoSize }};height:{{ logoSize }};flex-shrink:0">
+                    <img ref="{{ logoImgRef }}" alt="Organization logo" style="width:100%;height:100%;border-radius:4px;display:block;object-fit:contain;background:transparent">
+                    <sc-if value="{{ editMode }}" hint-placeholder-val="{{ false }}">
+                      <div role="button" tabIndex="0" onClick="{{ openLogoModal }}" title="Edit logo" style="position:absolute;top:0;left:0;right:0;bottom:0;border-radius:4px;background:rgba(32,32,32,.5);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s ease" style-hover="opacity:1">
+                        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="Edit" size="20" custom-color="#FFFFFF" hint-size="20px,20px"></x-import>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ addLogoInline }}" hint-placeholder-val="{{ false }}">
+                  <div role="button" tabIndex="0" onClick="{{ openLogoModal }}" style="width:{{ logoSize }};height:{{ logoSize }};flex-shrink:0;box-sizing:border-box;border:1px dashed #4A4A4A;border-radius:4px;background:rgba(255,255,255,.5);cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;color:#202020;transition:background .2s ease" style-hover="background:rgba(255,255,255,.85)">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="CorporateFare" size="20" muted="{{ true }}" hint-size="20px,20px"></x-import>
+                    <span style="font-size:10px;font-weight:600;line-height:12px">Add logo</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ fallbackLogo }}" hint-placeholder-val="{{ false }}">
+                  <div style="width:{{ logoSize }};height:{{ logoSize }};flex-shrink:0;box-sizing:border-box;border-radius:4px;background:{{ orgColor }};display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-size:24px;font-weight:600;line-height:32px;letter-spacing:.02em;color:#202020">{{ orgInitials }}</div>
+                </sc-if>
+                <sc-if value="{{ addLogoLink }}" hint-placeholder-val="{{ false }}">
+                  <a href="CFO-Organization-Settings.dc.html#organization" onClick="{{ goBranding }}" style="width:{{ logoSize }};height:{{ logoSize }};flex-shrink:0;box-sizing:border-box;border:1px dashed #4A4A4A;border-radius:4px;background:rgba(255,255,255,.5);cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;color:#202020;text-decoration:none;transition:background .2s ease" style-hover="background:rgba(255,255,255,.85)">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="CorporateFare" size="20" muted="{{ true }}" hint-size="20px,20px"></x-import>
+                    <span style="font-size:10px;font-weight:600;line-height:12px">Add logo</span>
+                  </a>
+                </sc-if>
+              </div>
+              <sc-if value="{{ viewMode }}" hint-placeholder-val="{{ true }}">
+                <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center">
+                  <span style="font-size:24px;font-weight:500;line-height:32px;color:#202020">{{ orgName }}</span>
+                  <sc-if value="{{ hasAddress }}" hint-placeholder-val="{{ true }}">
+                    <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020">{{ orgLocation }}</span>
+                  </sc-if>
+                  <sc-if value="{{ addLocationInline }}" hint-placeholder-val="{{ false }}">
+                    <span role="button" tabIndex="0" onClick="{{ startEditAddress }}" style="align-self:flex-start;cursor:pointer;font-size:14px;font-weight:500;line-height:20px;color:#00589E;border-bottom:1px solid #00589E">Add country</span>
+                  </sc-if>
+                  <sc-if value="{{ addLocationLink }}" hint-placeholder-val="{{ false }}">
+                    <a href="CFO-Organization-Settings.dc.html#organization" onClick="{{ goBranding }}" style="align-self:flex-start;font-size:14px;font-weight:500;line-height:20px;color:#00589E;text-decoration:none;border-bottom:1px solid #00589E">Add country</a>
+                  </sc-if>
+                  <sc-if value="{{ showEditBelow }}" hint-placeholder-val="{{ false }}">
+                    <div role="button" tabIndex="0" onClick="{{ startEdit }}" style="margin-top:24px;align-self:flex-start">
+                      <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="sm" endIcon="{{ editIcon }}" dc-props="{{ editBtnProps }}" hint-size="88px,32px">Edit</x-import>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ editMode }}" hint-placeholder-val="{{ false }}">
+                <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:24px;justify-content:center">
+                  <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Input" id="org-name-input" label="Organization name" value="{{ nameDraft }}" on-change="{{ onNameChange }}" on-key-down="{{ onEditKeyDown }}" error="{{ hasNameError }}" helper-text="{{ nameError }}" style="width:{{ bannerInputWidth }};max-width:100%" hint-size="100%,56px"></x-import>
+                  <div style="width:{{ bannerInputWidth }};max-width:100%">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Select" id="org-location-input" label="Country or Region" value="{{ addressDraft }}" on-change="{{ onAddressChange }}" hint-size="100%,48px">
+                      <option value="">Select country</option>
+                      <option value="Argentina">Argentina</option>
+                      <option value="Australia">Australia</option>
+                      <option value="Austria">Austria</option>
+                      <option value="Belgium">Belgium</option>
+                      <option value="Brazil">Brazil</option>
+                      <option value="Canada">Canada</option>
+                      <option value="Chile">Chile</option>
+                      <option value="China">China</option>
+                      <option value="Colombia">Colombia</option>
+                      <option value="Czechia">Czechia</option>
+                      <option value="Denmark">Denmark</option>
+                      <option value="Egypt">Egypt</option>
+                      <option value="Finland">Finland</option>
+                      <option value="France">France</option>
+                      <option value="Germany">Germany</option>
+                      <option value="Greece">Greece</option>
+                      <option value="Hong Kong">Hong Kong</option>
+                      <option value="Hungary">Hungary</option>
+                      <option value="India">India</option>
+                      <option value="Indonesia">Indonesia</option>
+                      <option value="Ireland">Ireland</option>
+                      <option value="Israel">Israel</option>
+                      <option value="Italy">Italy</option>
+                      <option value="Japan">Japan</option>
+                      <option value="Kenya">Kenya</option>
+                      <option value="Malaysia">Malaysia</option>
+                      <option value="Mexico">Mexico</option>
+                      <option value="Netherlands">Netherlands</option>
+                      <option value="New Zealand">New Zealand</option>
+                      <option value="Nigeria">Nigeria</option>
+                      <option value="Norway">Norway</option>
+                      <option value="Pakistan">Pakistan</option>
+                      <option value="Poland">Poland</option>
+                      <option value="Portugal">Portugal</option>
+                      <option value="Qatar">Qatar</option>
+                      <option value="Saudi Arabia">Saudi Arabia</option>
+                      <option value="Singapore">Singapore</option>
+                      <option value="South Africa">South Africa</option>
+                      <option value="South Korea">South Korea</option>
+                      <option value="Spain">Spain</option>
+                      <option value="Sweden">Sweden</option>
+                      <option value="Switzerland">Switzerland</option>
+                      <option value="Taiwan">Taiwan</option>
+                      <option value="Thailand">Thailand</option>
+                      <option value="Turkey">Turkey</option>
+                      <option value="United Arab Emirates">United Arab Emirates</option>
+                      <option value="United Kingdom">United Kingdom</option>
+                      <option value="United States">United States</option>
+                      <option value="Vietnam">Vietnam</option>
+                    </x-import>
+                  </div>
+                  <sc-if value="{{ showColorPicker }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top:16px;align-self:flex-start">
+                    <x-import component-from-global-scope="CFOColorPicker" from="./CFOColorPicker.jsx" value="{{ pickerColor }}" on-change="{{ onBannerColor }}" hint-size="190px,42px"></x-import>
+                  </div>
+                  </sc-if>
+                  <div style="margin-top:16px;display:flex;flex-direction:row;gap:12px;align-items:center">
+                    <div role="button" tabIndex="0" onClick="{{ saveEdit }}">
+                      <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="contained" hint-size="96px,40px">Save</x-import>
+                    </div>
+                    <div role="button" tabIndex="0" onClick="{{ cancelEdit }}">
+                      <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" muted="{{ true }}" hint-size="96px,40px">Cancel</x-import>
+                    </div>
+                  </div>
+                  <a href="CFO-Organization-Settings.dc.html#organization" onClick="{{ goBranding }}" style="margin-top:32px;font-size:12px;font-weight:500;line-height:16px;color:#1B5AC4;text-decoration:underline;text-underline-offset:2px;width:fit-content">More organizational settings</a>
+                </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{ showEditRight }}" hint-placeholder-val="{{ true }}">
+              <a href="CFO-Organization-Settings.dc.html#organization" onClick="{{ goBranding }}" style="flex-shrink:0;text-decoration:none;display:inline-flex">
+                <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="sm" hint-size="72px,32px">Edit</x-import>
+              </a>
+            </sc-if>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:{{ glanceCols }};gap:16px;align-items:stretch">
+          <div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:row;align-items:stretch;overflow:hidden">
+            <a href="CFO-Users.dc.html" style="cursor:pointer;flex:1 1 0;min-width:0;padding:20px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:#202020;transition:background .2s ease" style-hover="background:#F7F7F7">
+              <span style="font-size:32px;font-weight:600;line-height:40px;color:#202020">{{ userTotal }}</span>
+              <span style="font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">Verified users</span>
+            </a>
+            <sc-if value="{{ showUserRequests }}" hint-placeholder-val="{{ false }}">
+              <span style="width:1px;align-self:stretch;background:#F0F0F0;flex-shrink:0;margin:16px 0"></span>
+              <a href="CFO-Users.dc.html#requests" onClick="{{ goUserRequests }}" style="cursor:pointer;flex:1 1 0;min-width:0;padding:20px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:#202020;transition:background .2s ease" style-hover="background:#F7F7F7">
+                <span style="display:flex;flex-direction:row;gap:6px;align-items:center">
+                  <sc-if value="{{ hasUserRequests }}" hint-placeholder-val="{{ true }}">
+                    <span style="font-size:32px;font-weight:600;line-height:40px;color:#006DCC">{{ userRequests }}</span>
+                    <span style="min-width:8px;height:8px;border-radius:4px;background:#006DCC"></span>
+                  </sc-if>
+                  <sc-if value="{{ noUserRequests }}">
+                    <span style="font-size:32px;font-weight:600;line-height:40px;color:#202020">0</span>
+                  </sc-if>
+                </span>
+                <span style="font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">User requests</span>
+              </a>
+            </sc-if>
+          </div>
+          <div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:row;align-items:stretch;overflow:hidden">
+            <a href="CFO-Administrators.dc.html" style="cursor:pointer;flex:1 1 0;min-width:0;padding:20px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:#202020;transition:background .2s ease" style-hover="background:#F7F7F7">
+              <span style="font-size:32px;font-weight:600;line-height:40px;color:#202020">{{ adminCount }}</span>
+              <span style="font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">Admins</span>
+            </a>
+            <span style="width:1px;align-self:stretch;background:#F0F0F0;flex-shrink:0;margin:16px 0"></span>
+            <a href="CFO-Administrators.dc.html#requests" style="cursor:pointer;flex:1 1 0;min-width:0;padding:20px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:#202020;transition:background .2s ease" style-hover="background:#F7F7F7">
+              <span style="display:flex;flex-direction:row;gap:6px;align-items:center">
+                <sc-if value="{{ hasAdminRequests }}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size:32px;font-weight:600;line-height:40px;color:#006DCC">{{ adminRequests }}</span>
+                  <span style="min-width:8px;height:8px;border-radius:4px;background:#006DCC"></span>
+                </sc-if>
+                <sc-if value="{{ noAdminRequests }}">
+                  <span style="font-size:32px;font-weight:600;line-height:40px;color:#202020">0</span>
+                </sc-if>
+              </span>
+              <span style="font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">Admin requests</span>
+            </a>
+          </div>
+          <a href="CFO-Platforms-Services.dc.html" style="cursor:pointer;box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);padding:20px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:#202020;transition:background .2s ease" style-hover="background:#F7F7F7">
+            <span style="font-size:32px;font-weight:600;line-height:40px;color:#202020">{{ connectedPlatformCount }}</span>
+            <span style="font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">Connected platforms</span>
+          </a>
+        </div>
+
+        <div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:column;gap:12px;padding:16px 0">
+          <div style="display:flex;flex-direction:row;gap:16px;padding:0 16px;align-items:center">
+            <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+              <span style="font-size:16px;font-weight:600;line-height:24px;color:#202020">Platforms &amp; Services</span>
+              <span style="font-size:14px;font-weight:400;line-height:24px;color:#4A4A4A">Connected to your organization</span>
+            </div>
+            <a href="CFO-Platforms-Services.dc.html" style="flex-shrink:0;text-decoration:none;display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="sm" muted="{{ true }}" hint-size="96px,32px">View all</x-import></a>
+          </div>
+          <sc-if value="{{ platformsV2 }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:0 16px;display:flex;flex-direction:column;gap:0">
+              <sc-for list="{{ connectedPublishers }}" as="pub" hint-placeholder-count="3">
+                <div style="min-width:0;display:flex;flex-direction:row;gap:12px;align-items:center;padding:6px 0;border-top:1px solid #F0F0F0" style-first-child="border-top:none">
+                  <div style="flex:0 0 auto;display:flex;flex-direction:row;align-items:center">
+                    <div role="img" aria-label="{{ pub.name }}" style="background-image:{{ pub.logoBg }};background-size:contain;background-position:center;background-repeat:no-repeat;width:28px;height:28px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:6px;padding:3px;box-sizing:border-box"></div>
+                  </div>
+                  <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0">
+                    <sc-for list="{{ pub.platforms }}" as="plat" hint-placeholder-count="2">
+                      <a href="CFO-Platforms-Services.dc.html" style="display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;border:1px solid #E2E2E2;background:#FBFBFB;font-size:13px;font-weight:600;line-height:18px;color:#202020;text-decoration:none;transition:background .2s ease,border-color .2s ease" style-hover="background:#F0F0F0;border-color:#878787">{{ plat.name }}</a>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ hasHiddenPlatforms }}" hint-placeholder-val="{{ true }}">
+              <div style="min-width:0;display:flex;flex-direction:row;align-items:center;padding:12px 0 0;border-top:1px solid #F0F0F0">
+                <a href="CFO-Platforms-Services.dc.html" aria-label="{{ hiddenPlatformsAria }}" style="display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;border:1px solid #E2E2E2;background:#FFFFFF;font-size:13px;font-weight:600;line-height:18px;color:#006DCC;text-decoration:none;transition:background .2s ease,border-color .2s ease" style-hover="background:#F0F0F0;border-color:#878787">{{ hiddenPlatformsLabel }}</a>
+              </div>
+            </sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ platformsV1 }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;align-items:stretch">
+            <sc-for list="{{ connectedPublishers }}" as="pub" hint-placeholder-count="3">
+              <div style="min-width:0;box-sizing:border-box;border-left:1px solid #F0F0F0;display:flex;flex-direction:column;padding-bottom:8px" style-first-child="border-left:none">
+                <div style="display:flex;flex-direction:row;gap:12px;align-items:center;padding:16px 16px 8px">
+                  <div role="img" aria-label="{{ pub.name }}" style="background-image:{{ pub.logoBg }};background-size:contain;background-position:center;background-repeat:no-repeat;width:40px;height:40px;flex-shrink:0;border:1px solid #E2E2E2;border-radius:8px;padding:5px;box-sizing:border-box"></div>
+                  <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+                    <span style="font-size:14px;font-weight:700;line-height:20px;color:#202020">{{ pub.name }}</span>
+                    <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ pub.countLabel }}</span>
+                  </div>
+                </div>
+                <sc-for list="{{ pub.platforms }}" as="plat" hint-placeholder-count="2">
+                  <a href="CFO-Platforms-Services.dc.html" style="display:flex;flex-direction:row;gap:16px;align-items:center;padding:8px 16px;text-decoration:none;color:inherit;transition:background .2s ease" style-hover="background:#F7F7F7">
+                    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+                      <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">{{ plat.name }}</span>
+                      <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ plat.note }}</span>
+                    </div>
+                  </a>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ hasHiddenPlatforms }}" hint-placeholder-val="{{ true }}">
+              <div style="padding:0 16px;display:flex;flex-direction:row;align-items:center">
+                <a href="CFO-Platforms-Services.dc.html" aria-label="{{ hiddenPlatformsAria }}" style="display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;border:1px solid #E2E2E2;background:#FFFFFF;font-size:13px;font-weight:600;line-height:18px;color:#006DCC;text-decoration:none;transition:background .2s ease,border-color .2s ease" style-hover="background:#F0F0F0;border-color:#878787">{{ hiddenPlatformsLabel }}</a>
+              </div>
+            </sc-if>
+          </sc-if>
+        </div><div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:column;gap:12px;padding:16px 0">
+          <div style="display:flex;flex-direction:row;gap:16px;padding:0 16px;align-items:center">
+            <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+              <span style="font-size:16px;font-weight:600;line-height:24px;color:#202020">How your users get access</span>
+              <span style="font-size:14px;font-weight:400;line-height:24px;color:#4A4A4A">On- and off-campus access methods</span>
+            </div>
+            <a href="CFO-Access Methods.dc.html" style="flex-shrink:0;text-decoration:none;display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="sm" muted="{{ true }}" hint-size="80px,32px">Manage</x-import></a>
+          </div>
+          <sc-if value="{{ accessV2 }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:0 16px;display:flex;flex-direction:row;gap:0;align-items:stretch;flex-wrap:wrap">
+              <sc-for list="{{ accessMethods }}" as="m" hint-placeholder-count="3">
+                <a href="{{ m.href }}" onClick="{{ m.onGo }}" style="flex:1 1 220px;min-width:0;box-sizing:border-box;border-left:1px solid #F0F0F0;padding:8px 16px 8px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;border-radius:8px;transition:background .2s ease" style-hover="background:#F7F7F7" style-first-child="border-left:none">
+                  <span style="width:36px;height:36px;flex-shrink:0;border-radius:999px;background:#F0F0F0;display:inline-flex;align-items:center;justify-content:center;color:#202020"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="{{ m.icon }}" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+                  <span style="display:flex;flex-direction:column;gap:4px;min-width:0">
+                    <span style="display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap">
+                      <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">{{ m.title }}</span>
+                      <sc-if value="{{ m.hasStatus }}" hint-placeholder-val="{{ true }}">
+                        <span style="padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:16px;background:{{ m.statusBg }};color:{{ m.statusColor }}">{{ m.statusLabel }}</span>
+                      </sc-if>
+                    </span>
+                    <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A;text-wrap:pretty">{{ m.detail }}</span>
+                    <sc-if value="{{ m.hasChips }}" hint-placeholder-val="{{ false }}">
+                      <span data-chiprow="1" style="display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px">
+                        <sc-for list="{{ m.chips }}" as="c" hint-placeholder-count="4">
+                          <span title="{{ c.title }}" style="display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:{{ c.bg }};border:1px solid {{ c.border }};font-size:12px;font-weight:600;line-height:16px;color:{{ c.color }}">
+                            <span style="min-width:6px;height:6px;border-radius:3px;background:{{ c.dot }}"></span>{{ c.label }}
+                          </span>
+                        </sc-for>
+                        <sc-if value="{{ m.hasMore }}" hint-placeholder-val="{{ false }}">
+                          <span data-more="1" style="display:inline-flex;align-items:center;padding:2px 8px;font-size:12px;font-weight:500;line-height:16px;color:#4A4A4A">{{ m.moreLabel }}</span>
+                        </sc-if>
+                      </span>
+                    </sc-if>
+                  </span>
+                </a>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div><div style="box-sizing:border-box;border-radius:8px;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:column;gap:12px;padding:16px 0">
+          <div style="display:flex;flex-direction:row;gap:16px;padding:0 16px;align-items:center">
+            <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
+              <span style="font-size:16px;font-weight:600;line-height:24px;color:#202020">Quick actions</span>
+              <span style="font-size:14px;font-weight:400;line-height:24px;color:#4A4A4A">Common tasks for your organization</span>
+            </div>
+          </div>
+          <div style="padding:0 8px 8px;display:grid;grid-template-columns:{{ quickActionsCols }};gap:8px">
+            <a href="CFO-Users.dc.html" style="cursor:pointer;box-sizing:border-box;border-radius:8px;padding:16px;display:flex;flex-direction:row;align-items:center;gap:16px;text-decoration:none;color:#202020;transition:background .2s ease" style-hover="background:#F7F7F7">
+              <span style="width:48px;height:48px;flex-shrink:0;border-radius:999px;background:#F0F0F0;display:inline-flex;align-items:center;justify-content:center;color:#202020"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="GroupsOutlined" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import></span>
+              <span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:14px;font-weight:600;line-height:20px">Users</span>
+                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">Add, remove, and review member access.</span>
+              </span>
+            </a>
+            <a href="CFO-Platforms-Services.dc.html" style="box-sizing:border-box;border-radius:8px;padding:16px;display:flex;flex-direction:row;align-items:center;gap:16px;text-decoration:none;color:#202020;transition:background .2s ease" style-hover="background:#F7F7F7">
+              <span style="width:48px;height:48px;flex-shrink:0;border-radius:999px;background:#F0F0F0;display:inline-flex;align-items:center;justify-content:center;color:#202020"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="WidgetsOutlined" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import></span>
+              <span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:14px;font-weight:600;line-height:20px">Platforms &amp; Services</span>
+                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">See which platforms your organization is connected to.</span>
+              </span>
+            </a>
+            <a href="CFO-Scholar-Gateway.dc.html" style="cursor:pointer;box-sizing:border-box;border-radius:8px;padding:16px;display:flex;flex-direction:row;align-items:center;gap:16px;text-decoration:none;color:#202020;transition:background .2s ease" style-hover="background:#F7F7F7">
+              <span style="width:48px;height:48px;flex-shrink:0;border-radius:999px;background:#F0F0F0;display:inline-flex;align-items:center;justify-content:center;color:#202020"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AssistantOutlined" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import></span>
+              <span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:14px;font-weight:600;line-height:20px">Scholar Gateway</span>
+                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">Review the Gateway services available to your members.</span>
+              </span>
+            </a>
+            <a href="CFO-Subscriptions.dc.html" style="box-sizing:border-box;border-radius:8px;padding:16px;display:flex;flex-direction:row;align-items:center;gap:16px;text-decoration:none;color:#202020;cursor:pointer;transition:background .2s ease" style-hover="background:#F7F7F7">
+              <span style="width:48px;height:48px;flex-shrink:0;border-radius:999px;background:#F0F0F0;display:inline-flex;align-items:center;justify-content:center;color:#202020"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="ReceiptLongOutlined" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import></span>
+              <span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size: 14px; font-weight: 600; line-height: 20px">Access Entitlements</span>
+                <span style="font-size: 12px; font-weight: 400; line-height: 16px; color: rgb(74, 74, 74)">Check renewals, access types, and status.</span>
+              </span>
+            </a>
+            <a href="CFO-Access Methods.dc.html" style="cursor:pointer;box-sizing:border-box;border-radius:8px;padding:16px;display:flex;flex-direction:row;align-items:center;gap:16px;text-decoration:none;color:#202020;transition:background .2s ease" style-hover="background:#F7F7F7">
+              <span style="width:48px;height:48px;flex-shrink:0;border-radius:999px;background:#F0F0F0;display:inline-flex;align-items:center;justify-content:center;color:#202020"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="InstitutionalSettingsOutlined" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import></span>
+              <span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:14px;font-weight:600;line-height:20px">Access methods</span>
+                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">Manage IP ranges, SSO, and off-campus access.</span>
+              </span>
+            </a>
+            <a href="CFO-Organization-Settings.dc.html#organization" onClick="{{ goBranding }}" style="box-sizing:border-box;border-radius:8px;padding:16px;display:flex;flex-direction:row;align-items:center;gap:16px;color:#202020;cursor:pointer;transition:background .2s ease;text-decoration:none" style-hover="background:#F7F7F7">
+              <span style="width:48px;height:48px;flex-shrink:0;border-radius:999px;background:#F0F0F0;display:inline-flex;align-items:center;justify-content:center;color:#202020"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AssignmentIndOutlined" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import></span>
+              <span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:14px;font-weight:600;line-height:20px">Organizational profile</span>
+                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">Update name, branding, and admin contacts.</span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        
+
+        
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="position:fixed;right:24px;bottom:24px;z-index:120;font-family:Montserrat,sans-serif;width:400px;max-width:calc(100vw - 48px);display:flex;flex-direction:column;gap:12px;align-items:stretch;pointer-events:none">
+  <sc-for list="{{ toasts }}" as="toast" hint-placeholder-count="0">
+    <div style="{{ toast.style }}">
+      <span style="flex-shrink:0;display:inline-flex;margin-top:1px;color:{{ toast.color }}"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="{{ toast.icon }}" paths="{{ toast.paths }}" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+      <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020;text-wrap:pretty">{{ toast.title }}</span>
+        <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;text-wrap:pretty">{{ toast.text }}</span>
+      </div>
+      <button type="button" onClick="{{ toast.onClose }}" aria-label="Dismiss" style="flex-shrink:0;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="16" custom-color="currentColor" hint-size="16px,16px"></x-import>
+      </button>
+    </div>
+  </sc-for>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;mvp&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;label&quot;:&quot;MVP&quot;,&quot;section&quot;:&quot;Organization banner&quot;},&quot;ipConfigured&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Access methods&quot;},&quot;idpConnected&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Access methods&quot;},&quot;instMethod&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;None configured&quot;,&quot;Microsoft Entra ID&quot;,&quot;Shibboleth&quot;,&quot;OpenID Connect&quot;,&quot;Generic SAML 2.0&quot;,&quot;Google Workspace&quot;],&quot;default&quot;:&quot;Shibboleth&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Institutional login&quot;}}">
+let TOAST_ID = 0
+const TOAST_TONE = { success: '#36B260', info: '#009BD1', warning: '#FFBD26', error: '#D83527' }
+const TOAST_ICON = { success: 'check_circle', info: 'info', warning: 'warning', error: 'error' }
+const TOAST_PATH = {
+  success: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+  info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'
+}
+
+class Component extends DCLogic {
+  toast(t) {
+    const id = ++TOAST_ID
+    this.setState(s => ({ toasts: (s.toasts || []).concat([Object.assign({ id }, t)]) }))
+    setTimeout(() => this.setState(s => ({ toasts: (s.toasts || []).filter(x => x.id !== id) })), 8000)
+  }
+  state = { toasts: [], sidebarOpen: false, editing: false, editOrg: null, nameDraft: undefined, addressDraft: undefined, logoDraft: undefined, colorDraft: undefined, nameEdits: {}, addressEdits: {}, logoEdits: {}, colorEdits: {}, colorMenuOpen: false };
+  brandBanners = {
+    default: 'linear-gradient(90deg,#E6F6FC 0%,#BFE8F7 100%)',
+    1: 'linear-gradient(90deg,#E4F5EA 0%,#C2E8CE 100%)',
+    2: 'linear-gradient(90deg,#FFF0E2 0%,#FFDCBB 100%)',
+    3: 'linear-gradient(90deg,#E6F6FC 0%,#BFE8F7 100%)',
+    4: 'linear-gradient(90deg,#E7F1F5 0%,#C0DAE4 100%)',
+    5: 'linear-gradient(90deg,#EFF8E1 0%,#DBEFBE 100%)',
+    6: 'linear-gradient(90deg,#FEEDF4 0%,#FCCFE2 100%)',
+    7: 'linear-gradient(90deg,#FFF6E0 0%,#FFE7B4 100%)'
+  };
+  fallbackSwatches = [
+    { label: 'Green', value: 'linear-gradient(90deg,#E4F5EA 0%,#C2E8CE 100%)', accent: '#36B260' },
+    { label: 'Lime', value: 'linear-gradient(90deg,#EFF8E1 0%,#DBEFBE 100%)', accent: '#8DD439' },
+    { label: 'Yellow', value: 'linear-gradient(90deg,#FFF6E0 0%,#FFE7B4 100%)', accent: '#FFBD26' },
+    { label: 'Orange', value: 'linear-gradient(90deg,#FFF0E2 0%,#FFDCBB 100%)', accent: '#FE8F1F' },
+    { label: 'Red', value: 'linear-gradient(90deg,#FEEAE8 0%,#FCC9C4 100%)', accent: '#F35143' },
+    { label: 'Pink', value: 'linear-gradient(90deg,#FEEDF4 0%,#FCCFE2 100%)', accent: '#F474AE' },
+    { label: 'Blue', value: 'linear-gradient(90deg,#E6F6FC 0%,#BFE8F7 100%)', accent: '#48BEE7' },
+    { label: 'Teal', value: 'linear-gradient(90deg,#E7F1F5 0%,#C0DAE4 100%)', accent: '#2781A1' },
+    { label: 'Purple', value: 'linear-gradient(90deg,#F1ECF7 0%,#DCCEEC 100%)', accent: '#9971C1' }
+  ];
+  /* A picked banner gradient also sets the header mark's fallback color. */
+  accentFor(gradient) {
+    if (!gradient) return null
+    const hit = this.fallbackSwatches.find(s => s.value === gradient)
+    if (hit) return hit.accent
+    const m = gradient.match(/#[0-9a-f]{6}/i)
+    return m ? m[0] : null
+  }
+  /* Swatches show the pair as a diagonal split: accent top-left, banner tint bottom-right. */
+  diagFor(gradient, accent) {
+    const m = (gradient || '').match(/#[0-9a-f]{6}/i)
+    const tint = m ? m[0] : '#FFFFFF'
+    return 'linear-gradient(135deg,' + tint + ' 0 50%,' + (accent || '#48BEE7') + ' 50% 100%)'
+  }
+  addressRef = React.createRef();
+  nameRef = React.createRef();
+  logoInputRef = React.createRef();
+  logoImgRef = React.createRef();
+  logoModalImgRef = React.createRef();
+  /* src is assigned imperatively so the template never carries an unresolved src hole. */
+  syncLogoImg() {
+    for (const ref of [this.logoImgRef, this.logoModalImgRef]) {
+      const el = ref.current
+      if (el && this.shownLogo && el.getAttribute('src') !== this.shownLogo) el.setAttribute('src', this.shownLogo)
+    }
+  }
+  componentDidMount() {
+    this.applySelection()
+    this.syncLogoImg()
+    /* Pick up request decisions made on other CFO pages / tabs. */
+    this.onCounts = () => this.forceUpdate()
+    window.addEventListener('storage', this.onCounts)
+    window.addEventListener('focus', this.onCounts)
+    this.onResize = () => this.setState({ vw: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+    this.onResize();
+    this.fitChips()
+    /* When mounted inside another DC the config scripts can evaluate after first render. */
+    if (!window.CFO || !window.CFO_ACCESS) {
+      this.cfgPoll = setInterval(() => {
+        if (window.CFO && window.CFO_ACCESS) {
+          clearInterval(this.cfgPoll); this.cfgPoll = null
+          this.applySelection(); this.forceUpdate()
+        }
+      }, 50)
+      setTimeout(() => { if (this.cfgPoll) { clearInterval(this.cfgPoll); this.cfgPoll = null; this.forceUpdate() } }, 4000)
+    }
+  }
+  componentWillUnmount() {
+    if (this.onCounts) { window.removeEventListener('storage', this.onCounts); window.removeEventListener('focus', this.onCounts) }
+    if (this.onResize) window.removeEventListener('resize', this.onResize);
+    if (this.cfgPoll) clearInterval(this.cfgPoll);
+  }
+  componentDidUpdate(prevProps) {
+    this.syncLogoImg()
+    this.fitChips()
+  }
+  fitChips() {
+    const root = this.rootEl || document
+    requestAnimationFrame(() => {
+      root.querySelectorAll('[data-chiprow]').forEach(row => {
+        const chips = Array.from(row.children).filter(c => !c.hasAttribute('data-more'))
+        const more = row.querySelector('[data-more]')
+        chips.forEach(c => { c.style.display = 'inline-flex' })
+        if (more) more.style.display = 'none'
+        const tops = []
+        chips.forEach(c => { const t = c.offsetTop; if (!tops.some(v => Math.abs(v - t) < 8)) tops.push(t) })
+        if (tops.length <= 2) return
+        const limit = tops[1] + 8
+        let hidden = 0
+        chips.forEach(c => { if (c.offsetTop > limit) { c.style.display = 'none'; hidden++ } })
+        if (!more || !hidden) return
+        more.style.display = 'inline-flex'
+        more.textContent = '+' + hidden + ' more'
+        let guard = 0
+        while (more.offsetTop > limit && guard++ < 30) {
+          const last = chips.filter(c => c.style.display !== 'none').pop()
+          if (!last) break
+          last.style.display = 'none'
+          hidden++
+          more.textContent = '+' + hidden + ' more'
+        }
+      })
+    })
+  }
+  applySelection() {
+    const C = window.CFO || {}
+    const list = C.orgList || []
+    const picked = list.find(o => o.name === 'Saint Clements University')
+    if (picked && C.setSelectedOrgId) C.setSelectedOrgId(picked.id)
+  }
+  renderVals() {
+    const vw = this.state.vw || window.innerWidth
+    const isDesktop = vw >= 1024
+    const isMobile = vw < 768
+    const C = window.CFO || {}
+    const list = C.orgList || []
+    const wantedOrg = 'Saint Clements University'
+    const base = list.find(o => o.name === wantedOrg) || C.org || {}
+    /* Saved details (name, country, logo, color) come from the shared org store via CFO.orgList. */
+    const org = base
+    const user = C.user || {}
+    /* Completeness comes from the selected org's own record. */
+    const logoOk = !!org.logo
+    const addressOk = !!org.location
+    const missingBits = []
+    if (!logoOk) missingBits.push('a logo')
+    if (!addressOk) missingBits.push('a country')
+    const incomplete = missingBits.length > 0
+    const editMode = !!this.state.editing
+    const bannerV2 = true
+    /* MVP: banner is always standard Blue (no color picker); the no-logo mark gets a color from the existing swatches. */
+    const mvp = this.props.mvp !== false
+    /* Each brand ships with its own banner gradient until an admin picks another. */
+    const brandBanner = this.brandBanners[base.id] || this.brandBanners.default
+    /* V1 banner is fixed: Blue for every brand, no color or logo customization. */
+    const savedColor = (bannerV2 && !mvp)
+      ? (base.banner || brandBanner)
+      : 'linear-gradient(90deg,#E6F6FC 0%,#BFE8F7 100%)'
+    const live = this.state.editOrg === base.id
+    const nameDraft = live && this.state.nameDraft !== undefined ? this.state.nameDraft : (org.name || '')
+    const addressDraft = live && this.state.addressDraft !== undefined ? this.state.addressDraft : (org.location || '')
+    const logoDraft = live && this.state.logoDraft !== undefined ? this.state.logoDraft : (org.logo || null)
+    const colorDraft = live && this.state.colorDraft !== undefined ? this.state.colorDraft : savedColor
+    const shownLogo = editMode ? logoDraft : org.logo
+    this.shownLogo = shownLogo
+    /* Any edit-mode change opens a draft session for this org and carries the other drafts along. */
+    const session = patch => this.setState(Object.assign({ editing: true, editOrg: base.id, nameDraft, addressDraft, logoDraft, colorDraft }, patch))
+    const applyUrl = () => {
+      const url = (this.state.logoUrlDraft || '').trim()
+      if (!url) return
+      session({ logoDraft: url })
+      this.setState({ logoUrlDraft: '', logoModalOpen: false })
+    }
+    /* Mirrors the status chips on the Access methods L1 page. */
+    const A = window.CFO_ACCESS ? window.CFO_ACCESS.load() : null
+    /* User figures come from the Users page's changes this session; otherwise its sample data (75 users, 2 requests). */
+    const SAMPLE_USER_REQUESTS = ['l.mcgrath@stclements.edu', 'y.nakamura@stclements.edu']
+    const UD = (A && A.users) || {}
+    const uRemoved = UD.removed || [], uResolved = UD.resolved || [], uAdded = (UD.added || []).map(a => a.email)
+    const userReqs = SAMPLE_USER_REQUESTS.filter(e => uResolved.indexOf(e) === -1).length
+    const userTotalN = 75 - uRemoved.filter(e => uAdded.indexOf(e) === -1).length + uAdded.filter(e => uRemoved.indexOf(e) === -1).length
+    /* Admin figures come from the Administrators page's changes this session; otherwise its sample data. */
+    const SAMPLE_ADMINS = ['lee.chen@stclements.edu', 'a.osei@stclements.edu', 'r.kelleher@stclements.edu', 't.ferreira@stclements.edu', 'p.raghunathan@stclements.edu']
+    const SAMPLE_REQUESTS = ['l.mcgrath@stclements.edu', 'y.nakamura@stclements.edu', 's.abadi@stclements.edu']
+    const AD = (A && A.admins) || {}
+    const adRemoved = AD.adminRemoved || [], adResolved = AD.reqResolved || [], adExtra = (AD.adminExtra || []).map(a => a.email)
+    const adminTotal = SAMPLE_ADMINS.concat(adExtra.filter(e => SAMPLE_ADMINS.indexOf(e) === -1)).filter(e => adRemoved.indexOf(e) === -1).length
+    const adminReqs = SAMPLE_REQUESTS.filter(e => adResolved.indexOf(e) === -1).length
+    const ipConfigured = this.props.ipConfigured !== false
+    const idpConnected = this.props.idpConnected !== false
+    /* Same data as Access methods: what that page last showed this session, or its sample data. */
+    const AL = A && A.live
+    const sampleIps = A ? (A.ips || []).concat(window.CFO_ACCESS.extraIps()).map(r => ({ range: window.CFO_ACCESS.ipDisplay(r.range), label: r.label || '', members: r.members || 0, enabled: r.enabled !== false })) : []
+    const srcIps = AL ? (AL.ips || []) : sampleIps
+    /* Institutional login follows the instMethod tweak (None configured switches it off). Once the provider list is
+       edited on Access methods, that page's live data takes over. */
+    const tweakIdp = this.props.instMethod && this.props.instMethod !== 'None configured' ? this.props.instMethod : ''
+    const amEdits = (A && A.am) || {}
+    const idpEdited = !!AL && ((amEdits.ssoRemoved || []).length > 0 || (amEdits.ssoExtra || []).length > 0 || Object.keys(amEdits.ssoOverride || {}).length > 0)
+    const sampleIdp = tweakIdp
+      ? [{ name: tweakIdp, members: (AL && AL.idp && AL.idp.name === tweakIdp) ? AL.idp.members : (((A && A.ssos) || [])[0] || {}).members || 0 }]
+      : []
+    const srcIdp = idpEdited ? (AL.idp ? [AL.idp] : []) : sampleIdp
+    const liveIps = ipConfigured ? srcIps.filter(r => r.enabled !== false) : []
+    const liveSsos = idpConnected ? srcIdp : []
+    const instConfigured = liveSsos.length > 0
+    const instName = instConfigured ? liveSsos[0].name : ''
+    const onCampus = liveIps.reduce((n, r) => n + (r.members || 0), 0)
+    const idpUsers = liveSsos.reduce((n, r) => n + (r.members || 0), 0)
+    const CY = { bg: '#F2FBFC', border: '#BFE8F7', color: '#00589E', dot: '#006DCC' }
+    const YL = { bg: '#FFF6E0', border: '#FFE2A8', color: '#7A5200', dot: '#FFBD26' }
+    const chipList = (arr, label) => arr.map(x => Object.assign({ key: x, label: x, title: label + ': ' + x }, CY))
+    const notCfgChip = (what) => [Object.assign({ key: 'notcfg', label: 'Not configured', title: what + ' is not configured' }, YL)]
+    const accessMethods = [
+      {
+        icon: 'DatasetLinkedOutlined', title: 'IP authentication', href: 'CFO-Access Methods.dc.html#ip', onGo: () => { if (window.CFO_ACCESS) window.CFO_ACCESS.setGoto('ip') },
+        hasStatus: false, statusLabel: '', statusBg: 'transparent', statusColor: '#4A4A4A',
+        detail: ipConfigured
+          ? liveIps.length + (liveIps.length === 1 ? ' active IP range' : ' active IP ranges')
+          : 'No IP ranges yet — on-campus users are not recognized.',
+        hasChips: true,
+        chips: ipConfigured && liveIps.length > 0 ? chipList(liveIps.map(r => r.range), 'IP range') : notCfgChip('IP authentication'),
+        hasMore: ipConfigured && liveIps.length > 3,
+        moreLabel: '+' + Math.max(liveIps.length - 3, 0) + ' more'
+      },
+      {
+        icon: 'GppGoodOutlined', title: 'Institutional login', href: 'CFO-Access Methods.dc.html#idp', onGo: () => { if (window.CFO_ACCESS) window.CFO_ACCESS.setGoto('idp') },
+        hasStatus: false, statusLabel: '', statusBg: 'transparent', statusColor: '#4A4A4A',
+        detail: instConfigured
+          ? 'Connected identity provider'
+          : 'No identity provider connected — users cannot sign in through your institution.',
+        hasChips: true,
+        chips: instConfigured ? chipList([instName], 'Identity provider') : notCfgChip('Institutional login'),
+        hasMore: false, moreLabel: ''
+      },
+      {
+        icon: 'AssignmentIndOutlined', title: 'Profile-based affiliation', href: 'CFO-Access Methods.dc.html#profile', onGo: () => { if (window.CFO_ACCESS) window.CFO_ACCESS.setGoto('profile') },
+        hasStatus: false, statusLabel: '', statusBg: 'transparent', statusColor: '#4A4A4A',
+        detail: 'Verified affiliation methods in use',
+        hasChips: true,
+        chips: [
+          { key: 'domain', label: 'Email domain', on: !AL || AL.vm.domain !== false },
+          { key: 'ip', label: 'IP address', on: ipConfigured && (!AL || AL.vm.ip !== false) },
+          { key: 'idp', label: instConfigured ? instName : 'Institutional login', on: instConfigured && (AL ? AL.vm.idp !== false : false) },
+          { key: 'code', label: 'Passcode', on: !AL || AL.vm.code !== false },
+          { key: 'admin', label: 'Request to join', on: !AL || AL.vm.admin !== false }
+        ].map(c => Object.assign({ key: c.key, label: c.label, title: c.label + (c.on ? ' \u2014 on' : ' \u2014 off') }, c.on ? CY : { bg: '#FFFFFF', border: '#E2E2E2', color: '#4A4A4A', dot: '#C6C6C6' }))
+      }
+    ]
+    // Platforms & Services widget: same connected list as the Platforms & Services page.
+    // Max 5 publisher rows; the counter shows the number of hidden platforms (not publishers).
+    const L = (f) => ({ logo: 'assets/logos/org-square-' + f + '.svg', logoBg: 'url("assets/logos/org-square-' + f + '.svg")' })
+    const allPubs = [
+      Object.assign({ name: 'Wiley', platforms: [{ name: 'Wiley Online Library', note: 'Connected since July 2023' }, { name: 'Wiley Analytical Science', note: 'Connected since June 2024' }] }, L('wiley')),
+      Object.assign({ name: 'CABI', platforms: [{ name: 'CABI Digital Library', note: 'Connected since May 2024' }] }, L('cabi')),
+      Object.assign({ name: 'Sage', platforms: [{ name: 'Sage Journals', note: 'Connected since February 2024' }, { name: 'Sage Research Methods', note: 'Connected since February 2024' }] }, L('sage')),
+      Object.assign({ name: 'Becaris', platforms: [{ name: 'Becaris Journals', note: 'Connected since September 2025' }] }, L('becaris')),
+      Object.assign({ name: 'PNAS', platforms: [{ name: 'PNAS Journals', note: 'Connected since February 2025' }] }, L('pnas')),
+      Object.assign({ name: 'UTB', platforms: [{ name: 'UTB eLibrary', note: 'Connected since July 2025' }] }, L('utb')),
+      Object.assign({ name: 'ACS', platforms: [{ name: 'ACS Publications', note: 'Connected since April 2025' }] }, L('acs')),
+      Object.assign({ name: 'SCUP', platforms: [{ name: 'SCUP Journals', note: 'Connected since October 2024' }] }, L('scup')),
+      Object.assign({ name: 'IEEE', platforms: [{ name: 'IEEE Xplore', note: 'Connected since November 2022' }] }, L('ieee'))
+    ].map(pub => Object.assign({}, pub, { countLabel: pub.platforms.length + (pub.platforms.length === 1 ? ' platform' : ' platforms') }))
+    const MAX_PUB_ROWS = 5
+    const visiblePubs = allPubs.slice(0, MAX_PUB_ROWS)
+    const hiddenPlatforms = allPubs.slice(MAX_PUB_ROWS).reduce((n, pub) => n + pub.platforms.length, 0)
+    const allPlatforms = allPubs.reduce((arr, pub) => arr.concat(pub.platforms.map(pl => Object.assign({}, pl, { publisher: pub.name, logo: pub.logo, logoBg: pub.logoBg }))), [])
+    return {
+      accessMethods,
+      accessV2: true,
+      platformsV2: !isMobile,
+      platformsV1: isMobile,
+      toasts: (this.state.toasts || []).map(t => ({
+        id: t.id, title: t.title, text: t.text,
+        color: TOAST_TONE[t.severity] || TOAST_TONE.info,
+        icon: TOAST_ICON[t.severity] || TOAST_ICON.info,
+        paths: TOAST_PATH[t.severity] || TOAST_PATH.info,
+        onClose: () => this.setState(s => ({ toasts: (s.toasts || []).filter(x => x.id !== t.id) })),
+        style: {
+          pointerEvents: 'auto', boxSizing: 'border-box', display: 'flex', flexDirection: 'row', gap: 12,
+          alignItems: 'flex-start', padding: '16px', background: '#FFFFFF',
+          border: '1px solid #E2E2E2', borderTop: '4px solid ' + (TOAST_TONE[t.severity] || TOAST_TONE.info),
+          borderRadius: 8, boxShadow: '0 2px 2px rgba(194,194,194,.15), 0 5px 12px rgba(203,203,203,.05)',
+          animation: 'toastIn .25s ease'
+        }
+      })),
+      isDesktop,
+      showSidebarOverlay: !isDesktop && this.state.sidebarOpen,
+      toggleSidebar: () => this.setState(s => ({ sidebarOpen: !s.sidebarOpen })),
+      closeSidebar: () => this.setState({ sidebarOpen: false }),
+      contentPadding: isMobile ? 16 : 24,
+      quickActionsCols: isMobile ? '1fr 1fr' : (isDesktop ? 'repeat(3,1fr)' : 'repeat(3,1fr)'),
+      glanceCols: isMobile ? '1fr' : 'repeat(3,1fr)',
+      navSectionsV2: C.navSectionsV2,
+      footerTooltip: C.footerTooltip,
+      /* Published by CFO-Users as requests get approved/rejected. */
+      userRequests: String(userReqs),
+      hasUserRequests: userReqs > 0,
+      noUserRequests: userReqs === 0,
+      adminCount: String(adminTotal),
+      userTotal: String(userTotalN),
+      showUserRequests: !mvp,
+      goUserRequests: () => { if (window.CFO_ACCESS) window.CFO_ACCESS.setGoto('user-requests') },
+      adminRequests: String(adminReqs),
+      hasAdminRequests: adminReqs > 0,
+      noAdminRequests: adminReqs === 0,
+      orgName: org.name,
+      orgLocation: org.location,
+      hasAddress: !!org.location,
+      noAddress: !org.location,
+      /* V1 banner never expands into inline edit — its affordances link to Organization settings. */
+      addLocationInline: !org.location && bannerV2,
+      addLocationLink: false,
+      addLogoInline: !shownLogo && bannerV2,
+      showColorPicker: !mvp,
+      addLogoLink: false,
+      /* V1 has no add-logo affordance — it falls back to the initials mark. */
+      fallbackLogo: !shownLogo && !bannerV2,
+      startEditAddress: () => {
+        this.setState({ editing: true, editOrg: base.id, nameDraft, addressDraft, logoDraft, colorDraft, colorMenuOpen: false })
+        setTimeout(() => { const el = document.getElementById('org-location-input'); if (el) el.focus() }, 0)
+      },
+      bannerAlign: (editMode || isMobile || bannerV2) ? 'flex-start' : 'center',
+      logoOrder: (bannerV2 && !isMobile) ? 2 : 0,
+      bannerOuterDir: isMobile ? 'column' : 'row',
+      bannerOuterAlign: isMobile ? 'stretch' : 'center',
+      bannerInnerDir: isMobile ? 'column' : 'row',
+      bannerInputWidth: isMobile ? '100%' : '500px',
+      bannerPad: isMobile ? '16px' : '24px',
+      logoSize: bannerV2 ? '96px' : '64px',
+      showEditBelow: !editMode && bannerV2,
+      showEditRight: !editMode && !bannerV2,
+      bannerAccent: this.accentFor(editMode ? colorDraft : savedColor) || '#48BEE7',
+      bannerDiag: this.diagFor(editMode ? colorDraft : savedColor, this.accentFor(editMode ? colorDraft : savedColor) || '#48BEE7'),
+      bannerColorName: (this.fallbackSwatches.find(s => s.value === (editMode ? colorDraft : savedColor)) || {}).label || 'Custom',
+      viewMode: !editMode,
+      editMode,
+      hasLogo: !!shownLogo,
+      noLogo: !shownLogo,
+      logoImgRef: this.logoImgRef,
+      logoModalImgRef: this.logoModalImgRef,
+      logoModalOpen: !!this.state.logoModalOpen,
+      openLogoModal: () => this.setState({ logoModalOpen: true, colorMenuOpen: false }),
+      closeLogoModal: () => this.setState({ logoModalOpen: false }),
+      removeLogo: () => { session({ logoDraft: null }); this.setState({ logoModalOpen: false }) },
+      logoInputRef: this.logoInputRef,
+      modalLogo: shownLogo || null,
+      goBranding: () => { if (C.intent) C.intent.set('settingsView', 'org') },
+      onLogoChange: v => session({ logoDraft: v || null }),
+      pickerColor: colorDraft,
+      onBannerColor: v => session({ colorDraft: v }),
+      nameRef: this.nameRef,
+      addressRef: this.addressRef,
+      nameDraft: nameDraft,
+      addressDraft: addressDraft,
+      editBtnProps: { style: { gap: 4 } },
+      editIcon: React.createElement(window.CONNECTDesignSystem_5db3c8.Icon, { name: 'Edit', size: 18, customColor: 'var(--connect-primary)' }),
+      startEdit: () => {
+        this.setState({ editing: true, editOrg: base.id, nameDraft, addressDraft, logoDraft, colorDraft, colorMenuOpen: false })
+        setTimeout(() => { const el = document.getElementById('org-name-input'); if (el) { el.focus(); el.select() } }, 0)
+      },
+      cancelEdit: () => {
+        this.setState({
+          editing: false, editOrg: null, colorMenuOpen: false, nameError: '',
+          nameDraft: undefined, addressDraft: undefined, logoDraft: undefined, colorDraft: undefined,
+          logoUrlDraft: '', logoModalOpen: false
+        })
+      },
+      saveEdit: () => {
+        const n = (nameDraft || '').trim()
+        const a = (addressDraft || '').trim()
+        if (!n) {
+          this.setState({ nameError: 'Enter an organization name' })
+          const el = document.getElementById('org-name-input'); if (el) el.focus()
+          return
+        }
+        if (C.orgStore) {
+          C.orgStore.save(base.id, { name: n, country: a, logo: logoDraft || null, banner: mvp ? undefined : (colorDraft || undefined), color: mvp ? undefined : ((colorDraft && this.accentFor(colorDraft)) || undefined) })
+        }
+        this.setState({
+          editing: false, editOrg: null, colorMenuOpen: false, nameError: '',
+          nameDraft: undefined, addressDraft: undefined, logoDraft: undefined, colorDraft: undefined
+        })
+        this.toast({ severity: 'success', title: 'Changes saved', text: 'Your organization details have been updated.' })
+      },
+      onNameChange: e => { if (this.state.nameError) this.setState({ nameError: '' }); session({ nameDraft: e.target.value }) },
+      nameError: this.state.nameError || '',
+      hasNameError: !!this.state.nameError,
+      onAddressChange: e => session({ addressDraft: (e.target.value || '').slice(0, 70) }),
+      onEditKeyDown: e => { if (e.key === 'Enter') e.target.blur() },
+      logoUrlDraft: this.state.logoUrlDraft || '',
+      onLogoUrlChange: e => this.setState({ logoUrlDraft: e.target.value }),
+      onLogoUrlKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); applyUrl() } },
+      applyLogoUrl: applyUrl,
+      pickLogo: () => { const el = this.logoInputRef.current; if (el) el.click() },
+      onLogoPicked: e => {
+        const file = e.target.files && e.target.files[0]
+        if (!file) return
+        const reader = new FileReader()
+        reader.onload = () => { session({ logoDraft: reader.result }); this.setState({ logoModalOpen: false }) }
+        reader.readAsDataURL(file)
+      },
+      bannerBg: (editMode ? colorDraft : savedColor) || 'linear-gradient(90deg,#D2EFF7 0%,#A8E0F2 100%)',
+      bannerNotch: (() => {
+        const v = (editMode ? colorDraft : savedColor) || 'linear-gradient(90deg,#D2EFF7 0%,#A8E0F2 100%)'
+        const m = String(v).match(/#[0-9a-f]{3,8}|rgba?\([^)]+\)/i)
+        return m ? m[0] : v
+      })(),
+      bannerBorder: editMode ? '1px dashed #878787' : 'none',
+      colorMenuOpen: this.state.colorMenuOpen,
+      toggleColorMenu: () => this.setState(s => ({ colorMenuOpen: !s.colorMenuOpen })),
+      bannerColorValue: this.state.customHex || '#D2EFF7',
+      bannerSwatches: this.fallbackSwatches.map(sw => ({
+        label: sw.label,
+        value: sw.value,
+        accent: sw.accent,
+        diag: this.diagFor(sw.value, sw.accent),
+        border: colorDraft === sw.value ? '1px solid #006DCC' : '1px solid #E2E2E2',
+        ring: colorDraft === sw.value ? '0 0 0 2px rgba(0,109,204,.25)' : 'none',
+        select: () => { session({ colorDraft: sw.value }); this.setState({ colorMenuOpen: false }) }
+      })),
+      onCustomColor: e => {
+        const hex = e.target.value
+        this.setState({ customHex: hex })
+        session({ colorDraft: 'linear-gradient(90deg,' + hex + ' 0%,color-mix(in srgb,' + hex + ' 80%,#0B3C5D) 100%)' })
+      },
+      orgInitials: org.initials,
+      orgColor: mvp
+        ? (() => {
+            const accents = this.fallbackSwatches.map(s => s.accent)
+            if (accents.includes(org.color)) return org.color
+            const s = String(base.id || org.name || '')
+            let h = 0
+            for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0
+            return accents[h % accents.length]
+          })()
+        : (org.color || '#FFBD26'),
+      adminFirstName: (user.name || '').split(' ')[0],
+      connectedPublishers: visiblePubs,
+      connectedPlatformCount: allPlatforms.length,
+      hasHiddenPlatforms: hiddenPlatforms > 0,
+      hiddenPlatformsLabel: '+' + hiddenPlatforms + ' more',
+      hiddenPlatformsAria: hiddenPlatforms + ' more connected platforms. View all platforms and services.',
+      connectedPlatforms: allPlatforms,
+      org, user
+    }
+  }
+}
+
+</script>
+</body>
+</html>

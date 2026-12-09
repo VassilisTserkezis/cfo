@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+<script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+<script src="./cfo-config.js"></script>
+<script src="./cfo-access.js"></script>
+<style>
+  body { margin: 0; background: #FBFBFB; }
+  a { color: #006DCC; }
+  a:hover { color: #00589E; }
+  @keyframes drawerIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @keyframes toastIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sidebarIn { from { transform: translateX(-100%); } to { transform: none; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+<style>[data-ra-row]{transition:background .2s ease}[data-ra-row]:not([data-selected="true"]):hover{background:#FBFBFB !important}[data-ra-label]{opacity:0;transition:opacity .2s ease}[data-ra-row]:hover [data-ra-label],[data-ra-row]:focus-within [data-ra-label]{opacity:1}[data-ra-row]:hover [data-ra-btn],[data-ra-row]:focus-within [data-ra-btn]{color:#006DCC}[data-ra-btn]:focus-visible{outline:2px solid #005FCC;outline-offset:1px}</style></helmet>
+<div style="height:100vh;overflow:hidden;background:#FBFBFB;font-family:Montserrat,sans-serif;display:flex;flex-direction:column;gap:1px;align-items:stretch">
+  <x-import component-from-global-scope="CFOHeader" from="./CFOHeader.jsx" org="{{ org }}" user="{{ user }}" on-sidebar-click="{{ toggleSidebar }}" hint-size="100%,64px"></x-import>
+  <div style="display:flex;flex-direction:row;align-items:stretch;flex:1 1 auto;min-height:0">
+    <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+      <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="admins" sections="{{ navSectionsV2 }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+    </sc-if>
+    <sc-if value="{{ showSidebarOverlay }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;inset:0;z-index:70;display:flex;flex-direction:row;align-items:stretch">
+        <div onClick="{{ closeSidebar }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+        <div style="position:relative;height:100%;animation:sidebarIn .2s ease">
+          <x-import component-from-global-scope="SidebarV2" from="./SidebarV2.jsx" active-id="admins" sections="{{ navSectionsV2 }}" footer-tooltip="{{ footerTooltip }}" hint-size="288px,100%"></x-import>
+        </div>
+      </div>
+    </sc-if>
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;overflow-y:auto">
+      <div style="width:100%;max-width:1600px;box-sizing:border-box;padding:{{ contentPadding }}px;display:flex;flex-direction:column;gap:24px">
+
+        <div style="{{ crumbRowStyle }}">
+          <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:wrap">
+            <a href="CFO-Overview.dc.html" style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A;text-decoration:underline">Home</a>
+            <span style="font-size:14px;font-weight:400;line-height:16px;color:#878787">/</span>
+            <span style="font-size:14px;font-weight:400;line-height:16px;color:#4A4A4A">Administrators</span>
+          </div>
+          <sc-if value="{{ showHeaderAddBtn }}" hint-placeholder-val="{{ true }}">
+            <div style="flex-shrink:0;display:flex;flex-direction:row;gap:8px;justify-content:flex-end;align-items:center">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" on-click="{{ openAssign }}" style="{{ addBtnMountStyle }}" hint-size="150px,40px">+ Add admins</x-import>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="max-width:640px;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:24px;font-weight:600;line-height:32px;color:#202020">Administrators</span>
+          <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">Administrators manage your organization in CONNECT for Organizations: its users, access methods, services and settings. Add admins by email, review requests for admin rights from your users, and revoke rights when someone no longer needs them.</span>
+        </div>
+
+
+        <sc-if value="{{ onAdminsView }}" hint-placeholder-val="{{ true }}">
+        <div style="box-sizing:border-box;border-radius:8px;overflow:hidden;background:#FFFFFF;box-shadow:0 2px 2px rgba(194,194,194,.15),0 5px 12px rgba(203,203,203,.05);display:flex;flex-direction:column;gap:16px;padding:16px 0 24px">
+
+          <sc-if value="{{ chipsLayout }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:8px 24px 20px;display:flex;flex-direction:column;gap:20px;border-bottom:1px solid #F0F0F0">
+            <div style="display:flex;flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap">
+              <div style="position:relative;flex:1 1 320px;min-width:0;max-width:560px"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.SearchInput" type="text" placeholder="Search admins by name or email" value="{{ adminQuery }}" onChange="{{ onAdminQuery }}" hint-size="100%,44px"></x-import><sc-if value="{{ adminQueryFilled }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Clear search" onClick="{{ clearAdminQuery }}" style="position:absolute;top:50%;right:10px;transform:translateY(-50%);width:24px;height:24px;border:0;padding:0;border-radius:4px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 18 }}" color="#4A4A4A" hint-size="18px,18px"></x-import></button></sc-if></div>
+              <div style="flex-shrink:0;margin-left:auto"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" on-click="{{ openAssign }}" hint-size="164px,48px">+ Add admins</x-import></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap">
+                <sc-for list="{{ adminChips }}" as="chip" hint-placeholder-count="2">
+                  <button type="button" onClick="{{ chip.onClick }}" aria-pressed="{{ chip.active }}" style="{{ chip.style }}">
+                    <span>{{ chip.label }}</span>
+                    <span style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:{{ chip.countBg }};color:{{ chip.countColor }};font-size:11px;font-weight:600;line-height:20px;text-align:center">{{ chip.count }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ onAdministrators }}" hint-placeholder-val="{{ true }}">
+            <div style="padding:0 24px;display:flex;flex-direction:column;gap:8px">
+              <div style="{{ adminsSearchRowStyle }}">
+                <span style="flex:1 1 auto;font-size:16px;font-weight:500;line-height:24px;color:#202020">{{ adminCount }} Admins</span>
+                <sc-if value="{{ showAdminTabs }}" hint-placeholder-val="{{ true }}">
+                <div style="position:relative;{{ adminsSearchBoxStyle }}"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.SearchInput" type="text" placeholder="Search admins by name or email" value="{{ adminQuery }}" onChange="{{ onAdminQuery }}" hint-size="100%,44px"></x-import><sc-if value="{{ adminQueryFilled }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Clear search" onClick="{{ clearAdminQuery }}" style="position:absolute;top:50%;right:10px;transform:translateY(-50%);width:24px;height:24px;border:0;padding:0;border-radius:4px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="{{ 18 }}" color="#4A4A4A" hint-size="18px,18px"></x-import></button></sc-if></div>
+                </sc-if>
+              </div>
+              <sc-if value="{{ selCount }}" hint-placeholder-val="{{ false }}">
+                <div style="box-sizing:border-box;padding:16px 24px;background:#F2FBFC;display:flex;flex-direction:row;gap:16px;align-items:center">
+                  <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:400;line-height:24px;color:#202020">{{ selLabel }} <a href="#" onClick="{{ clearSelection }}" style="font-weight:500;color:#006DCC;text-decoration:underline">Clear</a></span>
+                  <button type="button" onClick="{{ revokeSelected }}" style="flex-shrink:0;height:40px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:#D83527;color:#FFFFFF;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;cursor:pointer;transition:background .2s ease" style-hover="background:#B62B1F">Revoke rights</button>
+                </div>
+              </sc-if>
+              <div style="overflow-x:{{ tableOverflowX }}">
+              <div style="{{ tableMinWidth }}display:grid;grid-template-columns:32px minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,1.3fr) 80px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #E2E2E2">
+                <input type="checkbox" aria-label="Select all" checked="{{ allSelected }}" ref="{{ selectAllRef }}" onChange="{{ toggleAll }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                <button type="button" onClick="{{ admSortByName }}" title="Sort by name" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>User</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ admSortNameArrow }}</span></button>
+                <button type="button" onClick="{{ admSortByRights }}" title="Sort by assigned rights" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Assigned rights</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ admSortRightsArrow }}</span></button>
+                <button type="button" onClick="{{ admSortByStatus }}" title="Sort by status" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Status</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ admSortStatusArrow }}</span></button>
+                <span></span>
+              </div>
+              <sc-for list="{{ admins }}" as="row" hint-placeholder-count="5">
+                <div data-ra-row="" data-selected="{{ row.selected }}" style="{{ tableMinWidth }}display:grid;grid-template-columns:32px minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,1.3fr) 80px;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #F0F0F0;background:{{ row.rowBg }};transition:background .2s ease">
+                  <sc-if value="{{ row.canSelect }}" hint-placeholder-val="{{ true }}">
+                    <input type="checkbox" aria-label="Select row" checked="{{ row.selected }}" onChange="{{ row.onSelect }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                  </sc-if>
+                  <sc-if value="{{ row.isSelf }}" hint-placeholder-val="{{ false }}">
+                    <input type="checkbox" disabled aria-label="You cannot select your own account" title="You can't revoke your own admin rights" style="width:16px;height:16px;margin:0;accent-color:#006DCC;opacity:.4;cursor:not-allowed">
+                  </sc-if>
+                  <div style="display:flex;flex-direction:row;gap:4px;align-items:center;min-width:0">
+                    <span style="flex-shrink:0;display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountCircleSharp" size="40" hint-size="40px,40px"></x-import></span>
+                    <div style="{{ row.idStyle }}" onClick="{{ row.onReveal }}" title="{{ row.revealHint }}">
+                      <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.name }}</span>
+                      <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.email }}</span>
+                    </div>
+                  </div>
+                  <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020">{{ row.rights }}</span>
+                  <div title="{{ row.inheritedNote }}" style="min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start">
+                              <span style="display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ row.tone }}" hint-size="90px,20px">{{ row.status }}</x-import></span>
+                              <sc-if value="{{ row.subLine }}" hint-placeholder-val="{{ false }}">
+                                <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ row.subLine }}</span>
+                              </sc-if>
+                            </div>
+                  <button type="button" data-ra-btn="" onClick="{{ row.onDetails }}" style="justify-self:end;display:inline-flex;flex-direction:row;gap:8px;align-items:center;padding:4px;border:none;border-radius:4px;background:transparent;color:#4A4A4A;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:color .2s ease"><span data-ra-label="">Edit</span><span style="display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="Edit" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span></button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ adminNoMatch }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:56px 24px 64px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">
+                  <span style="display:inline-flex;color:#878787"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="ManageSearchOutlined" size="48" custom-color="#878787" hint-size="48px,48px"></x-import></span>
+                  <span style="font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;color:#202020">No results found</span>
+                  <span style="max-width:420px;font-family:Montserrat,sans-serif;font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;text-wrap:pretty">Try a different search term or adjust your filters.</span>
+                  <div style="padding-top:4px"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" on-click="{{ clearAdminQuery }}" hint-size="100px,40px">Reset</x-import></div>
+                </div>
+              </sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ onRequests }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:0 24px;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+                <span style="flex:1 1 auto;font-size:16px;font-weight:500;line-height:24px;color:#202020">{{ reqCountLabel }}</span>
+              </div>
+              <sc-if value="{{ reqSelCount }}" hint-placeholder-val="{{ false }}">
+                <div style="box-sizing:border-box;padding:16px 24px;background:#F2FBFC;display:flex;flex-direction:row;gap:16px;align-items:center">
+                  <span style="flex:1 1 auto;min-width:0;font-size:16px;font-weight:400;line-height:24px;color:#202020">{{ reqSelLabel }} <a href="#" onClick="{{ clearReqSelection }}" style="font-weight:500;color:#006DCC;text-decoration:underline">Clear</a></span>
+                  <div style="flex-shrink:0;display:flex;flex-direction:row;gap:8px;align-items:center">
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" muted="{{ true }}" on-click="{{ rejectSelected }}" hint-size="100px,40px">Reject</x-import>
+                    <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="md" on-click="{{ approveSelected }}" hint-size="100px,40px">Approve</x-import>
+                  </div>
+                </div>
+              </sc-if>
+              <div style="overflow-x:{{ tableOverflowX }}">
+              <div style="{{ tableMinWidth }}display:grid;grid-template-columns:32px minmax(0,2.2fr) minmax(0,1fr) 200px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #E2E2E2">
+                <input type="checkbox" aria-label="Select all requests" checked="{{ reqAllSelected }}" ref="{{ reqSelectAllRef }}" onChange="{{ toggleAllRequests }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                <button type="button" onClick="{{ reqSortByName }}" title="Sort by name" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>User</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ reqSortNameArrow }}</span></button>
+                <button type="button" onClick="{{ reqSortByRequested }}" title="Sort by submission date" style="justify-self:start;display:inline-flex;gap:4px;align-items:center;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#202020;cursor:pointer;transition:color .2s ease" style-hover="color:#006DCC"><span>Last submitted</span><span style="min-width:10px;font-size:12px;color:#006DCC">{{ reqSortRequestedArrow }}</span></button>
+                <span></span>
+              </div>
+              <sc-if value="{{ noAdminRequests }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:56px 0 64px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center">
+                  <span style="font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;color:#202020">No requests to review</span>
+                  <span style="font-family:Montserrat,sans-serif;font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;text-wrap:pretty">Requests for admin rights land here as soon as people start asking for access.</span>
+                </div>
+              </sc-if>
+              <sc-for list="{{ requests }}" as="row" hint-placeholder-count="3">
+                <div data-ra-row="" data-selected="{{ row.selected }}" style="{{ tableMinWidth }}display:grid;grid-template-columns:32px minmax(0,2.2fr) minmax(0,1fr) 200px;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #F0F0F0;background:{{ row.rowBg }};transition:background .2s ease">
+                  <input type="checkbox" aria-label="Select request" checked="{{ row.selected }}" onChange="{{ row.onSelect }}" style="width:16px;height:16px;margin:0;accent-color:#006DCC;cursor:pointer">
+                  <div style="display:flex;flex-direction:row;gap:4px;align-items:center;min-width:0">
+                    <span style="flex-shrink:0;display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountCircleSharp" size="40" hint-size="40px,40px"></x-import></span>
+                    <div style="{{ row.idStyle }}" onClick="{{ row.onReveal }}" title="{{ row.revealHint }}">
+                      <span style="font-size:14px;font-weight:500;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.name }}</span>
+                      <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.email }}</span>
+                    </div>
+                  </div>
+                  <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020">{{ row.requested }}</span>
+                  <button type="button" data-ra-btn="" onClick="{{ row.onRespond }}" style="justify-self:end;display:inline-flex;flex-direction:row;gap:8px;align-items:center;padding:4px;border:none;border-radius:4px;background:transparent;color:#4A4A4A;font-family:Montserrat,sans-serif;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:color .2s ease"><span data-ra-label="">Respond</span><span style="display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="reply" paths="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span></button>
+                </div>
+              </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+        </div>
+        </sc-if>
+
+  </div>
+  <div style="position:fixed;right:24px;bottom:24px;z-index:80;width:400px;max-width:calc(100vw - 48px);display:flex;flex-direction:column;gap:12px;align-items:stretch;pointer-events:none">
+    <sc-for list="{{ toasts }}" as="toast" hint-placeholder-count="0">
+      <div style="{{ toast.style }}">
+        <span style="flex-shrink:0;display:inline-flex;margin-top:1px;color:{{ toast.color }}"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="{{ toast.icon }}" paths="{{ toast.paths }}" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+        <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020;text-wrap:pretty">{{ toast.title }}</span>
+          <span style="font-size:14px;font-weight:400;line-height:20px;color:#4A4A4A;text-wrap:pretty">{{ toast.text }}</span>
+          <sc-if value="{{ toast.undoable }}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{ toast.onUndo }}" style="align-self:flex-start;margin-top:4px;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:14px;font-weight:600;line-height:20px;color:#006DCC;text-decoration:underline;cursor:pointer" style-hover="color:#00589E">Undo</button>
+          </sc-if>
+        </div>
+        <button type="button" onClick="{{ toast.onClose }}" aria-label="Dismiss" style="flex-shrink:0;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#878787;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="16" custom-color="currentColor" hint-size="16px,16px"></x-import>
+        </button>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ assignOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeAssign }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div style="position:relative;width:500px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">Assign admin permissions</span>
+          <button type="button" onClick="{{ closeAssign }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+          <span style="font-size:14px;font-weight:400;line-height:24px;color:#202020;text-wrap:pretty">Grant admin permissions to a member of your organization by email.</span>
+          <div style="position:relative">
+            <label for="assign-email" style="{{ assignLabelStyle }}">Email</label>
+            <input id="assign-email" type="email" value="{{ assignEmail }}" onInput="{{ onAssignInput }}" onFocus="{{ onAssignFocus }}" onBlur="{{ onAssignBlur }}" placeholder="{{ assignPlaceholder }}" style="{{ assignInputStyle }}">
+          </div>
+        </div>
+        <div style="flex-shrink:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:row;gap:8px;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <button type="button" disabled="{{ assignDisabled }}" onClick="{{ submitAssign }}" style="{{ assignBtnStyle }}">Assign</button>
+          <button type="button" onClick="{{ closeAssign }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #878787;border-radius:4px;background:#FFFFFF;color:#202020;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ detailsOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeDetails }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div style="position:relative;width:500px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">Details</span>
+          <button type="button" onClick="{{ closeDetails }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+          <div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start">
+            <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+                <span style="flex-shrink:0;display:inline-flex;color:#4A4A4A"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="person" paths="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+                <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">{{ detailsName }}</span>
+              </div>
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+                <span style="flex-shrink:0;display:inline-flex;color:#4A4A4A"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="mail" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+                <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ detailsEmail }}</span>
+              </div>
+              <sc-if value="{{ detailsMasked }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ revealDetails }}" style="align-self:flex-start;margin-left:32px;padding:0;border:none;background:transparent;font-family:Montserrat,sans-serif;font-size:13px;font-weight:500;line-height:20px;color:#006DCC;text-decoration:underline;cursor:pointer">Reveal for 6 seconds</button>
+              </sc-if>
+            </div>
+            <span style="flex-shrink:0;display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountCircleSharp" size="40" hint-size="40px,40px"></x-import></span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">Assigned rights</span>
+            <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020">{{ detailsRights }}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">Status</span>
+            <span style="display:inline-flex;align-self:flex-start"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="{{ detailsTone }}" hint-size="72px,20px">{{ detailsStatus }}</x-import></span>
+            <span style="font-size:14px;font-weight:400;line-height:22px;color:#202020;text-wrap:pretty">{{ detailsStatusNote }}</span>
+          </div>
+        </div>
+        <div style="flex-shrink:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:row;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <sc-if value="{{ detailsCanRevoke }}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{ revokeRights }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:#D83527;color:#FFFFFF;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#B62B1F">Revoke rights</button>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ drawerOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:60;display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch">
+      <div onClick="{{ closeDrawer }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div style="position:relative;width:500px;max-width:100%;min-width:320px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E2E2E2;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;animation:drawerIn .25s ease">
+        <div style="flex-shrink:0;height:56px;box-sizing:border-box;padding:8px 24px;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px">
+          <span style="flex:1 1 auto;font-size:16px;font-weight:600;line-height:24px;color:#202020">Respond</span>
+          <button type="button" onClick="{{ closeDrawer }}" aria-label="Close" style="flex-shrink:0;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#4A4A4A;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="close" size="24" custom-color="currentColor" hint-size="24px,24px"></x-import>
+          </button>
+        </div>
+        <div style="flex:1 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:24px">
+          <div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start">
+            <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+                <span style="flex-shrink:0;display:inline-flex;color:#4A4A4A"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="person" paths="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+                <span style="font-size:14px;font-weight:600;line-height:20px;color:#202020">{{ drawerName }}</span>
+              </div>
+              <div style="display:flex;flex-direction:row;gap:12px;align-items:center">
+                <span style="flex-shrink:0;display:inline-flex;color:#4A4A4A"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="mail" size="20" custom-color="currentColor" hint-size="20px,20px"></x-import></span>
+                <span style="font-size:14px;font-weight:400;line-height:20px;color:#202020;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ drawerEmail }}</span>
+              </div>
+            </div>
+            <span style="flex-shrink:0;display:inline-flex"><x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" name="AccountCircleSharp" size="40" hint-size="40px,40px"></x-import></span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:16px;font-weight:600;line-height:24px;color:#202020">Request history</span>
+            <div style="display:flex;flex-direction:column">
+              <sc-for list="{{ drawerHistory }}" as="event" hint-placeholder-count="2">
+                <div style="display:grid;grid-template-columns:24px 1fr;gap:12px">
+                  <div style="display:flex;flex-direction:column;align-items:center">
+                    <span style="width:10px;height:10px;margin-top:7px;border-radius:999px;background:{{ event.dot }}"></span>
+                    <sc-if value="{{ event.line }}" hint-placeholder-val="{{ true }}">
+                      <span style="flex:1;width:1px;background:#E2E2E2"></span>
+                    </sc-if>
+                  </div>
+                  <div style="padding-bottom:16px;display:flex;flex-direction:column;gap:2px">
+                    <span style="font-size:14px;font-weight:500;line-height:24px;color:#202020">{{ event.label }}</span>
+                    <span style="font-size:12px;font-weight:400;line-height:16px;color:#4A4A4A">{{ event.when }}</span>
+                    <sc-if value="{{ event.message }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:13px;font-weight:400;line-height:20px;color:#202020;font-style:italic;text-wrap:pretty">"{{ event.message }}"</span>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="flex-shrink:0;box-sizing:border-box;height:96px;padding:24px;display:flex;flex-direction:row;gap:8px;align-items:center;background:#FFFFFF;border-top:1px solid #F0F0F0;box-shadow:0 -2px 2px rgba(194,194,194,.15),0 -5px 12px rgba(203,203,203,.05)">
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" size="lg" on-click="{{ approveRequest }}" hint-size="109px,48px">Approve</x-import>
+          <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="outlined" size="lg" on-click="{{ declineRequest }}" hint-size="109px,48px">Reject</x-import>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:90;display:flex;flex-direction:row;justify-content:center;align-items:center;padding:24px">
+      <div onClick="{{ closeConfirm }}" style="position:absolute;inset:0;background:rgba(32,32,32,.4);animation:overlayIn .2s ease"></div>
+      <div style="position:relative;width:520px;max-width:100%;box-sizing:border-box;background:#FFFFFF;border-radius:8px;box-shadow:0 4px 24px rgba(32,32,32,.2);display:flex;flex-direction:column;align-items:stretch;overflow:hidden">
+        <div style="box-sizing:border-box;padding:24px 24px 8px">
+          <span style="font-size:18px;font-weight:600;line-height:26px;color:#202020;text-wrap:pretty">{{ confirmTitle }}</span>
+        </div>
+        <div style="box-sizing:border-box;padding:0 24px 24px;display:flex;flex-direction:column;gap:12px;align-items:stretch">
+          <span style="font-size:14px;font-weight:400;line-height:22px;color:#4A4A4A;text-wrap:pretty">{{ confirmBody }}</span>
+          <sc-if value="{{ confirmFinal }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:14px;font-weight:600;line-height:22px;color:#202020">This action can’t be undone.</span>
+          </sc-if>
+          <sc-if value="{{ confirmNote }}" hint-placeholder-val="{{ false }}">
+            <div style="box-sizing:border-box;padding:12px 16px;border-radius:4px;background:#FFF6E5;display:flex;flex-direction:column;gap:6px;align-items:stretch">
+              <span style="font-size:14px;font-weight:400;line-height:22px;color:#202020;text-wrap:pretty">{{ confirmNote }}</span>
+            </div>
+          </sc-if>
+        </div>
+        <div style="box-sizing:border-box;padding:16px 24px 24px;display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:flex-end">
+          <button type="button" onClick="{{ closeConfirm }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #878787;border-radius:4px;background:#FFFFFF;color:#202020;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#F0F0F0">Cancel</button>
+          <button type="button" onClick="{{ runConfirm }}" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:#D83527;color:#FFFFFF;font-family:Montserrat,sans-serif;font-size:16px;font-weight:500;line-height:24px;cursor:pointer;transition:background .2s ease" style-hover="background:#B62B1F">{{ confirmCta }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</div>
+</div></x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1024}}">
+/* Sample TPS scripts, filled in with the saved configuration. The language only decides which script is shown. */
+const tpsSnippet = (lang, rec) => {
+  const m = /^https?:\/\/([^\/?#]+)/i.exec(rec.journalUrl || '')
+  const host = m ? m[1] : 'your-site.example.org'
+  const domain = rec.domain || ''
+  const ticket = 'http://' + host + '/tps/requestticket?domain=' + domain + '&debug=true'
+  const journal = rec.journalUrl || ''
+  const err = rec.errorUrl || ''
+  if (lang === 'Perl') return ['#!/usr/bin/perl', 'use strict;', 'use LWP::Simple;', 'use URI::Escape;', '', 'my $requestTicketUrl = "' + ticket + '";', 'my $targetUrl = "' + journal + '";', 'my $errorUrl = "' + err + '";', '$requestTicketUrl .= "&ru=" . uri_escape($targetUrl);', 'my $result = get($requestTicketUrl);', 'my $location = defined $result ? $result : $errorUrl;', 'print "Location: $location\\n\\n";'].join('\n')
+  if (lang === 'ColdFusion') return ['<cfset requestTicketUrl = "' + ticket + '">', '<cfset targetUrl = "' + journal + '">', '<cfset errorUrl = "' + err + '">', '<cfset requestTicketUrl = requestTicketUrl & "&ru=" & URLEncodedFormat(targetUrl)>', '<cftry>', '  <cfhttp url="#requestTicketUrl#" method="get" result="ticket">', '  <cflocation url="#Trim(ticket.fileContent)#" addtoken="false">', '  <cfcatch>', '    <cflocation url="#errorUrl#" addtoken="false">', '  </cfcatch>', '</cftry>'].join('\n')
+  if (lang === 'PHP') return ['<?php', '$requestTicketUrl = "' + ticket + '";', '$targetUrl = "' + journal + '";', '$errorUrl = "' + err + '";', '$requestTicketUrl .= "&ru=" . urlencode($targetUrl);', '$result = @file_get_contents($requestTicketUrl);', 'if ($result === false) { header("Location: " . $errorUrl); exit; }', 'header("Location: " . trim($result));', '?>'].join('\n')
+  if (lang === 'ASP/.NET') return ['<%@ Page Language="C#" %>', '<%@ Import Namespace="System.Net" %>', '<' + 'script runat="server">', '  void Page_Load(object sender, EventArgs e) {', '    string requestTicketUrl = "' + ticket + '";', '    string targetUrl = "' + journal + '";', '    string errorUrl = "' + err + '";', '    requestTicketUrl += "&ru=" + Server.UrlEncode(targetUrl);', '    try {', '      string result = new WebClient().DownloadString(requestTicketUrl);', '      Response.Redirect(result.Trim());', '    } catch (WebException) {', '      Response.Redirect(errorUrl);', '    }', '  }', '<' + '/script>'].join('\n')
+  return ['<%@ page language="java" contentType="text/html" import="java.net.*" import="java.io.*"%>', '<%', '  String requestTicketUrl = "' + ticket + '";', '  String targetUrl = "' + journal + '";', '  String errorUrl = "' + err + '";', '  String encodedTarget = URLEncoder.encode(targetUrl);', '  requestTicketUrl += "&ru="+encodedTarget;', '  try {', '    String str;', '    URL url = new URL(requestTicketUrl);', '    BufferedReader in = new BufferedReader(new InputStreamReader(url.openStream()));', '    StringBuffer result = new StringBuffer();', '    while ((str = in.readLine()) != null) {', '      result.append(str);', '    }', '    in.close();', '    response.sendRedirect(result.toString());', '  } catch (Exception e) {', '    response.sendRedirect(errorUrl);', '  }', '%>'].join('\n')
+}
+
+const SEG_BASE = {
+  height: 40, padding: '0 16px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+  fontFamily: 'Montserrat, sans-serif', fontSize: 14, fontWeight: 500, lineHeight: '20px',
+  background: '#FFFFFF', border: '1px solid #E2E2E2', cursor: 'pointer', transition: 'all .2s ease'
+}
+const TAB_BASE = {
+  display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 4px 12px', background: 'transparent',
+  border: 'none', borderBottom: '2px solid transparent', marginBottom: '-1px',
+  fontFamily: 'Montserrat, sans-serif', fontSize: 16, fontWeight: 500, lineHeight: '24px',
+  color: '#4A4A4A', cursor: 'pointer', transition: 'color .2s ease, border-color .2s ease'
+}
+
+let TOAST_ID = 0
+const TOAST_TONE = { success: '#36B260', info: '#009BD1', warning: '#FFBD26', error: '#D83527' }
+const TOAST_ICON = { success: 'check_circle', info: 'info', warning: 'warning', error: 'error' }
+const TOAST_PATH = {
+  success: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+  info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+  warning: 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z',
+  error: 'M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'
+}
+
+const REQUESTS = [
+  { name: 'McGrath Liam', email: 'l.mcgrath@stclements.edu', rights: 'Admin management', requested: '04/19/2026', history: [
+    { label: 'Sent reminder (by Liam McGrath)', when: '05/22/2026 , 09:54' },
+    { label: 'Request submitted (by Liam McGrath)', when: '04/19/2026 , 13:27', message: 'I recently took over administration for the Faculty of Medicine and need admin rights to manage our members and manage new members.' }
+  ] },
+  { name: 'Nakamura Yuki', email: 'y.nakamura@stclements.edu', rights: 'Usage & reports', requested: '04/16/2026', history: [
+    { label: 'Request submitted (by Yuki Nakamura)', when: '04/16/2026 , 11:08' }
+  ] },
+  { name: 'Abadi Salim', email: 's.abadi@stclements.edu', rights: 'All areas', requested: '04/11/2026', history: [
+    { label: 'Sent reminder (by Salim Abadi)', when: '05/04/2026 , 08:31' },
+    { label: 'Request submitted (by Salim Abadi)', when: '04/11/2026 , 16:02' }
+  ] }
+]
+
+const DATE_MS = (v) => {
+  const m = String(v || '').match(/(\d{2})\/(\d{2})\/(\d{4})/)
+  return m ? new Date(+m[3], +m[1] - 1, +m[2]).getTime() : 0
+}
+const LOW = (v) => String(v == null ? '' : v).toLowerCase()
+const NUM = (v) => -(Number(v) || 0)
+const ADM_SORT = { name: (r) => LOW(r.name), rights: (r) => -DATE_MS(r.rights), status: (r) => LOW(r.status), lastLogin: (r) => -DATE_MS(r.lastLogin) }
+const REQ_SORT = { name: (r) => LOW(r.name), requested: (r) => -DATE_MS(r.requested) }
+const SORT_APPLY = (rows, map, key, rev) => {
+  const fn = map[key]
+  if (!fn) return rows
+  const out = rows.slice().sort((a, b) => {
+    const x = fn(a), y = fn(b)
+    return x < y ? -1 : x > y ? 1 : 0
+  })
+  return rev ? out.reverse() : out
+}
+
+class Component extends DCLogic {
+  sortBy(keyProp, revProp, key, extra) {
+    this.setState(st => Object.assign({},
+      st[keyProp] === key ? { [revProp]: !st[revProp] } : { [keyProp]: key, [revProp]: false },
+      extra || {}))
+  }
+
+  arrow(keyProp, revProp, key) {
+    return this.state[keyProp] === key ? (this.state[revProp] ? '\u2191' : '\u2193') : ''
+  }
+
+  sortHeads(prefix, keyProp, revProp, keys, extra) {
+    const out = {}
+    keys.forEach(k => {
+      const cap = k.charAt(0).toUpperCase() + k.slice(1)
+      out[prefix + 'SortBy' + cap] = () => this.sortBy(keyProp, revProp, k, extra)
+      out[prefix + 'Sort' + cap + 'Arrow'] = this.arrow(keyProp, revProp, k)
+    })
+    return out
+  }
+  state = { tpsLang: 'Java/JSP', tpsCode: '', tpsCopied: false, tps: [
+      { id: 1, ip: '128.23.12.40', throughTo: '128.23.12.60', domain: '', banner: 'Welcome to Saint Clements University', journalUrl: 'https://journals.example.org/loi/jex', errorUrl: 'https://www.stclements.edu/library/access-error', updated: '11/05/2026' },
+      { id: 2, ip: '112.12.11.15', throughTo: '', domain: 'library.stclements.edu', banner: '', journalUrl: 'https://journals.example.org/loi/mbio', errorUrl: 'https://www.stclements.edu/library/access-error', updated: '09/18/2026' },
+      { id: 3, ip: '132.10.30.1', throughTo: '132.10.40.254', domain: '', banner: 'Welcome, Saint Clements students and staff', journalUrl: 'https://journals.example.org/loi/rmet', errorUrl: 'https://www.stclements.edu/library/proxy-help', updated: '10/22/2026' }
+    ], tpsSortKey: 'updated', tpsSortRev: false, tpsDrawer: null, tpsConfirm: false, lr: { enabled: true, baseUrl: 'https://stclements.exlibrisgroup.com/openurl/SCU/SCU_services_page', image: null }, lrEdit: false, lrForm: null, lrErrors: {}, lrImgError: '', lrFileName: 'No file chosen', lockss: { address: '128.23.12.*', updated: '10/07/2026' }, lockEdit: false, lockDraft: '', lockErr: '', lockMenu: false, lockConfirm: false, logoTarget: 'square', editingOrg: false, unsaved: null, emailFlow: null, newEmail: '', newEmailError: '', otp: '', otpError: '', otpNote: '', otpSecs: 300, emailMenu: null, deleteEmail: null, form: null, formErrors: {}, logoModalOpen: false, reqResolved: [], adminRemoved: [], adminExtra: [], sortKey: 'name', sortRev: false, reqSortKey: 'requested', reqSortRev: false, selected: [], reqSelected: [], toasts: [], assign: false, assignEmail: '', assignFocus: false, drawer: null, details: null, sidebarOpen: false, vw: (typeof window !== 'undefined' ? window.innerWidth : 1440), view: 'admins', tab: (typeof location !== 'undefined' && location.hash === '#requests') ? 'requests' : 'administrators', confirm: null };
+
+  componentDidMount() {
+    /* Coming back from another CFO page: restore this session's changes to the admin lists. */
+    this._hydrated = true
+    const AXH = window.CFO_ACCESS
+    const savedAdmins = AXH && AXH.load ? AXH.load().admins : null
+    if (savedAdmins) this.setState(savedAdmins)
+    this.onResize = () => this.setState({ vw: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+    if (window.CFO && window.CFO.orgStore) this.unsubOrg = window.CFO.orgStore.subscribe(() => this.forceUpdate())
+    if (window.CFO && window.CFO.privacy) this.unsubPrivacy = window.CFO.privacy.subscribe(() => this.forceUpdate())
+    this.applyHash = () => {
+      const h = typeof location !== 'undefined' ? location.hash : ''
+      if (h === '#admins') this.setState({ view: 'admins', tab: 'administrators' })
+      if (h === '#admin-requests' || h === '#requests') this.setState({ view: 'admins', tab: 'requests' })
+    }
+    this.applyHash()
+    window.addEventListener('hashchange', this.applyHash)
+    /* Links elsewhere on the page ask first when the form has unsaved changes. */
+    this.onDocClick = (e) => {
+      if (!this.state.editingOrg && !this.state.lrEdit) return
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null
+      if (!a) return
+      const href = a.getAttribute('href') || ''
+      if (!href || href.charAt(0) === '#' || a.target === '_blank' || /^(mailto:|tel:|javascript:)/i.test(href)) return
+      if (!this.orgDirty(window.CFO || {}) && !this.lrDirty()) return
+      e.preventDefault(); e.stopPropagation()
+      this.setState({ unsaved: { next: () => { window.location.href = href } } })
+    }
+    document.addEventListener('click', this.onDocClick, true)
+    /* A link from another page can ask for the Branding & Contacts tab even when the hash is dropped. */
+    this.publishCounts()
+  }
+
+  componentDidUpdate() { this.publishCounts(); this.persistAdmins() }
+
+  persistAdmins() {
+    const AX = window.CFO_ACCESS
+    if (!this._hydrated || !AX || !AX.publish) return
+    AX.publish('admins', { reqResolved: this.state.reqResolved, adminRemoved: this.state.adminRemoved, adminExtra: this.state.adminExtra })
+  }
+
+  /* Approving a request makes that person an admin: they leave Requested admin rights and join All admins. */
+  approveEmails(emails) {
+    const d = new Date()
+    const pad = n => (n < 10 ? '0' : '') + n
+    const stamp = pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + '/' + d.getFullYear() + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+    const adds = REQUESTS.filter(r => emails.indexOf(r.email) !== -1)
+      .map(r => ({ name: r.name, email: r.email, rights: stamp, status: 'Active', tone: 'success', lastLogin: '\u2014' }))
+    this.setState(st => ({
+      reqResolved: st.reqResolved.concat(emails),
+      adminExtra: st.adminExtra.filter(a => emails.indexOf(a.email) === -1).concat(adds)
+    }))
+  }
+  undoApprove(emails) {
+    this.setState(st => ({
+      reqResolved: st.reqResolved.filter(e => emails.indexOf(e) === -1),
+      adminExtra: st.adminExtra.filter(a => emails.indexOf(a.email) === -1)
+    }))
+  }
+
+
+  /* Overview's "Admin requests" card reads this count. */
+  publishCounts() {
+    if (!window.CFO || !window.CFO.counts) return
+    const open = REQUESTS.filter(r => this.state.reqResolved.indexOf(r.email) === -1).length
+    window.CFO.counts.set('adminRequests', open)
+  }
+
+  componentWillUnmount() {
+    if (this.onResize) window.removeEventListener('resize', this.onResize);
+    if (this.unsubOrg) this.unsubOrg()
+    if (this.applyHash) window.removeEventListener('hashchange', this.applyHash)
+    if (this.onDocClick) document.removeEventListener('click', this.onDocClick, true)
+    this.stopOtpTimer()
+  }
+
+  seg(id, pos, vertical) {
+    const active = this.state.view === id
+    if (vertical) {
+      return {
+        width: '100%', boxSizing: 'border-box', textAlign: 'left', display: 'flex', alignItems: 'center',
+        padding: active ? '13px 15px' : '14px 16px', margin: active ? 4 : 0,
+        fontFamily: 'Montserrat, sans-serif', fontSize: 14, fontWeight: 500, lineHeight: '20px',
+        color: active ? '#006DCC' : '#202020', background: '#FFFFFF', cursor: 'pointer',
+        border: active ? '1px solid #006DCC' : 'none',
+        borderBottom: !active && pos !== 'last' ? '1px solid #E2E2E2' : (active ? '1px solid #006DCC' : 'none'),
+        borderRadius: active ? 4 : 0, transition: 'all .2s ease'
+      }
+    }
+    return Object.assign({}, SEG_BASE, {
+      color: active ? '#006DCC' : '#202020',
+      borderColor: active ? '#006DCC' : '#E2E2E2',
+      position: 'relative',
+      zIndex: active ? 1 : 0,
+      marginLeft: pos === 'first' ? 0 : -1,
+      borderRadius: pos === 'first' ? '4px 0 0 4px' : pos === 'last' ? '0 4px 4px 0' : 0
+    })
+  }
+  tab(id) {
+    const active = this.state.tab === id
+    return Object.assign({}, TAB_BASE, {
+      color: active ? '#006DCC' : '#4A4A4A',
+      borderBottomColor: active ? '#006DCC' : 'transparent'
+    })
+  }
+
+  toast(t) {
+    const id = ++TOAST_ID
+    this.setState(s => ({ toasts: s.toasts.concat([Object.assign({ id }, t)]) }))
+    setTimeout(() => this.dismiss(id), 7000)
+  }
+  dismiss(id) {
+    this.setState(s => ({ toasts: s.toasts.filter(t => t.id !== id) }))
+  }
+
+  askConfirm(cfg) { this.setState({ confirm: cfg }) }
+
+  shellVals() {
+    const c = this.state.confirm || {}
+    return {
+      onAdminsView: this.state.view === 'admins',
+      onOrgView: this.state.view === 'org',
+      onLockssView: this.state.view === 'lockss',
+      onLinkView: this.state.view === 'linkresolver',
+      onProxyView: this.state.view === 'proxy',
+      crumb: this.state.view === 'org' ? 'Branding & Contacts' : (this.state.view === 'lockss' ? 'LOCKSS Server' : (this.state.view === 'linkresolver' ? 'Link Resolver' : (this.state.view === 'proxy' ? 'Trusted Proxy Server' : 'Administrators'))),
+      confirmOpen: !!this.state.confirm,
+      confirmTitle: c.title || '',
+      confirmBody: c.body || '',
+      confirmNote: c.note || '',
+      confirmFinal: !!c.final,
+      confirmCta: c.cta || 'Delete',
+      closeConfirm: () => this.setState({ confirm: null }),
+      runConfirm: () => {
+        const cur = this.state.confirm
+        this.setState({ confirm: null })
+        if (cur && cur.run) cur.run()
+      }
+    }
+  }
+
+  /* ---- Link Resolver tab: one OpenURL setup (base URL + button image), read-only or edit ---- */
+  lrDirty() {
+    const s = this.state
+    if (!s.lrEdit || !s.lrForm) return false
+    const a = s.lrForm, b = s.lr
+    return !!a.enabled !== !!b.enabled || (a.baseUrl || '') !== (b.baseUrl || '') || (a.image || null) !== (b.image || null)
+  }
+  exitLr() { this.setState({ lrEdit: false, lrForm: null, lrErrors: {}, lrImgError: '', lrFileName: 'No file chosen' }) }
+  attemptSaveLr() {
+    const f = this.state.lrForm || this.state.lr
+    const base = (f.baseUrl || '').trim()
+    if (f.enabled) {
+      let msg = ''
+      if (!base) msg = 'Enter the base URL of your link resolver'
+      else if (!/^https?:\/\/\S+\.\S+/i.test(base)) msg = 'Enter a full address that starts with https://'
+      if (msg) {
+        this.setState({ lrForm: Object.assign({}, f), lrErrors: { base: msg } })
+        const el = document.getElementById('org-lr-base'); if (el) el.focus()
+        return false
+      }
+    }
+    this.setState({ lr: { enabled: !!f.enabled, baseUrl: base, image: f.image || null }, lrEdit: false, lrForm: null, lrErrors: {}, lrImgError: '', lrFileName: 'No file chosen' })
+    this.toast({ severity: 'success', title: f.enabled ? 'Changes saved' : 'OpenURL linking turned off', text: f.enabled ? 'Your link resolver settings were updated.' : 'Platforms no longer show the OpenURL button.' })
+    return true
+  }
+  lrVals() {
+    const s = this.state
+    const saved = s.lr
+    const editing = !!s.lrEdit
+    const cur = editing && s.lrForm ? s.lrForm : saved
+    const errs = s.lrErrors || {}
+    const edit = (patch, key) => this.setState(st => ({
+      lrForm: Object.assign({}, st.lrForm || st.lr, patch),
+      lrErrors: key ? Object.assign({}, st.lrErrors, { [key]: '' }) : st.lrErrors,
+      lrImgError: key === 'image' ? '' : st.lrImgError
+    }))
+    return {
+      lrReadOnly: !editing, lrEditing: editing,
+      lrShowRead: !editing, lrShowDetails: !editing && !!saved.enabled,
+      lrStatusTone: saved.enabled ? 'success' : 'neutral', lrStatusLabel: saved.enabled ? 'Enabled' : 'Disabled',
+      lrFieldsOpacity: cur.enabled ? '1' : '.5', lrFieldsEvents: cur.enabled ? 'auto' : 'none',
+      lrEnabled: !!cur.enabled, lrBaseUrl: cur.baseUrl || '', lrImage: cur.image || null, lrHasImage: !!cur.image,
+      lrNoImage: !cur.image, lrFileName: s.lrFileName,
+      hasLrBaseError: !!errs.base, lrBaseHelp: errs.base || 'The address of your link resolver, for example https://library.example.edu/openurl.',
+      hasLrImgError: !!s.lrImgError, lrImgError: s.lrImgError,
+      lrStart: () => this.setState({ lrEdit: true, lrForm: Object.assign({}, s.lr), lrErrors: {}, lrImgError: '', lrFileName: 'No file chosen' }),
+      lrStartOn: () => this.setState({ lrEdit: true, lrForm: Object.assign({}, s.lr, { enabled: true }), lrErrors: {}, lrImgError: '', lrFileName: 'No file chosen' }),
+      lrCancel: () => this.guard(() => this.exitLr()),
+      lrSave: () => this.attemptSaveLr(),
+      onLrEnabled: () => edit({ enabled: !cur.enabled }, 'base'),
+      onLrBase: e => edit({ baseUrl: e.target.value }, 'base'),
+      lrRemoveImage: cur.image ? (() => { edit({ image: null }, 'image'); this.setState({ lrFileName: 'No file chosen' }) }) : null,
+      onLrFile: e => {
+        const f = e.target.files && e.target.files[0]
+        e.target.value = ''
+        if (!f) return
+        if (!/^image\//.test(f.type || '')) { this.setState({ lrImgError: 'Choose an image file.' }); return }
+        const reader = new FileReader()
+        reader.onload = () => {
+          const img = new Image()
+          img.onload = () => {
+            const w = img.naturalWidth
+            if (w < 80 || w > 90) { this.setState({ lrImgError: 'The OpenURL button width must be between 80 and 90 pixels. This image is ' + w + ' pixels wide.' }); return }
+            edit({ image: reader.result }, 'image')
+            this.setState({ lrFileName: f.name })
+          }
+          img.onerror = () => this.setState({ lrImgError: 'That image could not be read. Try another file.' })
+          img.src = reader.result
+        }
+        reader.readAsDataURL(f)
+      }
+    }
+  }
+
+  /* ---- Trusted Proxy Server tab: a table of records, a read-only drawer and an edit drawer ---- */
+  proxyVals() {
+    const s = this.state
+    const d = s.tpsDrawer
+    const list = s.tps
+    const rec = d && d.id ? list.find(x => x.id === d.id) : null
+    const form = d ? d.form : null
+    const errs = d ? d.errors : {}
+    const editing = !!d && d.mode === 'edit'
+    const setForm = (patch, errKey) => this.setState(st => ({
+      tpsDrawer: Object.assign({}, st.tpsDrawer, {
+        form: Object.assign({}, st.tpsDrawer.form, patch),
+        errors: errKey ? Object.assign({}, st.tpsDrawer.errors, { [errKey]: '' }) : st.tpsDrawer.errors
+      })
+    }))
+    const blank = () => ({ ip: '', throughTo: '', domain: '', banner: '', journalUrl: '', errorUrl: '' })
+    const open = (x, mode) => this.setState({ tpsDrawer: { id: x.id, mode, form: Object.assign({}, x), errors: {} }, tpsConfirm: false, tpsLang: 'Java/JSP', tpsCode: '', tpsCopied: false })
+    /* sorting, as in IP authentication: the newest update first by default */
+    const dateMs = (d) => { const p = String(d || '').split('/'); return p.length === 3 ? new Date(+p[2], +p[0] - 1, +p[1]).getTime() : 0 }
+    const ipNum = (a) => String(a || '').split('.').reduce((acc, x) => acc * 256 + (+x || 0), 0)
+    const sortBy = { range: r => ipNum(r.ip), journal: r => String(r.journalUrl || '').toLowerCase(), updated: r => -dateMs(r.updated) }
+    const keyFn = sortBy[s.tpsSortKey] || sortBy.updated
+    const sorted = list.slice().sort((a, b) => { const x = keyFn(a), y = keyFn(b); const c = x < y ? -1 : x > y ? 1 : 0; return s.tpsSortRev ? -c : c })
+    const notSet = '#878787'
+    const row = (label, value, link) => ({ label, value: value || 'Not set', isLink: !!(link && value), isText: !(link && value), color: value ? '#202020' : notSet })
+    const detail = rec ? [
+      row("IP address (or IP range) of your institution's server", rec.ip),
+      row('Through to', rec.throughTo),
+      row('Optional domain', rec.domain),
+      row('Banner text', rec.banner),
+      row('URL of the journal to grant access', rec.journalUrl, true),
+      row('URL of an error page if users fail to authenticate', rec.errorUrl, true)
+    ] : []
+    return {
+      hasProxies: list.length > 0, noProxies: list.length === 0,
+      proxyHeads: [
+        { key: 'range', label: 'IP address / range', title: 'Sort by IP address' },
+        { key: 'journal', label: 'Journal URL', title: 'Sort by journal URL' },
+        { key: 'updated', label: 'Last updated', title: 'Sort by last updated' }
+      ].map(h => Object.assign({}, h, {
+        arrow: s.tpsSortKey === h.key ? (s.tpsSortRev ? '\u2191' : '\u2193') : '',
+        onClick: () => this.setState(st => st.tpsSortKey === h.key ? { tpsSortRev: !st.tpsSortRev } : { tpsSortKey: h.key, tpsSortRev: false })
+      })),
+      proxyRows: sorted.map(x => ({
+        range: x.throughTo ? x.ip + ' – ' + x.throughTo : x.ip, journalUrl: x.journalUrl, updated: x.updated,
+        detailsAria: 'Details for ' + x.ip,
+        stop: e => { if (e && e.stopPropagation) e.stopPropagation() },
+        onOpen: () => open(x, 'view')
+      })),
+      openAddProxy: () => this.setState({ tpsDrawer: { id: null, mode: 'edit', form: blank(), errors: {} }, tpsConfirm: false, tpsLang: 'Java/JSP', tpsCode: '', tpsCopied: false }),
+      closeProxyDrawer: () => this.setState({ tpsDrawer: null, tpsConfirm: false, tpsCode: '', tpsCopied: false }),
+      proxyDrawerOpen: !!d,
+      proxyDrawerTitle: !d ? '' : (!d.id ? 'Add trusted proxy server' : (editing ? 'Edit trusted proxy server' : 'Trusted proxy server')),
+      proxyReadOnly: !!d && !editing, proxyEditing: editing, proxyExisting: editing && !!d.id,
+      proxyDetailRows: detail,
+      editProxy: () => { if (rec) this.setState(st => ({ tpsDrawer: Object.assign({}, st.tpsDrawer, { mode: 'edit', form: Object.assign({}, rec), errors: {} }), tpsCode: '', tpsCopied: false })) },
+      tpsIp: form ? form.ip : '', tpsThrough: form ? form.throughTo : '', tpsDomain: form ? form.domain : '', tpsBanner: form ? form.banner : '',
+      tpsJournal: form ? form.journalUrl : '', tpsErrorUrl: form ? form.errorUrl : '', tpsLang: s.tpsLang,
+      onTpsIp: e => setForm({ ip: e.target.value }, 'ip'), onTpsThrough: e => setForm({ throughTo: e.target.value }),
+      onTpsDomain: e => setForm({ domain: e.target.value }), onTpsBanner: e => setForm({ banner: e.target.value }),
+      onTpsJournal: e => setForm({ journalUrl: e.target.value }, 'journal'), onTpsErrorUrl: e => setForm({ errorUrl: e.target.value }, 'error'),
+      /* The language is only used to generate the code; it is not part of the saved configuration. */
+      onTpsLang: e => this.setState({ tpsLang: e.target.value, tpsCode: '', tpsCopied: false }),
+      generateTpsCode: () => { if (rec) this.setState({ tpsCode: tpsSnippet(s.tpsLang, rec), tpsCopied: false }) },
+      tpsHasCode: !!s.tpsCode, tpsCode: s.tpsCode, tpsCopied: !!s.tpsCopied, tpsNotCopied: !s.tpsCopied,
+      tpsCopyTitle: s.tpsCopied ? 'Copied' : 'Copy code', tpsCopyColor: s.tpsCopied ? '#1C7C3E' : '#4A4A4A',
+      copyTpsCode: () => {
+        const code = s.tpsCode
+        if (!code) return
+        const done = () => {
+          this.setState({ tpsCopied: true })
+          if (this.tpsCopyTimer) clearTimeout(this.tpsCopyTimer)
+          this.tpsCopyTimer = setTimeout(() => this.setState({ tpsCopied: false }), 1600)
+        }
+        const fallback = () => {
+          try {
+            const ta = document.createElement('textarea')
+            ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0'
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta)
+          } catch (e) { /* copy not available */ }
+          done()
+        }
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fallback)
+          else fallback()
+        } catch (e) { fallback() }
+      },
+      hasTpsErrIp: !!errs.ip, TpsErrIp: errs.ip || '', hasTpsErrJournal: !!errs.journal, TpsErrJournal: errs.journal || '',
+      hasTpsErrError: !!errs.error, TpsErrError: errs.error || '',
+      saveProxy: () => {
+        if (!d) return
+        const f = d.form
+        const errors = {}
+        if (!(f.ip || '').trim()) errors.ip = 'The first IP address is required.'
+        if (!(f.journalUrl || '').trim()) errors.journal = 'This field is required.'
+        if (!(f.errorUrl || '').trim()) errors.error = 'This field is required.'
+        if (Object.keys(errors).length) { this.setState(st => ({ tpsDrawer: Object.assign({}, st.tpsDrawer, { errors }) })); return }
+        const clean = { ip: f.ip.trim(), throughTo: (f.throughTo || '').trim(), domain: (f.domain || '').trim(), banner: (f.banner || '').trim(), journalUrl: f.journalUrl.trim(), errorUrl: f.errorUrl.trim(), updated: '11/12/2026' }
+        if (d.id) {
+          this.setState(st => ({ tps: st.tps.map(x => x.id === d.id ? Object.assign({}, x, clean) : x), tpsDrawer: null }))
+          this.toast({ severity: 'success', title: 'Changes saved', text: 'The trusted proxy server was updated.' })
+        } else {
+          this.setState(st => ({ tps: st.tps.concat([Object.assign({ id: Date.now() }, clean)]), tpsDrawer: null }))
+          this.toast({ severity: 'success', title: 'Proxy server added', text: clean.ip + ' was added to your list.' })
+        }
+      },
+      askRemoveProxy: () => this.setState({ tpsConfirm: true }),
+      proxyConfirmOpen: !!(d && s.tpsConfirm),
+      proxyConfirmText: rec ? 'Remove ' + rec.ip + '? Users will no longer be able to access the publisher site through this proxy server.' : '',
+      closeProxyConfirm: () => this.setState({ tpsConfirm: false }),
+      removeProxy: () => {
+        const id = d && d.id
+        if (!id) return
+        this.setState(st => ({ tps: st.tps.filter(x => x.id !== id), tpsDrawer: null, tpsConfirm: false }))
+        this.toast({ severity: 'success', title: 'Proxy server removed', text: 'The proxy server was removed from your list.' })
+      }
+    }
+  }
+
+  /* ---- LOCKSS Server tab: a single IP address — empty, read-only or edit, like the passcode card in Access Methods ---- */
+  lockError(v, list, ownId) {
+    const val = (v || '').trim()
+    if (!val) return 'Enter an IP address'
+    const ok255 = (n) => /^\d{1,3}$/.test(n) && +n <= 255
+    const octet = (p) => {
+      if (p === '*') return true
+      const r = p.split('-')
+      if (r.length === 1) return ok255(r[0])
+      return r.length === 2 && ok255(r[0]) && ok255(r[1]) && +r[0] <= +r[1]
+    }
+    const full = (a) => { const p = a.split('.'); return p.length === 4 && p.every(x => ok255(x)) }
+    const num = (a) => a.split('.').reduce((acc, x) => acc * 256 + +x, 0)
+    let valid = false
+    if (val.indexOf(':') !== -1) {
+      const ends = val.split(':')
+      valid = ends.length === 2 && full(ends[0]) && full(ends[1]) && num(ends[0]) <= num(ends[1])
+    } else {
+      const p = val.split('.')
+      valid = p.length === 4 && p.every(octet)
+    }
+    if (!valid) return 'Enter a valid address, for example 128.23.12.*, 132.10.30-40.* or 112.12.11.15:112.12.12.36'
+    if (list.some(x => x.id !== ownId && x.address.toLowerCase() === val.toLowerCase())) return 'This address is already added'
+    return ''
+  }
+  lockssVals() {
+    const s = this.state
+    const rec = s.lockss
+    const editing = !!s.lockEdit
+    const examples = 'Examples: 128.23.12.* or 132.10.30-40.* or 112.12.11.15:112.12.12.36'
+    return {
+      lockEmpty: !rec && !editing,
+      lockHasRecord: !!rec, lockView: !!rec && !editing, lockEditing: !!rec && editing,
+      lockNewEditing: !rec && editing,
+      lockAddress: rec ? rec.address : '', lockMeta: rec ? 'Last updated ' + rec.updated : '',
+      lockDraft: s.lockDraft, hasLockErr: !!s.lockErr, lockHelp: s.lockErr || examples,
+      onLockDraft: e => this.setState({ lockDraft: e.target.value, lockErr: '' }),
+      onLockKey: e => { if (e && e.key === 'Enter') { e.preventDefault(); this.saveLockss() } },
+      lockSaveDisabled: !(s.lockDraft || '').trim(),
+      startAddLockss: () => this.setState({ lockEdit: true, lockDraft: '', lockErr: '', lockMenu: false }),
+      startEditLockss: () => this.setState({ lockEdit: true, lockDraft: rec ? rec.address : '', lockErr: '', lockMenu: false }),
+      cancelLockss: () => this.setState({ lockEdit: false, lockDraft: '', lockErr: '' }),
+      saveLockss: () => this.saveLockss(),
+      lockMenuOpen: !!s.lockMenu,
+      toggleLockMenu: () => this.setState(st => ({ lockMenu: !st.lockMenu })),
+      askRemoveLockss: () => this.setState({ lockConfirm: true, lockMenu: false }),
+      lockConfirmOpen: !!(s.lockConfirm && rec),
+      lockConfirmText: rec ? 'Remove ' + rec.address + '? That LOCKSS server will no longer be able to collect your subscribed content.' : '',
+      closeLockConfirm: () => this.setState({ lockConfirm: false }),
+      removeLockss: () => {
+        this.setState({ lockss: null, lockConfirm: false, lockEdit: false, lockDraft: '', lockErr: '' })
+        this.toast({ severity: 'success', title: 'LOCKSS server removed', text: 'The IP address was removed.' })
+      }
+    }
+  }
+  saveLockss() {
+    const v = (this.state.lockDraft || '').trim()
+    const err = this.lockError(v, [], null)
+    if (err) { this.setState({ lockErr: err }); return }
+    const existed = !!this.state.lockss
+    this.setState({ lockss: { address: v, updated: '11/13/2026' }, lockEdit: false, lockDraft: '', lockErr: '' })
+    this.toast({ severity: 'success', title: existed ? 'Changes saved' : 'LOCKSS server added', text: existed ? 'The LOCKSS server IP address was updated.' : v + ' was added.' })
+  }
+
+  /* ---- Branding & Contacts ----
+     Organization details has a read-only mode and an edit mode. Edits live in `form` (a draft) until Save.
+     Contact emails are saved straight away, once the code sent to the address is confirmed. */
+  savedForm(C) {
+    const saved = C.org || {}
+    const defaultBanner = (C.brandBanners && (C.brandBanners[saved.id] || C.brandBanners.default)) || ''
+    return { name: saved.name || '', orgType: saved.orgType || '', industry: saved.industry || '', country: saved.country || '', logo: saved.logo || null, banner: saved.banner || defaultBanner, wideLogo: saved.wideLogo || null, bannerOn: saved.bannerOn !== false, bannerText: saved.bannerText || '', logoMode: saved.bannerLogoMode || 'none', linkUrl: saved.linkUrl || '' }
+  }
+  orgDirty(C) {
+    if (!this.state.editingOrg || !this.state.form) return false
+    const base = this.savedForm(C)
+    const f = this.state.form
+    const keys = this.props.mvp !== false ? ['name', 'country', 'logo', 'wideLogo', 'bannerOn', 'bannerText', 'logoMode', 'linkUrl'] : ['name', 'orgType', 'industry', 'country', 'logo', 'banner']
+    const val = (o, k) => String(o[k] == null ? '' : o[k])
+    return keys.some(k => val(f, k) !== val(base, k))
+  }
+  guard(fn) {
+    if (this.orgDirty(window.CFO || {}) || this.lrDirty()) this.setState({ unsaved: { next: fn } })
+    else fn()
+  }
+  exitEdit() { this.setState({ editingOrg: false, form: null, formErrors: {}, logoModalOpen: false }) }
+  attemptSave(C) {
+    const saved = C.org || {}
+    const cur = this.state.form || this.savedForm(C)
+    const name = (cur.name || '').trim()
+    if (!name) {
+      this.setState({ form: Object.assign({}, cur), formErrors: { name: 'Enter an organization name' } })
+      const el = document.getElementById('org-settings-name'); if (el) el.focus()
+      return false
+    }
+    if (this.props.mvp !== false) {
+      const url = (cur.linkUrl || '').trim()
+      if (url && !/^https?:\/\/\S+\.\S+/i.test(url)) {
+        this.setState({ form: Object.assign({}, cur), formErrors: { link: 'Enter a full address that starts with https://' } })
+        const el = document.getElementById('org-banner-link'); if (el) el.focus()
+        return false
+      }
+      const mode = cur.logoMode === 'square' && cur.logo ? 'square' : (cur.logoMode === 'wide' && cur.wideLogo ? 'wide' : 'none')
+      if (C.orgStore) {
+        C.orgStore.save(saved.id, { name, country: cur.country, logo: cur.logo || null, wideLogo: cur.wideLogo || null, bannerOn: !!cur.bannerOn, bannerText: (cur.bannerText || '').trim(), bannerLogoMode: mode, linkUrl: url })
+      }
+      this.exitEdit()
+      this.toast({ severity: 'success', title: 'Changes saved', text: 'Your branding settings have been updated.' })
+      return true
+    }
+    if (C.orgStore) {
+      C.orgStore.save(saved.id, {
+        name, orgType: cur.orgType, industry: cur.industry, country: cur.country,
+        logo: cur.logo || null, banner: cur.banner, color: (C.bannerAccent && C.bannerAccent(cur.banner)) || undefined
+      })
+    }
+    this.exitEdit()
+    this.toast({ severity: 'success', title: 'Changes saved', text: 'Your organization details have been updated.' })
+    return true
+  }
+  stopOtpTimer() { if (this.otpTimer) { clearInterval(this.otpTimer); this.otpTimer = null } }
+  startOtpTimer() {
+    this.stopOtpTimer()
+    this.setState({ otpSecs: 300 })
+    this.otpTimer = setInterval(() => this.setState(s => ({ otpSecs: Math.max(0, s.otpSecs - 1) })), 1000)
+  }
+  leaveEmailFlow() { this.stopOtpTimer(); this.setState({ emailFlow: null, newEmail: '', newEmailError: '', otp: '', otpError: '', otpNote: '' }) }
+
+  /* New branding settings (mvp on): organization name and country, logos, and the "Access Provided By" banner
+     shown on platforms, all in one form, with a live preview of the CFO header and the platform banner. */
+  brandingVals(C, cur, saved, editing, err, edit, isMobile, wideLayout) {
+    const s = this.state
+    const orgName = (cur.name || '').trim()
+    const effMode = cur.logoMode === 'square' && cur.logo ? 'square' : (cur.logoMode === 'wide' && cur.wideLogo ? 'wide' : 'none')
+    const bannerName = (cur.bannerText || '').trim() || orgName
+    const url = (cur.linkUrl || '').trim()
+    const dash = '#878787'
+    const MODE_LABEL = { none: 'No logo', square: 'Square logo', wide: 'Rectangular logo' }
+    const choice = (key, title, desc, available) => {
+      const active = effMode === key
+      return {
+        title, desc, active, disabled: !available,
+        titleColor: available ? '#202020' : '#878787',
+        style: 'box-sizing:border-box;width:100%;padding:14px 16px;display:flex;flex-direction:row;gap:12px;align-items:flex-start;border:' + (active ? '2px solid #006DCC' : '1px solid #E2E2E2') + ';border-radius:8px;background:' + (active ? '#F2FBFC' : '#FFFFFF') + ';cursor:' + (available ? 'pointer' : 'not-allowed') + ';opacity:' + (available ? '1' : '.7') + ';font-family:Montserrat,sans-serif;transition:all .2s ease',
+        dotStyle: 'flex-shrink:0;margin-top:1px;width:18px;height:18px;box-sizing:border-box;border-radius:9px;border:' + (active ? '5px solid #006DCC' : '2px solid #878787') + ';background:#FFFFFF',
+        onClick: () => { if (available) edit({ logoMode: key }) }
+      }
+    }
+    return {
+      showBranding: !!(this.props.mvp !== false),
+      brDir: wideLayout ? 'row' : 'column-reverse',
+      brPreviewW: wideLayout ? '400px' : '100%',
+      brPreviewPos: wideLayout ? 'sticky' : 'static',
+      brPreviewPad: isMobile ? '16px' : '24px',
+      fWideLogo: cur.wideLogo || null, fBannerOn: !!cur.bannerOn, fBannerText: cur.bannerText || '', fLinkUrl: cur.linkUrl || '',
+      effLogoMode: effMode, previewBannerText: bannerName, headerColor: saved.color || '#FFBD26',
+      modalLogo: s.logoTarget === 'wide' ? (cur.wideLogo || null) : (cur.logo || null),
+      modalShape: s.logoTarget === 'wide' ? 'wide' : 'square',
+      openSquareLogo: () => this.setState({ logoModalOpen: true, logoTarget: 'square' }),
+      openWideLogo: () => this.setState({ logoModalOpen: true, logoTarget: 'wide' }),
+      showWideTile: editing || !!cur.wideLogo, showWideEmpty: !editing && !cur.wideLogo,
+      showSquareReadTile: !editing && !!cur.logo, showSquareEmpty: !editing && !cur.logo,
+      onBannerOn: () => edit({ bannerOn: !cur.bannerOn }),
+      onBannerText: e => edit({ bannerText: e.target.value }),
+      onLinkUrl: e => edit({ linkUrl: e.target.value }, 'link'),
+      bannerTextHelp: 'Shown as “Access Provided By ' + (bannerName || '{Org Name}') + '”. Use an acronym or a shorter name. Leave empty to use your organization name.',
+      hasLinkError: !!err.link, linkHelp: err.link || 'Makes the banner text and logo a link. Start with https://',
+      logoChoices: [
+        choice('none', 'No logo', 'Show the text only.', true),
+        choice('square', 'Square logo', cur.logo ? 'Use your square logo.' : 'Add a square logo above to use it here.', !!cur.logo),
+        choice('wide', 'Rectangular logo', cur.wideLogo ? 'Use your rectangular logo.' : 'Add a rectangular logo above to use it here.', !!cur.wideLogo)
+      ],
+      roOrgRows: [
+        { label: 'Organization name:', value: orgName || 'Not set', color: orgName ? '#202020' : dash },
+        { label: 'Country or Region:', value: cur.country || 'Not selected', color: cur.country ? '#202020' : dash }
+      ],
+      roBannerRows: cur.bannerOn ? [
+        { label: 'Banner:', value: 'Shown on platforms', color: '#202020' },
+        { label: 'Text:', value: 'Access Provided By ' + (bannerName || '{Org Name}'), color: '#202020' },
+        { label: 'Logo:', value: MODE_LABEL[effMode], color: effMode === 'none' ? dash : '#202020' },
+        { label: 'Link:', value: url || 'Not set', color: url ? '#202020' : dash }
+      ] : [{ label: 'Banner:', value: 'Off', color: dash }]
+    }
+  }
+
+  orgFormVals(isMobile, C) {
+    const s = this.state
+    const saved = C.org || {}
+    const editing = !!s.editingOrg
+    const cur = (editing && s.form) ? s.form : this.savedForm(C)
+    const err = s.formErrors || {}
+    const mvp = this.props.mvp !== false
+    const wideLayout = (s.vw || 1440) >= 1360
+    const edit = (patch, errKey) => this.setState(st => ({
+      form: Object.assign({}, st.form || this.savedForm(C), patch),
+      formErrors: errKey ? Object.assign({}, st.formErrors, { [errKey]: '' }) : st.formErrors
+    }))
+    const emails = Array.isArray(saved.emails) ? saved.emails : []
+    const flow = s.emailFlow
+    const saveEmails = (list) => { if (C.orgStore) C.orgStore.save(saved.id, { emails: list }) }
+    const dash = '#878787'
+    const roRows = [
+      { label: 'Name:', value: cur.name || 'Not set', color: cur.name ? '#202020' : dash },
+      { label: 'Organization type:', value: cur.orgType || 'Not selected', color: cur.orgType ? '#202020' : dash },
+      { label: 'Industry:', value: cur.industry || 'Not selected', color: cur.industry ? '#202020' : dash },
+      { label: 'Country or Region:', value: cur.country || 'Not selected', color: cur.country ? '#202020' : dash }
+    ]
+    /* The admin can only add addresses on the domain their own account is verified on, or its subdomains. */
+    const adminDomain = String(((C.user && C.user.email) || '').split('@')[1] || 'example.edu').toLowerCase()
+    const validEmail = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)
+    const sendCode = () => {
+      const v = (s.newEmail || '').trim()
+      if (!v) return this.setState({ newEmailError: 'Enter an email address' })
+      if (!validEmail(v)) return this.setState({ newEmailError: 'Enter a valid email address' })
+      const dom = v.split('@')[1].toLowerCase()
+      if (dom !== adminDomain && !dom.endsWith('.' + adminDomain)) return this.setState({ newEmailError: 'Use an email address on ' + adminDomain + ' or one of its subdomains.' })
+      if (emails.some(x => x.toLowerCase() === v.toLowerCase())) return this.setState({ newEmailError: 'This email is already added' })
+      this.setState({ newEmail: v, newEmailError: '', emailFlow: { step: 'otp' }, otp: '', otpError: '', otpNote: '' })
+      this.startOtpTimer()
+    }
+    const mm = Math.floor(s.otpSecs / 60), ss = String(s.otpSecs % 60).padStart(2, '0')
+    return {
+      orgCardPad: isMobile ? '24px 16px' : '32px 24px',
+      panelPad: isMobile ? '20px 16px' : '24px',
+      flowPad: isMobile ? '24px 16px' : '32px 24px',
+      bodyDir: isMobile ? 'column' : 'row',
+      logoColW: isMobile ? 'auto' : '140px',
+      showMainOrg: !flow && !mvp, inEmailFlow: !!flow && !mvp,
+      ...this.brandingVals(C, cur, saved, editing, err, edit, isMobile, wideLayout),
+      isReadOnly: !editing, isEditing: editing,
+      actionAlign: isMobile ? 'flex-end' : 'flex-start', actionOrder: isMobile ? -1 : 0,
+      roRows,
+      fName: cur.name, fType: cur.orgType, fIndustry: cur.industry, fCountry: cur.country, fLogo: cur.logo, fBanner: cur.banner,
+      onName: e => edit({ name: e.target.value }, 'name'),
+      onType: e => edit({ orgType: e.target.value }),
+      onIndustry: e => edit({ industry: e.target.value }),
+      onCountry: e => edit({ country: e.target.value }),
+      /* The color works in both modes: while editing it joins the draft, otherwise it is saved straight away. */
+      onBanner: v => {
+        if (editing) edit({ banner: v })
+        else if (C.orgStore) C.orgStore.save(saved.id, { banner: v, color: (C.bannerAccent && C.bannerAccent(v)) || undefined })
+      },
+      onLogoChange: v => edit(s.logoTarget === 'wide' ? { wideLogo: v || null } : { logo: v || null }),
+      logoModalOpen: !!s.logoModalOpen,
+      openLogoModal: () => this.setState({ logoModalOpen: true, logoTarget: 'square' }),
+      closeLogoModal: () => this.setState({ logoModalOpen: false }),
+      hasNameError: !!err.name, nameError: err.name || '',
+      startEdit: () => this.setState({ editingOrg: true, form: null, formErrors: {} }),
+      closeEdit: () => this.guard(() => this.exitEdit()),
+      saveOrg: () => this.attemptSave(C),
+      /* unsaved-changes dialog: X keeps editing, Cancel discards, Save saves; both then continue */
+      unsavedOpen: !!s.unsaved && s.view !== 'linkresolver',
+      lrUnsavedOpen: !!s.unsaved && s.view === 'linkresolver',
+      stayEditing: () => this.setState({ unsaved: null }),
+      discardChanges: () => { const n = s.unsaved && s.unsaved.next; this.setState({ unsaved: null }); this.exitEdit(); this.exitLr(); if (n) n() },
+      saveAndContinue: () => { const n = s.unsaved && s.unsaved.next; this.setState({ unsaved: null }); const ok = this.lrDirty() ? this.attemptSaveLr() : this.attemptSave(C); if (ok && n) n() },
+
+      /* contact emails */
+      emailRows: emails.map(addr => ({
+        address: addr, menuOpen: s.emailMenu === addr, menuAria: 'Options for ' + addr,
+        onMenu: () => this.setState({ emailMenu: s.emailMenu === addr ? null : addr }),
+        onDelete: () => this.setState({ emailMenu: null, deleteEmail: addr })
+      })),
+      closeEmailMenu: () => this.setState({ emailMenu: null }),
+      deleteOpen: !!s.deleteEmail,
+      deleteText: s.deleteEmail ? 'Are you sure you want to delete ' + s.deleteEmail + '? Platforms will no longer use it to contact your organization.' : '',
+      closeDelete: () => this.setState({ deleteEmail: null }),
+      confirmDelete: () => {
+        const addr = s.deleteEmail
+        if (!addr) return
+        saveEmails(emails.filter(x => x !== addr))
+        this.setState({ deleteEmail: null })
+        this.toast({ severity: 'success', title: 'Email deleted', text: addr + ' was removed from your contact information.' })
+      },
+      addEmail: () => this.guard(() => this.setState({ emailFlow: { step: 'email' }, newEmail: '', newEmailError: '', otp: '', otpError: '', otpNote: '' })),
+
+      /* add email: one page, then the code sent to that address */
+      adminDomain,
+      stepEmail: !!flow && flow.step === 'email', stepOtp: !!flow && flow.step === 'otp',
+      newEmail: s.newEmail, hasNewEmailError: !!s.newEmailError, newEmailError: s.newEmailError,
+      onNewEmail: e => this.setState({ newEmail: e.target.value, newEmailError: '' }),
+      onNewEmailKey: e => { if (e && e.key === 'Enter') { e.preventDefault(); sendCode() } },
+      sendCode,
+      flowBack: () => {
+        if (flow && flow.step === 'otp') { this.stopOtpTimer(); this.setState({ emailFlow: { step: 'email' }, otp: '', otpError: '', otpNote: '' }) }
+        else this.leaveEmailFlow()
+      },
+      otp: s.otp, hasOtpError: !!s.otpError, otpError: s.otpError, hasOtpNote: !!s.otpNote && !s.otpError, otpNote: s.otpNote,
+      otpTimeText: s.otpSecs > 0 ? 'Code expires in ' + mm + ':' + ss : 'This code has expired',
+      onOtp: v => this.setState({ otp: v, otpError: '', otpNote: '' }),
+      resendCode: () => { this.setState({ otp: '', otpError: '', otpNote: 'A new code was sent to your email.' }); this.startOtpTimer() },
+      verifyCode: () => {
+        if (s.otp.length < 6) return this.setState({ otpError: 'Enter the 6-digit code.' })
+        if (s.otpSecs === 0) return this.setState({ otpError: 'This code has expired. Get a new one.' })
+        if (s.otp !== '123456') return this.setState({ otpError: 'That code isn’t correct. Check it and try again.' })
+        const addr = s.newEmail
+        saveEmails(emails.concat([addr]))
+        this.leaveEmailFlow()
+        this.toast({ severity: 'success', title: 'Email added', text: addr + ' was verified and added to your contact information.' })
+      }
+    }
+  }
+
+  renderVals() {
+    const isDesktop = this.state.vw >= 1024
+    const isMobile = this.state.vw < 768
+    const vertical = isMobile
+    const C = window.CFO || {}
+    const orgName = (C.org && C.org.name) || ''
+    const OPEN_REQS = REQUESTS.filter(r => this.state.reqResolved.indexOf(r.email) === -1)
+    const d = this.state.drawer || {}
+    const dt = this.state.details || {}
+    const floated = this.state.assignFocus || this.state.assignEmail.length > 0
+    const valid = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(this.state.assignEmail.trim())
+    const SHELL = this.shellVals()
+    /* Presentation masking: display-only; search still matches the real values. */
+    const PRIV = (window.CFO && window.CFO.privacy) || { on: false, isRevealed: () => false, reveal: () => {}, name: v => v, email: v => v }
+    const ME_EMAIL = 'lee.chen@stclements.edu'
+    const adminsAll = [
+      { name: 'Chen Lee', email: 'lee.chen@stclements.edu', rights: '02/03/2026, 10:15', status: 'Active', tone: 'success', lastLogin: '04/19/2026, 13:27' },
+      { name: 'Osei Amara', email: 'a.osei@stclements.edu', rights: '01/22/2026, 14:48', status: 'Active', tone: 'success', lastLogin: '04/18/2026, 09:12' },
+      { name: 'Kelleher Ruth', email: 'r.kelleher@stclements.edu', rights: '04/12/2026, 08:57', status: 'Pending registration', tone: 'warning', lastLogin: '—' },
+      { name: 'Ferreira Tomás', email: 't.ferreira@stclements.edu', rights: '11/30/2025, 16:22', status: 'Active', tone: 'success', lastLogin: '04/17/2026, 16:40' },
+      { name: 'Raghunathan Priya', email: 'p.raghunathan@stclements.edu', rights: '03/05/2026, 09:41', status: 'Active', tone: 'success', lastLogin: '04/15/2026, 11:03' }
+    ].concat(this.state.adminExtra).filter(a => this.state.adminRemoved.indexOf(a.email) === -1)
+    const admins = adminsAll.filter(a => {
+      const q = (this.state.adminQuery || '').trim().toLowerCase()
+      if (!q) return true
+      return a.name.toLowerCase().indexOf(q) !== -1 || a.email.toLowerCase().indexOf(q) !== -1
+    })
+    return Object.assign({}, SHELL, {
+      orgName,
+      ...this.sortHeads('adm', 'sortKey', 'sortRev', ['name', 'rights', 'status'], { selected: [] }),
+      ...this.sortHeads('req', 'reqSortKey', 'reqSortRev', ['name', 'requested'], { reqSelected: [] }),
+      adminCount: admins.length,
+      adminQuery: this.state.adminQuery || '',
+      adminNoMatch: admins.length === 0 && !!(this.state.adminQuery || '').trim(),
+      adminQueryFilled: !!(this.state.adminQuery || ''),
+      clearAdminQuery: () => this.setState({ adminQuery: '', selected: [] }),
+      onAdminQuery: (e) => this.setState({ adminQuery: (e && e.target ? e.target.value : e) || '', selected: [] }),
+      admins: SORT_APPLY(admins, ADM_SORT, this.state.sortKey, this.state.sortRev).map(r => {
+        const sel = this.state.selected.indexOf(r.email) !== -1
+        const hidden = PRIV.on && !PRIV.isRevealed(r.email)
+        return Object.assign({}, r, {
+          name: PRIV.name(r.name, r.email),
+          email: PRIV.email(r.email, r.email),
+          idStyle: 'min-width:0;display:flex;flex-direction:column' + (hidden ? ';cursor:pointer' : ''),
+          revealHint: hidden ? 'Click to reveal for 6 seconds' : '',
+          onReveal: () => PRIV.reveal(r.email),
+          rights: String(r.rights ?? '').split(',')[0],
+          isSelf: r.email === ME_EMAIL,
+          canSelect: r.email !== ME_EMAIL,
+          selected: sel,
+          rowBg: sel ? '#F2FBFC' : 'transparent',
+          onSelect: () => this.setState(s => ({
+            selected: sel ? s.selected.filter(e => e !== r.email) : s.selected.concat([r.email])
+          })),
+          onDetails: () => this.setState({ details: r })
+        })
+      }),
+      selCount: this.state.selected.length,
+      selLabel: this.state.selected.length + ' selected.',
+      allSelected: admins.filter(a => a.email !== ME_EMAIL).length > 0 && this.state.selected.length === admins.filter(a => a.email !== ME_EMAIL).length,
+      selectAllRef: (el) => { if (el) el.indeterminate = this.state.selected.length > 0 && this.state.selected.length < admins.filter(a => a.email !== ME_EMAIL).length },
+      toggleAll: () => this.setState(s => { const pick = admins.filter(a => a.email !== ME_EMAIL).map(a => a.email); return { selected: s.selected.length === pick.length ? [] : pick } }),
+      clearSelection: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ selected: [] }) },
+      revokeSelected: () => {
+        const n = this.state.selected.filter(e => e !== ME_EMAIL).length
+        if (n === 0) return
+        this.askConfirm({
+          title: 'Revoke admin rights',
+          final: true,
+          body: 'They lose access to these settings immediately. Their personal CONNECT account is not affected, and you can assign the rights again later.',
+          cta: n === 1 ? 'Revoke rights' : 'Revoke ' + n + ' admins',
+          run: () => {
+            const picked = this.state.selected.filter(e => e !== ME_EMAIL)
+            this.setState(st => ({ selected: [], adminRemoved: st.adminRemoved.concat(picked), adminExtra: st.adminExtra.filter(a => picked.indexOf(a.email) === -1) }))
+            this.toast({ severity: 'success', title: 'Admin rights revoked', text: 'The admins no longer have admin access to your organization.' })
+          }
+        })
+      },
+      detailsOpen: !!this.state.details,
+      detailsName: PRIV.name(dt.name ?? '', dt.email),
+      detailsEmail: PRIV.email(dt.email ?? '', dt.email),
+      detailsMasked: PRIV.on && !!dt.email && !PRIV.isRevealed(dt.email),
+      revealDetails: () => PRIV.reveal(dt.email),
+      detailsRights: String(dt.rights ?? '').split(',')[0],
+      detailsStatus: dt.status ?? '',
+      detailsTone: dt.tone ?? 'success',
+      detailsStatusNote: dt.status === 'Pending registration'
+        ? 'User place holder account was created and admin permissions are assigned to, but the user has not completed registration.'
+        : 'User exists, in normal state, and can log in.',
+      detailsLastLogin: dt.lastLogin ?? '',
+      detailsCanRevoke: dt.email !== ME_EMAIL,
+      closeDetails: () => this.setState({ details: null }),
+      toasts: this.state.toasts.map(t => ({
+        id: t.id, title: t.title, text: t.text, undoable: !!t.undoable,
+        color: TOAST_TONE[t.severity] || TOAST_TONE.info,
+        icon: TOAST_ICON[t.severity] || TOAST_ICON.info,
+        paths: TOAST_PATH[t.severity] || TOAST_PATH.info,
+        onClose: () => this.dismiss(t.id),
+        onUndo: () => { this.dismiss(t.id); if (t.onUndoAction) t.onUndoAction(); this.toast({ severity: 'info', title: 'Action undone', text: t.undoText || 'Nothing was changed.' }) },
+        style: {
+          pointerEvents: 'auto', boxSizing: 'border-box', display: 'flex', flexDirection: 'row', gap: 12,
+          alignItems: 'flex-start', padding: '16px', background: '#FFFFFF',
+          border: '1px solid #E2E2E2', borderTop: '4px solid ' + (TOAST_TONE[t.severity] || TOAST_TONE.info),
+          borderRadius: 8, boxShadow: '0 2px 2px rgba(194,194,194,.15), 0 5px 12px rgba(203,203,203,.05)',
+          animation: 'toastIn .25s ease'
+        }
+      })),
+      approveRequest: () => {
+        const r = this.state.drawer || {}
+        this.setState({ drawer: null })
+        this.approveEmails([r.email])
+        this.toast({ severity: 'success', title: 'Requests approved', text: 'The admin rights have been granted.', undoable: true, undoText: 'The requests are pending again.', onUndoAction: () => this.undoApprove([r.email]) })
+      },
+      declineRequest: () => {
+        const r = this.state.drawer || {}
+        this.setState(st => ({ drawer: null, reqResolved: st.reqResolved.concat([r.email]) }))
+        this.toast({ severity: 'info', title: 'Requests rejected', text: 'The requests were rejected.', undoable: true, undoText: 'The requests are pending again.', onUndoAction: () => this.setState(st => ({ reqResolved: st.reqResolved.filter(e => e !== r.email) })) })
+      },
+      revokeRights: () => {
+        const r = this.state.details || {}
+        if (r.email === ME_EMAIL) return
+        this.askConfirm({
+          title: 'Revoke admin rights',
+          final: true,
+          body: 'This admin loses access to these settings immediately. Their personal CONNECT account is not affected, and you can assign the rights again later.',
+          cta: 'Revoke rights',
+          run: () => {
+            this.setState(st => ({ details: null, selected: st.selected.filter(e => e !== r.email), adminRemoved: st.adminRemoved.concat([r.email]), adminExtra: st.adminExtra.filter(a => a.email !== r.email) }))
+            this.toast({ severity: 'success', title: 'Admin rights revoked', text: 'The admins no longer have admin access to your organization.' })
+          }
+        })
+      },
+      submitAssign: () => {
+        const email = this.state.assignEmail.trim()
+        this.setState({ assign: false })
+        this.toast({ severity: 'success', title: 'Admins added', text: 'The admin rights have been assigned.' })
+      },
+      assignOpen: this.state.assign,
+      openAssign: () => this.setState({ assign: true, assignEmail: '', assignFocus: false }),
+      closeAssign: () => this.setState({ assign: false }),
+      assignEmail: this.state.assignEmail,
+      onAssignInput: (e) => this.setState({ assignEmail: e.target.value }),
+      onAssignFocus: () => this.setState({ assignFocus: true }),
+      onAssignBlur: () => this.setState({ assignFocus: false }),
+      assignPlaceholder: floated ? '' : 'Email',
+      assignLabelStyle: {
+        position: 'absolute', top: -8, left: 12, padding: '0 4px', background: '#FFFFFF',
+        fontFamily: 'Montserrat, sans-serif', fontSize: 12, fontWeight: 400, lineHeight: '16px',
+        color: this.state.assignFocus ? '#202020' : '#4A4A4A',
+        opacity: floated ? 1 : 0, transition: 'opacity .2s ease'
+      },
+      assignInputStyle: {
+        boxSizing: 'border-box', width: '100%', height: 48, padding: '0 12px',
+        border: '1px solid ' + (this.state.assignFocus ? '#202020' : '#878787'),
+        borderWidth: this.state.assignFocus ? 2 : 1,
+        borderRadius: 4, background: '#FFFFFF', outline: 'none',
+        fontFamily: 'Montserrat, sans-serif', fontSize: 16, fontWeight: 400, lineHeight: '24px', color: '#202020',
+        transition: 'border-color .2s ease'
+      },
+      assignDisabled: !valid,
+      assignBtnStyle: {
+        height: 48, padding: '0 24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        border: 'none', borderRadius: 4,
+        background: valid ? '#006DCC' : '#F0F0F0', color: valid ? '#FFFFFF' : '#878787',
+        fontFamily: 'Montserrat, sans-serif', fontSize: 16, fontWeight: 500, lineHeight: '24px',
+        cursor: valid ? 'pointer' : 'default', transition: 'background .2s ease, color .2s ease'
+      },
+      isDesktop: isDesktop,
+      showSidebarOverlay: !isDesktop && this.state.sidebarOpen,
+      sidebarOpen: this.state.sidebarOpen,
+      toggleSidebar: () => this.setState(s => ({ sidebarOpen: !s.sidebarOpen })),
+      closeSidebar: () => this.setState({ sidebarOpen: false }),
+      contentPadding: isMobile ? 16 : 24,
+      crumbRowStyle: { display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 16, alignItems: isMobile ? 'stretch' : 'flex-start', minHeight: 40 },
+      addBtnMountStyle: isMobile ? 'width:100%' : '',
+      segGroupStyle: {
+        display: 'flex', flexDirection: vertical ? 'column' : 'row', alignItems: vertical ? 'stretch' : 'center',
+        border: vertical ? '1px solid #E2E2E2' : 'none', borderRadius: vertical ? 8 : 0,
+        overflow: vertical ? 'hidden' : 'visible', background: vertical ? '#FFFFFF' : 'transparent'
+      },
+      adminsSearchRowStyle: isMobile ? 'display:flex;flex-direction:column;gap:12px;align-items:stretch' : 'display:flex;flex-direction:row;gap:16px;align-items:center',
+      adminsSearchBoxStyle: 'flex-shrink:0;width:' + (isMobile ? '100%' : '320px') + ';max-width:' + (isMobile ? 'none' : '45%'),
+      tableOverflowX: isMobile ? 'auto' : 'visible',
+      tableMinWidth: isMobile ? 'min-width:600px;' : '',
+      showAdmins: () => this.guard(() => { this.leaveEmailFlow(); this.setState({ view: 'admins' }) }),
+      showOrg: () => this.guard(() => this.setState({ view: 'org' })),
+      showLink: () => this.guard(() => { this.leaveEmailFlow(); this.setState({ view: 'linkresolver' }) }),
+      ...this.lrVals(),
+      showLockss: () => this.guard(() => { this.leaveEmailFlow(); this.setState({ view: 'lockss' }) }),
+      ...this.lockssVals(),
+      showProxy: () => this.guard(() => { this.leaveEmailFlow(); this.setState({ view: 'proxy' }) }),
+      ...this.proxyVals(),
+      segAdmins: this.seg('admins', 'first', vertical),
+      segOrg: this.seg('org', 'mid', vertical),
+      /* Placeholder tabs: they are clickable but don't open anything yet. */
+      segLockss: this.seg('lockss', 'mid', vertical),
+      segLinkResolver: this.seg('linkresolver', 'mid', vertical),
+      segProxy: this.seg('proxy', 'last', vertical),
+      /* Chips layout only (the Tabs layout and its adminsLayout tweak were dropped). */
+      showAdminTabs: false,
+      showHeaderAddBtn: false,
+      chipsLayout: true,
+      adminChips: [
+        { label: 'All admins', count: adminsAll.length, active: this.state.tab === 'administrators', urgent: false, onClick: () => this.setState({ tab: 'administrators', reqSelected: [] }) },
+        { label: 'Requested admin rights', count: OPEN_REQS.length, active: this.state.tab === 'requests', urgent: OPEN_REQS.length > 0, onClick: () => this.setState(st => ({ tab: st.tab === 'requests' ? 'administrators' : 'requests', selected: [], reqSelected: [] })) }
+      ].map(c => {
+        const base = {
+          flexShrink: 0, height: 36, padding: '0 14px', display: 'inline-flex', gap: 8, alignItems: 'center',
+          justifyContent: 'center', borderRadius: 18,
+          border: '1px solid ' + (c.active ? '#006DCC' : '#E2E2E2'),
+          background: c.active ? '#F2FBFC' : '#FFFFFF',
+          color: c.active ? '#006DCC' : '#202020',
+          fontFamily: 'Montserrat, sans-serif', fontSize: 14, fontWeight: 500, lineHeight: '20px',
+          cursor: 'pointer', transition: 'all .2s ease'
+        }
+        return {
+          label: c.label, count: String(c.count), active: c.active, onClick: c.onClick,
+          style: base,
+          countBg: c.urgent && !c.active ? '#F0932B' : c.active ? '#FFFFFF' : '#F0F0F0',
+          countColor: c.urgent && !c.active ? '#FFFFFF' : c.active ? '#006DCC' : '#4A4A4A'
+        }
+      }),
+      showAdministrators: () => this.setState({ tab: 'administrators' }),
+      showRequests: () => this.setState({ tab: 'requests' }),
+      tabAdministrators: this.tab('administrators'),
+      tabRequests: this.tab('requests'),
+      onAdministrators: this.state.tab === 'administrators',
+      onRequests: this.state.tab === 'requests',
+      reqCount: OPEN_REQS.length,
+      noAdminRequests: OPEN_REQS.length === 0,
+      reqCountLabel: OPEN_REQS.length + (OPEN_REQS.length === 1 ? ' Request' : ' Requests') + ' for admin rights',
+      requests: SORT_APPLY(OPEN_REQS, REQ_SORT, this.state.reqSortKey, this.state.reqSortRev).map(r => {
+        const sel = this.state.reqSelected.indexOf(r.email) !== -1
+        const hidden = PRIV.on && !PRIV.isRevealed(r.email)
+        return Object.assign({}, r, {
+          name: PRIV.name(r.name, r.email),
+          email: PRIV.email(r.email, r.email),
+          idStyle: 'min-width:0;display:flex;flex-direction:column' + (hidden ? ';cursor:pointer' : ''),
+          revealHint: hidden ? 'Click to reveal for 6 seconds' : '',
+          onReveal: () => PRIV.reveal(r.email),
+          selected: sel,
+          rowBg: sel ? '#F2FBFC' : 'transparent',
+          onSelect: () => this.setState(s => ({
+            reqSelected: sel ? s.reqSelected.filter(e => e !== r.email) : s.reqSelected.concat([r.email])
+          })),
+          onRespond: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ drawer: r }) }
+        })
+      }),
+      reqSelCount: this.state.reqSelected.length,
+      reqSelLabel: this.state.reqSelected.length + ' selected.',
+      reqAllSelected: OPEN_REQS.length > 0 && this.state.reqSelected.length === OPEN_REQS.length,
+      reqSelectAllRef: (el) => { if (el) el.indeterminate = this.state.reqSelected.length > 0 && this.state.reqSelected.length < OPEN_REQS.length },
+      toggleAllRequests: () => this.setState(s => ({ reqSelected: s.reqSelected.length === OPEN_REQS.length ? [] : OPEN_REQS.map(r => r.email) })),
+      clearReqSelection: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ reqSelected: [] }) },
+      approveSelected: () => {
+        const picked = this.state.reqSelected.slice()
+        this.setState({ reqSelected: [] })
+        this.approveEmails(picked)
+        this.toast({ severity: 'success', title: 'Requests approved', text: 'The admin rights have been granted.', undoable: true, undoText: 'The requests are pending again.', onUndoAction: () => this.undoApprove(picked) })
+      },
+      rejectSelected: () => {
+        const picked = this.state.reqSelected.slice()
+        this.setState(st => ({ reqSelected: [], reqResolved: st.reqResolved.concat(picked) }))
+        this.toast({ severity: 'info', title: 'Requests rejected', text: 'The requests were rejected.', undoable: true, undoText: 'The requests are pending again.', onUndoAction: () => this.setState(st => ({ reqResolved: st.reqResolved.filter(e => picked.indexOf(e) === -1) })) })
+      },
+      drawerOpen: !!this.state.drawer,
+      drawerName: d.name ?? '',
+      drawerEmail: d.email ?? '',
+      drawerRequested: d.requested ?? '',
+      drawerHistory: (d.history ?? []).map((h, i) => ({ ...h, dot: i === 0 ? '#006DCC' : '#C7C7C7', line: i < (d.history ?? []).length - 1 })),
+      closeDrawer: () => this.setState({ drawer: null }),
+      ...this.orgFormVals(isMobile, C),
+      org: C.org,
+      user: C.user,
+      footerTooltip: C.footerTooltip,
+      navSectionsV2: C.navSectionsV2
+    })
+  }
+}
+
+
+</script>
+</body>
+</html>

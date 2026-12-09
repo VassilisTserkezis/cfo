@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="./gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/styles.css">
+  <script src="_ds/connect-design-system-multi-repos-5db3c8ba-0593-424e-b36f-3ae072c48bde/_ds_bundle.js"></script>
+  <script src="theme.js"></script>
+  <style>
+    body { margin: 0; font-family: var(--font-sans); color: var(--grey-dark); background: var(--white); }
+    a { color: var(--brand-link, var(--connect-primary)); text-decoration: none; }
+    a:hover { color: var(--brand-link-hover, var(--connect-primary-dark)); }
+    .plat-link .plat-launch { visibility: hidden; }
+    .plat-link:hover .plat-launch, .plat-link:focus-visible .plat-launch { visibility: visible; }
+    .plat-link:hover .plat-name { color: var(--brand-link, var(--connect-primary)); }
+    .plat-more:hover { color: var(--grey-dark); }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;background:var(--grey-white);--connect-primary:{{ brandBtn }};--connect-primary-dark:{{ brandBtnHover }};--brand-link:{{ brandLink }};--brand-link-hover:{{ brandLinkHover }}">
+  <div style="position:sticky;top:0;z-index:20">
+    <x-import component-from-global-scope="DashboardHeader" from="./DashboardHeader.jsx" dc-props="{{ headerProps }}" hint-size="100%,56px"></x-import>
+  </div>
+
+  <sc-if value="{{ isBranded }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;background:#FBFBFB">
+      <div style="max-width:1440px;margin:0 auto;height:80px;padding:0 24px;box-sizing:border-box;display:flex;align-items:center;gap:16px">
+        {{ publisherLogo }}
+        <div style="position:relative">
+          <button onClick="{{ togglePub }}" aria-expanded="{{ pubOpen }}" style="display:inline-flex;align-items:center;gap:4px;border:1px solid var(--grey-cloud);background:var(--white);border-radius:999px;padding:6px 14px;cursor:pointer;font-family:var(--font-sans);font-size:13px;font-weight:600;color:var(--grey-dark)" style-hover="background:var(--grey-xlight)">
+            +{{ affiliatedCount }} more
+            <span style="display:inline-flex;transition:transform .2s ease;transform:{{ pubChevron }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"></path></svg></span>
+          </button>
+          <sc-if value="{{ pubOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;top:calc(100% + 8px);left:0;min-width:260px;background:var(--white);border:1px solid var(--grey-cloud);border-radius:8px;box-shadow:var(--shadow-drop);padding:8px;z-index:15">
+              <sc-for list="{{ affiliated }}" as="p">
+                <a href="{{ p.href }}" onClick="{{ p.onSelect }}" style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:14px;font-weight:500;color:var(--grey-dark);cursor:pointer" style-hover="background:var(--grey-xlight)">
+                  {{ p.logoImgSm }}
+                  <span>{{ p.name }}</span>
+                </a>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <main style="max-width:1440px;margin:0 auto;padding:40px 32px 80px">
+    
+    
+
+    <div style="display:flex;gap:24px;align-items:flex-start">
+
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:24px">
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Card" variant="default" decoration-color="var(--border-default)" hint-size="100%,auto">
+          <header style="display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px">
+            <div style="font-size:24px;font-weight:500"><a href="#" style="color:var(--grey-dark)">My profile</a></div>
+            <img src="assets/icons/badge.svg" alt="" width="26" height="26" style="display:block">
+          </header>
+          <div style="min-height:{{ profileMinHeight }}">
+            {{ profileAvatar }}
+            <div style="display:flex;flex-direction:{{ editDir }};justify-content:space-between;align-items:flex-start;column-gap:12px;row-gap:22px;margin-top:14px">
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1">
+                <div style="font-size:18px;font-weight:600;word-break:break-all;line-height:1.4">Lee Chen</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--grey-muted);overflow-wrap:anywhere">
+                  {{ emailTypeIcon }}
+                  <span>lee.chen@stclements.edu</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:14px;overflow-wrap:anywhere;margin-top:8px">
+                  <img src="assets/icons/orcid-icon.svg" width="20" height="20" alt="ORCID" style="display:block;flex:none">
+                  <sc-if value="{{ hasOrcid }}" hint-placeholder-val="{{ true }}">
+                    <a href="{{ orcidUrl }}" target="_blank" style="font-weight:500;color:var(--grey-dark);text-decoration:underline;overflow-wrap:anywhere">{{ orcidUrl }}</a>
+                  </sc-if>
+                  <sc-if value="{{ noOrcid }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ addOrcid }}" style="border:none;background:none;padding:0;font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--brand-link, var(--connect-primary));text-decoration:underline;cursor:pointer">Add ORCID</button>
+                  </sc-if>
+                </div>
+              </div>
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="contained" size="sm" hint-size="auto,32px">Edit</x-import>
+            </div>
+          </div>
+        </x-import>
+
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Card" variant="default" decoration-color="var(--border-default)" hint-size="100%,auto">
+          <header style="display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px">
+            <div style="font-size:24px;font-weight:500"><a href="#" style="color:var(--grey-dark)">Personalization</a></div>
+            <img src="assets/icons/settings.svg" alt="" width="26" height="26" style="display:block">
+          </header>
+          <p style="font-size:14px;color:var(--grey-muted);margin:0 0 12px">Tailor the research you see across platforms.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="primary" hint-size="auto,22px">Computational biology</x-import>
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="primary" hint-size="auto,22px">Genomics</x-import>
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="primary" hint-size="auto,22px">Machine learning</x-import>
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="primary" hint-size="auto,22px">Bioinformatics</x-import>
+          </div>
+          <a href="#" style="display:inline-flex;align-items:center;gap:2px;margin-top:16px;font-size:14px;font-weight:500;color:var(--brand-link, var(--connect-primary));width:fit-content">Manage interests &amp; expertise <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" variant="twotone" name="chevron_right" size="18" color="#878787" hint-size="18px,18px"></x-import></a>
+        </x-import>
+
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Card" variant="default" decoration-color="var(--border-default)" hint-size="100%,auto">
+          <header style="display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px">
+            <div style="font-size:24px;font-weight:500"><a href="#" style="color:var(--grey-dark)">My library</a></div>
+            <img src="assets/icons/book.svg" alt="" width="26" height="26" style="display:block">
+          </header>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--grey-xlight)">
+            <span style="flex-shrink:0;display:flex"><img src="assets/icons/book.svg" alt="" width="20" height="20" style="display:block"></span>
+            <div style="display:flex;flex-direction:column;flex:1;min-width:0">
+              <span style="font-size:14px;font-weight:500">Saved articles</span>
+              <span style="font-size:12px;color:var(--grey-muted)">{{ savedLabel }}</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0">
+            <span style="flex-shrink:0;display:flex"><img src="assets/icons/restore.svg" alt="" width="20" height="20" style="display:block"></span>
+            <div style="display:flex;flex-direction:column;flex:1;min-width:0">
+              <span style="font-size:14px;font-weight:500">Reading history</span>
+              <span style="font-size:12px;color:var(--grey-muted)">Last active 2 days ago</span>
+            </div>
+          </div>
+          <a href="#" style="display:inline-flex;align-items:center;gap:2px;margin-top:16px;font-size:14px;font-weight:500;color:var(--brand-link, var(--connect-primary));width:fit-content">Go to library <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" variant="twotone" name="chevron_right" size="18" color="#878787" hint-size="18px,18px"></x-import></a>
+        </x-import>
+      </div>
+
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:24px">
+        <sc-if value="{{ showOrgProfile }}" hint-placeholder-val="{{ true }}">
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Card" variant="default" decoration-color="var(--border-default)" hint-size="100%,auto">
+          <header style="display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px">
+            <div style="font-size:24px;font-weight:500"><a href="#" style="color:var(--grey-dark)">Organizational profile</a></div>
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" paths="M17 11V3H7v4H3v14h8v-4h2v4h8V11h-4zM7 19H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm4 4H9v-2h2v2zm0-4H9V9h2v2zm0-4H9V5h2v2zm4 8h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm4 12h-2v-2h2v2zm0-4h-2v-2h2v2z" variant="twotone" size="{{ 24 }}" color="var(--grey-medium)" hint-size="24px,24px"></x-import>
+          </header>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--grey-xlight)">
+            <span style="flex-shrink:0;display:flex"><img src="assets/logos/org-square-institution-1.png" alt="" width="24" height="24" style="display:block;border-radius:4px"></span>
+            <a href="CFO-Overview.dc.html" style="display:flex;flex-direction:column;flex:1;min-width:0;text-decoration:none;color:inherit">
+              <span style="font-size:14px;font-weight:500">Saint Clements University</span>
+              <span style="font-size:12px;color:var(--grey-muted)">Cambridge, United Kingdom</span>
+            </a>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--grey-xlight)">
+            <span style="flex-shrink:0;display:flex"><img src="assets/logos/org-square-institution-2.png" alt="" width="24" height="24" style="display:block;border-radius:4px"></span>
+            <div style="display:flex;flex-direction:column;flex:1;min-width:0">
+              <span style="font-size:14px;font-weight:500">Northfield College</span>
+              <span style="font-size:12px;color:var(--grey-muted)">Boston, United States</span>
+            </div>
+          </div>
+          
+          
+          <a href="#" style="display:inline-flex;align-items:center;gap:2px;margin-top:16px;font-size:14px;font-weight:500;color:var(--brand-link, var(--connect-primary));width:fit-content">Manage organizational profile <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" variant="twotone" name="chevron_right" size="18" color="#878787" hint-size="18px,18px"></x-import></a>
+        </x-import>
+        </sc-if>
+
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Card" variant="default" decoration-color="var(--border-default)" hint-size="100%,auto">
+          <header style="display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px">
+            <div style="font-size:24px;font-weight:500"><a href="#" style="color:var(--grey-dark)">Sign-in &amp; security</a></div>
+            <img src="assets/icons/lock.svg" alt="" width="26" height="26" style="display:block">
+          </header>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--grey-xlight)">
+            <span style="flex-shrink:0;display:flex"><img src="assets/icons/lock.svg" alt="" width="20" height="20" style="display:block"></span>
+            <div style="display:flex;flex-direction:column;flex:1;min-width:0">
+              <span style="font-size:14px;font-weight:500">Password</span>
+              <span style="font-size:12px;color:var(--grey-muted)">Last changed 3 months ago</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--grey-xlight)">
+            <span style="flex-shrink:0;display:flex"><img src="assets/icons/phonelink.svg" alt="" width="20" height="20" style="display:block"></span>
+            <div style="display:flex;flex-direction:column;flex:1;min-width:0">
+              <span style="font-size:14px;font-weight:500">Two-factor authentication</span>
+            </div>
+            <sc-if value="{{ twoFactorEnabled }}" hint-placeholder-val="{{ true }}">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="success" dot="{{ true }}" hint-size="auto,22px">On</x-import>
+            </sc-if>
+            <sc-if value="{{ twoFactorOff }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="neutral" dot="{{ true }}" hint-size="auto,22px">Off</x-import>
+            </sc-if>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0">
+            <span style="flex-shrink:0;display:flex"><img src="assets/icons/security.svg" alt="" width="20" height="20" style="display:block"></span>
+            <div style="display:flex;flex-direction:column;flex:1;min-width:0">
+              <span style="font-size:14px;font-weight:500">Passkeys</span>
+              <span style="font-size:12px;color:var(--grey-muted)">1 device</span>
+            </div>
+          </div>
+          <a href="#" style="display:inline-flex;align-items:center;gap:2px;margin-top:16px;font-size:14px;font-weight:500;color:var(--brand-link, var(--connect-primary));width:fit-content">Manage security <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" variant="twotone" name="chevron_right" size="18" color="#878787" hint-size="18px,18px"></x-import></a>
+        </x-import>
+
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Card" variant="default" decoration-color="var(--border-default)" hint-size="100%,auto">
+          <header style="display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px">
+            <div style="font-size:24px;font-weight:500"><a href="#" style="color:var(--grey-dark)">Institutional access</a></div>
+            <img src="assets/icons/account_balance.svg" alt="" width="26" height="26" style="display:block">
+          </header>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--grey-xlight)">
+            <span style="flex-shrink:0;display:flex"><img src="assets/icons/account_balance.svg" alt="" width="20" height="20" style="display:block"></span>
+            <div style="display:flex;flex-direction:column;flex:1;min-width:0">
+              <span style="font-size:14px;font-weight:500">University of Cambridge</span>
+              <span style="font-size:12px;color:var(--grey-muted)">Verified via IP &amp; SSO</span>
+            </div>
+            <sc-if value="{{ institutionActive }}" hint-placeholder-val="{{ true }}">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="success" dot="{{ true }}" hint-size="auto,22px">Active</x-import>
+            </sc-if>
+            <sc-if value="{{ institutionInactive }}" hint-placeholder-val="{{ false }}">
+              <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Badge" tone="warning" dot="{{ true }}" hint-size="auto,22px">Pending</x-import>
+            </sc-if>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0">
+            <span style="flex-shrink:0;display:flex"><img src="assets/icons/add.svg" alt="" width="20" height="20" style="display:block"></span>
+            <div style="display:flex;flex-direction:column;flex:1;min-width:0">
+              <span style="font-size:14px;font-weight:500">Add another institution</span>
+            </div>
+          </div>
+          <a href="#" style="display:inline-flex;align-items:center;gap:2px;margin-top:16px;font-size:14px;font-weight:500;color:var(--brand-link, var(--connect-primary));width:fit-content">Manage institutions <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Icon" variant="twotone" name="chevron_right" size="18" color="#878787" hint-size="18px,18px"></x-import></a>
+        </x-import>
+      </div>
+
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:24px">
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Card" variant="default" decoration-color="var(--border-default)" hint-size="100%,auto">
+          <header style="display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px">
+            <div style="font-size:24px;font-weight:500"><a href="#" style="color:var(--grey-dark)">Platforms &amp; services</a></div>
+            <img src="assets/icons/widgets.svg" alt="" width="26" height="26" style="display:block">
+          </header>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <sc-for list="{{ platformsFirst }}" as="p">
+              <div style="display:flex;gap:8px;align-items:flex-start">
+                {{ p.logoImg }}
+                <div style="min-width:0">
+                  <a class="plat-link" href="{{ p.href }}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;color:var(--grey-dark);font-size:16px;font-weight:500;line-height:24px">
+                    <span class="plat-name">{{ p.name }}</span>
+                    <span class="plat-launch" style="display:inline-flex;color:var(--brand-link, var(--connect-primary))"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"></path></svg></span>
+                  </a>
+                  <div style="font-size:12px;color:var(--grey-muted);line-height:20px;min-height:8px">{{ p.loginLabel }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ true }}">
+            <div style="position:relative;margin-top:12px">
+              <button class="plat-more" onClick="{{ toggleMore }}" aria-expanded="{{ moreOpen }}" style="display:inline-flex;align-items:center;gap:2px;border:none;background:none;padding:0;cursor:pointer;font-family:var(--font-sans);font-size:14px;font-weight:600;color:var(--grey-muted)">
+                +{{ moreCount }} more
+                <span style="display:inline-flex;transition:transform .2s ease;transform:{{ chevronTransform }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"></path></svg></span>
+              </button>
+              <sc-if value="{{ moreOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--grey-xlight);display:flex;flex-direction:column;gap:16px">
+                  <sc-for list="{{ platformsRest }}" as="p">
+                    <div style="display:flex;gap:8px;align-items:flex-start">
+                      {{ p.logoImg }}
+                      <div style="min-width:0">
+                        <a class="plat-link" href="{{ p.href }}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;color:var(--grey-dark);font-size:16px;font-weight:500;line-height:24px">
+                          <span class="plat-name">{{ p.name }}</span>
+                          <span class="plat-launch" style="display:inline-flex;color:var(--brand-link, var(--connect-primary))"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"></path></svg></span>
+                        </a>
+                        <div style="font-size:12px;color:var(--grey-muted);line-height:20px;min-height:8px">{{ p.loginLabel }}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </x-import>
+
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Card" variant="default" decoration-color="var(--border-default)" hint-size="100%,auto">
+          <header style="display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px">
+            <div style="font-size:24px;font-weight:500"><a href="#" style="color:var(--grey-dark)">More Platforms</a></div>
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Logo" variant="icon" tone="grey" height="28" hint-size="28px,28px"></x-import>
+          </header>
+          <p style="font-size:14px;font-weight:400;line-height:24px;color:var(--grey-dark);margin:0 0 8px">{{ morePlatformsDesc }}</p>
+          <sc-if value="{{ hasRecs }}" hint-placeholder-val="{{ false }}">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="contained" hint-size="auto,40px">View recommended</x-import>
+            <div style="display:flex;gap:0;align-items:baseline;margin-block:12px;flex-wrap:wrap">
+              <span style="font-size:14px;font-weight:400;line-height:24px;color:var(--grey-dark)">Discover all supported platforms.</span>
+              <a href="#" style="font-size:14px;font-weight:500;line-height:24px;text-decoration:underline;padding:0">View all</a>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noRecs }}" hint-placeholder-val="{{ true }}">
+            <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Button" variant="contained" hint-size="auto,40px">View all</x-import>
+          </sc-if>
+        </x-import>
+
+        <x-import component-from-global-scope="CONNECTDesignSystem_5db3c8.Card" variant="default" decoration-color="var(--border-default)" hint-size="100%,auto">
+          <header style="display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px">
+            <div style="font-size:24px;font-weight:500"><a href="#" style="color:var(--grey-dark)">Privacy center</a></div>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#878787" style="display:block"><path opacity="0.3" d="M22 6h-9l-2-2H7v12h15z"></path><path d="M3 6H1v13c0 1.1.9 2 2 2h16v-2H3V6zm18-2h-8l-2-2H7c-1.1 0-1.99.9-1.99 2L5 16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 12H7V4h3.17l2 2H21v10z"></path></svg>
+          </header>
+          <p style="font-size:14px;font-weight:400;line-height:24px;color:var(--grey-dark);margin:0 0 24px">Explore and adjust your digital footprint and communication preferences</p>
+          <a href="#" style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--brand-link, var(--connect-primary));width:fit-content">
+            <img src="assets/icons/settings.svg" alt="" width="20" height="20" style="display:block;flex:none">
+            Privacy &amp; data
+          </a>
+        </x-import>
+      </div>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showOrgProfile&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Account state&quot;},&quot;brand&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;CONNECT&quot;,&quot;options&quot;:[&quot;CONNECT&quot;,&quot;Wiley&quot;,&quot;Sage&quot;,&quot;Cabi&quot;,&quot;Gateway&quot;,&quot;MAG&quot;,&quot;SCUP&quot;,&quot;PB&amp;J&quot;,&quot;Placeholder&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Brand&quot;},&quot;profilePhoto&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;https://png.pngtree.com/png-vector/20190629/ourmid/pngtree-business-people-avatar-icon-user-profile-free-vector-png-image_1527664.jpg&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Account state&quot;},&quot;profileEnrichmentEnabled&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;My profile&quot;},&quot;emailSignInType&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;google&quot;,&quot;options&quot;:[&quot;google&quot;,&quot;email&quot;,&quot;microsoft&quot;,&quot;apple&quot;,&quot;orcid&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;My profile&quot;},&quot;hasOrcid&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;My profile&quot;},&quot;orcidId&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;0000-0002-1825-0097&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;My profile&quot;},&quot;twoFactorEnabled&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Account state&quot;},&quot;institutionActive&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Account state&quot;},&quot;savedArticles&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:128,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;max&quot;:9999,&quot;section&quot;:&quot;Account state&quot;},&quot;hasRecommendations&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;More Platforms&quot;},&quot;onSignOut&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;}}">
+class Component extends DCLogic {
+  state = { menuOpen: false, moreOpen: false, pubOpen: false };
+  componentDidMount() { if (!window.__BRANDS) { this._bp = setInterval(() => { if (window.__BRANDS) { clearInterval(this._bp); this.forceUpdate(); } }, 40); } }
+  _selectBrand(brand) {
+    this.setState({ pubOpen: false });
+    try {
+      const g = window.__dcRootName;
+      const name = typeof g === 'function' ? g() : (g || 'Profile Dashboard');
+      if (window.__dcSetProps) window.__dcSetProps(name, { ...this.props, brand });
+      if (window.parent && window.parent !== window) {
+        const payloads = [
+          { type: '__dc_set_props', rootName: name, name, props: { brand }, propOverrides: { brand } },
+          { type: '__dc_tweak_change', rootName: name, name, prop: 'brand', value: brand, props: { brand } },
+          { type: '__dc_props_changed', rootName: name, name, props: { brand } }
+        ];
+        for (const p of payloads) { try { window.parent.postMessage(p, '*'); } catch (e) {} }
+      }
+    } catch (e) { console.warn(e); }
+  }
+  _bt() {
+    const g = window.__getBrand; const n = this.props.brand ?? 'CONNECT';
+    const t = g ? g(n) : { btn:'#006DCC', btnHover:'#00589E', link:'#006DCC', linkHover:'#00589E', secondary:'#006DCC', name:'CONNECT', logoSrc:'assets/logos/connect-default.svg', logoH:'28px', profileH:'24px', showName:false, marketing:'' };
+    const publisherLogo = React.createElement('span',{style:{display:'inline-flex',alignItems:'center',gap:'10px'}},React.createElement('img',{src:t.logoSrc,alt:t.name,style:{height:t.profileH,width:'auto',display:'block'}}),t.showName?React.createElement('span',{key:'n',style:{fontSize:'16px',fontWeight:700,color:'var(--grey-dark)',lineHeight:1}},t.name):null);
+    return { brand:n, brandBtn:t.btn, brandBtnHover:t.btnHover, brandLink:t.link, brandLinkHover:t.linkHover, brandSecondary:t.secondary, brandName:t.name, logoSrc:t.logoSrc, logoH:t.logoH, profileH:t.profileH, showName:t.showName, isBranded:(n!=='CONNECT'), publisherLogo:publisherLogo };
+  }
+  get platforms() {
+    const brandMap = { 'Wiley':'Wiley', 'Sage':'Sage', 'Cabi':'Cabi', 'Mark Allen Group':'MAG', 'Scholar Gateway':'Gateway', 'Scandinavian University Press':'SCUP' };
+    return [
+      { name: 'Wiley', logo: 'assets/logos/org-square-wiley.svg', href: '#', lastVisited: '3 days ago' },
+      { name: 'Sage', logo: 'assets/logos/org-square-sage.svg', href: '#', lastVisited: '1 week ago' },
+      { name: 'Cabi', logo: 'assets/logos/org-square-cabi.svg', href: '#', lastVisited: '2 weeks ago' },
+      { name: 'Mark Allen Group', logo: 'assets/logos/org-square-mag.svg', href: '#', lastVisited: null },
+      { name: 'Scholar Gateway', logo: 'assets/logos/org-square-gateway.svg', href: '#', lastVisited: '1 month ago' },
+      { name: 'Scandinavian University Press', logo: 'assets/logos/org-square-scup.svg', href: '#', lastVisited: '3 months ago' },
+    ].map(p => ({ ...p, loginLabel: p.lastVisited ? ('Last login ' + p.lastVisited) : '', onSelect: brandMap[p.name] ? (e) => { if (e && e.preventDefault) e.preventDefault(); this._selectBrand(brandMap[p.name]); } : undefined, logoImg: p.logo ? React.createElement('img',{src:p.logo,alt:'',width:24,height:24,style:{width:'24px',height:'24px',objectFit:'contain',flex:'none'}}) : null, logoImgSm: p.logo ? React.createElement('img',{src:p.logo,alt:'',width:20,height:20,style:{width:'20px',height:'20px',objectFit:'contain',flex:'none'}}) : null }));
+  }
+  renderVals() {
+    const photo = this.props.profilePhoto ?? '';
+    const profileAvatar = React.createElement('div',{style:{width:'80px',height:'80px',borderRadius:'50%',overflow:'hidden',background:'var(--grey-xlight)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}, photo ? React.createElement('img',{src:photo,alt:'user avatar',style:{width:'100%',height:'100%',objectFit:'cover',display:'block'}}) : React.createElement('svg',{width:44,height:44,viewBox:'0 0 24 24',fill:'var(--grey-medium)'},React.createElement('path',{d:'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'})));
+    const avatarAt = (size) => React.createElement('div',{style:{width:size+'px',height:size+'px',borderRadius:'50%',overflow:'hidden',background:'var(--grey-xlight)',display:'flex',alignItems:'center',justifyContent:'center',flex:'none'}}, photo ? React.createElement('img',{src:photo,alt:'user avatar',style:{width:'100%',height:'100%',objectFit:'cover',display:'block'}}) : React.createElement('svg',{width:Math.round(size*0.55),height:Math.round(size*0.55),viewBox:'0 0 24 24',fill:'var(--grey-medium)'},React.createElement('path',{d:'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'})));
+    const enriched = this.props.profileEnrichmentEnabled ?? true;
+    const showOrgProfile = this.props.showOrgProfile ?? true;
+    const emailIcons = {
+      google: React.createElement('svg',{width:20,height:20,viewBox:'0 0 48 48',style:{flex:'none',display:'block'}},React.createElement('path',{fill:'#EA4335',d:'M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.1 0 24 0 14.6 0 6.4 5.4 2.5 13.3l7.8 6c1.9-5.6 7.1-9.8 13.7-9.8z'}),React.createElement('path',{fill:'#4285F4',d:'M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.5 3-2.2 5.5-4.7 7.2l7.3 5.7c4.3-4 6.8-9.9 6.8-17.4z'}),React.createElement('path',{fill:'#FBBC05',d:'M10.3 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.5 0 20.1 0 24s.9 7.5 2.5 10.7l7.8-6z'}),React.createElement('path',{fill:'#34A853',d:'M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.6 2.2-8.6 2.2-6.6 0-12.2-4.5-14.2-10.5l-7.8 6C6.4 42.6 14.6 48 24 48z'})),
+      microsoft: React.createElement('svg',{width:18,height:18,viewBox:'0 0 23 23',style:{flex:'none',display:'block'}},React.createElement('path',{fill:'#f35325',d:'M1 1h10v10H1z'}),React.createElement('path',{fill:'#81bc06',d:'M12 1h10v10H12z'}),React.createElement('path',{fill:'#05a6f0',d:'M1 12h10v10H1z'}),React.createElement('path',{fill:'#ffba08',d:'M12 12h10v10H12z'})),
+      apple: React.createElement('svg',{width:17,height:20,viewBox:'0 0 384 512',style:{flex:'none',display:'block'}},React.createElement('path',{fill:'#202020',d:'M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z'})),
+      orcid: React.createElement('img',{src:'assets/icons/orcid-icon.svg',width:20,height:20,alt:'',style:{flex:'none',display:'block'}}),
+      email: React.createElement('img',{src:'assets/icons/email.svg',width:20,height:20,alt:'',style:{flex:'none',display:'block'}})
+    };
+    const emailTypeIcon = emailIcons[this.props.emailSignInType ?? 'google'] || emailIcons.email;
+    const hasOrcid = this.props.hasOrcid ?? true;
+    const orcidUrl = 'https://orcid.org/' + (this.props.orcidId ?? '0000-0002-1825-0097');
+    const all = this.platforms;
+    const first = all.slice(0, 4);
+    const rest = all.slice(4);
+    const hasRecs = this.props.hasRecommendations ?? false;
+    const tfa = this.props.twoFactorEnabled ?? true;
+    const inst = this.props.institutionActive ?? true;
+    const saved = this.props.savedArticles ?? 128;
+    return {
+      ...this._bt(),
+      showOrgProfile: showOrgProfile,
+      profileAvatar: profileAvatar,
+      headerProps: { user: { name: 'Lee Chen', avatar: photo || undefined }, logout: { label: 'Sign out', action: this.props.onSignOut }, homeHref: '#' },
+      headerAvatar: avatarAt(30),
+      menuAvatar: avatarAt(36),
+      emailTypeIcon: emailTypeIcon,
+      profileMinHeight: enriched ? '213px' : '251px',
+      editDir: enriched ? 'row' : 'column',
+      hasOrcid: hasOrcid,
+      noOrcid: !hasOrcid,
+      orcidUrl: orcidUrl,
+      addOrcid: () => {},
+      pubOpen: this.state.pubOpen,
+      togglePub: () => this.setState(s => ({ pubOpen: !s.pubOpen })),
+      pubChevron: this.state.pubOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+      affiliated: all,
+      affiliatedCount: all.length,
+      twoFactorEnabled: tfa,
+      twoFactorOff: !tfa,
+      institutionActive: inst,
+      institutionInactive: !inst,
+      savedLabel: saved + " items",
+      platformsFirst: first,
+      platformsRest: rest,
+      hasMore: rest.length > 0,
+      moreCount: rest.length,
+      moreOpen: this.state.moreOpen,
+      chevronTransform: this.state.moreOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+      toggleMore: () => this.setState(s => ({ moreOpen: !s.moreOpen })),
+      hasRecs,
+      noRecs: !hasRecs,
+      morePlatformsDesc: hasRecs
+        ? 'View the platforms that publish content matching your interests, and connect your profile with them for easier access to all relevant content.'
+        : 'View the full list of Publishers and Service Providers you can connect your profile with to expand your single sign-on experience across all the services you need.',
+      menuOpen: this.state.menuOpen,
+      toggleMenu: () => this.setState(s => ({ menuOpen: !s.menuOpen })),
+      onSignOut: () => {
+        this.setState({ menuOpen: false });
+        if (this.props.onSignOut) { this.props.onSignOut(); }
+        else { window.location.href = 'Login.dc.html'; }
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>
